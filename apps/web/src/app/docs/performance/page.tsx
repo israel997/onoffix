@@ -43,9 +43,9 @@ export default function PerformanceDocsPage() {
 
         <h2 id="leaderboard">Reliability leaderboard</h2>
         <p>
-          Each office can show a leaderboard ranking its members by reliability over a date range. Whether the
-          whole team can see it, or only managers, is set in that office&apos;s{' '}
-          <Link href="/docs/offices">settings</Link>.
+          Each space can show a leaderboard ranking its members by reliability over a date range. Whether the
+          whole team can see it, or only managers, is set in that space&apos;s{' '}
+          <Link href="/docs/spaces">settings</Link>.
         </p>
         <DocsCallout tone="warn">
           <p>
@@ -56,7 +56,7 @@ export default function PerformanceDocsPage() {
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/docs-img/performance-leaderboard.png" alt="Daily activity and the reliability leaderboard" width={520} />
-          <figcaption>Daily activity, and the leaderboard for a chosen office.</figcaption>
+          <figcaption>Daily activity, and the leaderboard for a chosen space.</figcaption>
         </figure>
 
         <h2 id="journal">Daily journal</h2>

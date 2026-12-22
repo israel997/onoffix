@@ -58,7 +58,7 @@ const PLANS: Plan[] = [
     trial: false,
     featured: false,
     features: [
-      '1 bureau',
+      '1 espace',
       "Jusqu'à 3 sièges",
       'BrainDumper - 10 messages/jour',
       '500 Mo de stockage',
@@ -74,7 +74,7 @@ const PLANS: Plan[] = [
     trial: true,
     featured: true,
     features: [
-      '5 bureaux inclus - 1$/bureau supplémentaire',
+      '5 espaces inclus - 1$/espace supplémentaire',
       'Sièges illimités',
       'BrainDumper illimité',
       '10 Go de stockage',
@@ -90,7 +90,7 @@ const PLANS: Plan[] = [
     trial: true,
     featured: false,
     features: [
-      '10 bureaux inclus - 0,80$/bureau supplémentaire',
+      '10 espaces inclus - 0,80$/espace supplémentaire',
       'Sièges illimités',
       'BrainDumper illimité',
       'Stockage illimité',
@@ -101,7 +101,7 @@ const PLANS: Plan[] = [
 ];
 
 const COMPARE_ROWS: CompareRow[] = [
-  { label: 'Bureaux', values: ['1', '5 (+1$/bureau suppl.)', '10 (+0,80$/bureau suppl.)'] },
+  { label: 'Espaces', values: ['1', '5 (+1$/espace suppl.)', '10 (+0,80$/espace suppl.)'] },
   { label: 'Sièges', values: ["Jusqu'à 3", 'Illimités', 'Illimités'] },
   { label: 'BrainDumper (assistant IA)', values: ['10 messages/jour', 'Illimité', 'Illimité'] },
   { label: 'Stockage fichiers', values: ['500 Mo', '10 Go', 'Illimité'] },
@@ -126,7 +126,7 @@ export default function PricingPageFr() {
         <div className="wrap">
           <div className="section-head center" style={{ margin: '0 auto' }}>
             <span className="eyebrow">Tarifs</span>
-            <h2>Un bureau, ou tout un immeuble.</h2>
+            <h2>Un espace, ou autant qu&apos;il vous en faut.</h2>
             <p>Commencez gratuitement. Passez à l&apos;étage supérieur quand votre équipe dépasse un bureau.</p>
           </div>
         </div>

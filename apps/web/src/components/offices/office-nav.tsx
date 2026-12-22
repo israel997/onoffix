@@ -8,13 +8,13 @@ import { cn } from '@/lib/cn';
 export function OfficeNav({ bureauId, showSettings }: { bureauId: string; showSettings: boolean }) {
   const pathname = usePathname();
 
-  const overviewHref = `/offices/${bureauId}`;
+  const overviewHref = `/spaces/${bureauId}`;
   const items = [
     { label: 'Overview', href: overviewHref },
-    { label: 'Organizer', href: `/offices/${bureauId}/organizer` },
-    { label: 'Tasks', href: `/offices/${bureauId}/tasks` },
-    ...(showSettings ? [{ label: 'Check-In', href: `/offices/${bureauId}/check-in` }] : []),
-    ...(showSettings ? [{ label: 'Settings', href: `/offices/${bureauId}/settings`, icon: KeyIcon }] : []),
+    { label: 'Organizer', href: `/spaces/${bureauId}/organizer` },
+    { label: 'Tasks', href: `/spaces/${bureauId}/tasks` },
+    ...(showSettings ? [{ label: 'Check-In', href: `/spaces/${bureauId}/check-in` }] : []),
+    ...(showSettings ? [{ label: 'Settings', href: `/spaces/${bureauId}/settings`, icon: KeyIcon }] : []),
   ];
 
   return (

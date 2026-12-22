@@ -8,7 +8,7 @@ export const DOCS_NAV: DocsNavItem[] = [
   {
     slug: 'getting-started',
     title: 'Getting started',
-    description: 'What OOffix is, and how to set up your first office.',
+    description: 'What OOffix is, and how to set up your first space.',
   },
   {
     slug: 'roles',
@@ -16,8 +16,8 @@ export const DOCS_NAV: DocsNavItem[] = [
     description: 'Owner, Authority, Manager, Collaborator: who can do what.',
   },
   {
-    slug: 'offices',
-    title: 'Offices',
+    slug: 'spaces',
+    title: 'Spaces',
     description: 'Members, settings and alerts for each team.',
   },
   {
@@ -38,7 +38,7 @@ export const DOCS_NAV: DocsNavItem[] = [
   {
     slug: 'chat',
     title: 'Chat',
-    description: 'Office chat and direct messages.',
+    description: 'Space chat and direct messages.',
   },
   {
     slug: 'calendar',

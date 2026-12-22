@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           birthday, likes and dislikes). It is visible to the members of your organisation.
         </li>
         <li>
-          <strong>Your team&apos;s work</strong>: organisations, offices, tasks, daily check-ins, reports, calendar
+          <strong>Your team&apos;s work</strong>: organisations, spaces, tasks, daily check-ins, reports, calendar
           entries, chat messages and the files you share. This is the content you and your team put into OOffix.
         </li>
         <li>
@@ -53,7 +53,7 @@ export default function PrivacyPage() {
 
       <h2>Who can see it</h2>
       <p>
-        Your work is visible inside your organisation, according to roles and offices: a member sees the offices they
+        Your work is visible inside your organisation, according to roles and spaces: a member sees the spaces they
         belong to, managers and admins see more. Nobody outside your organisation can see it, except the service
         providers below, and only for the task they perform for us.
       </p>
@@ -99,7 +99,7 @@ export default function PrivacyPage() {
       <ul>
         <li>You sign in to OOffix and approve the connection yourself. Nothing is connected without your approval.</li>
         <li>
-          When you ask Claude something about your work, Claude can read what you can see in OOffix (your offices, tasks,
+          When you ask Claude something about your work, Claude can read what you can see in OOffix (your spaces, tasks,
           members and stats) and act within your own permissions (create or update tasks, report progress). It can never
           see another organisation, and it cannot delete data or manage members.
         </li>

@@ -20,7 +20,7 @@ const ibmPlexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '
 
 const TOC: TocEntry[] = [
   { id: 'lifecycle', label: 'The task lifecycle' },
-  { id: 'personal', label: 'Personal tasks vs office tasks' },
+  { id: 'personal', label: 'Personal tasks vs space tasks' },
   { id: 'icons', label: 'Action icons' },
   { id: 'priorities', label: 'Priorities' },
   { id: 'blockers', label: 'Blockers' },
@@ -50,12 +50,12 @@ export default function TasksPage() {
         </ol>
         <p>
           Only a manager (or Authority) can move a Declared task to Validated or Needs rework, from the
-          office&apos;s Check-In tab. See <Link href="/docs/check-in">Check-In &amp; Validations</Link>.
+          space&apos;s Check-In tab. See <Link href="/docs/check-in">Check-In &amp; Validations</Link>.
         </p>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/docs-img/tasks-grouped.png" alt="Tasks grouped by subject, collapsed" />
-          <figcaption>An office&apos;s Tasks tab, grouped by subject.</figcaption>
+          <figcaption>A space&apos;s Tasks tab, grouped by subject.</figcaption>
         </figure>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -63,10 +63,10 @@ export default function TasksPage() {
           <figcaption>Expanded: each card shows who it&apos;s assigned to and its current status.</figcaption>
         </figure>
 
-        <h2 id="personal">Personal tasks vs office tasks</h2>
+        <h2 id="personal">Personal tasks vs space tasks</h2>
         <p>
-          A task can live in an office (visible to the whole team, subject to manager approval) or in your own
-          BrainDumper, under My Space. A personal task has no manager step: checking it off validates it
+          A task can live in a space (visible to the whole team, subject to manager approval) or in your own
+          BrainDumper, under Personal. A personal task has no manager step: checking it off validates it
           immediately, since only you can see it.
         </p>
 
@@ -155,8 +155,8 @@ export default function TasksPage() {
         <h2 id="moving">Moving and reassigning</h2>
         <p>
           An unassigned task can be picked up with &quot;Assign to me&quot;, or a manager can assign it to
-          anyone in the office with &quot;Assign to&quot;. A manager can also move a task to a different
-          subject within the same office&apos;s BrainDumper with &quot;Move to&quot;, if it was filed under the
+          anyone in the space with &quot;Assign to&quot;. A manager can also move a task to a different
+          subject within the same space&apos;s BrainDumper with &quot;Move to&quot;, if it was filed under the
           wrong one.
         </p>
       </DocsShell>

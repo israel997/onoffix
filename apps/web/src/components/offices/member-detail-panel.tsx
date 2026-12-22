@@ -70,7 +70,7 @@ export function MemberDetailPanel({ membre, onClose }: { membre: OrganisationMem
         </div>
 
         <div>
-          <p className="text-xs font-medium text-muted-foreground">Offices</p>
+          <p className="text-xs font-medium text-muted-foreground">Spaces</p>
           {membre.bureaux.length === 0 ? (
             <p className="text-foreground">-</p>
           ) : (

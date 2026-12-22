@@ -29,7 +29,7 @@ export function BureauChat({
           Team chat
         </span>
       }
-      description="Real-time discussion for this office."
+      description="Real-time discussion for this space."
       mentionableUsers={mentionableUsers}
       accentColor={couleur ? { bubble: BUREAU_COLORS[couleur].bubble, bubbleDark: BUREAU_COLORS[couleur].bubbleDark } : undefined}
     />

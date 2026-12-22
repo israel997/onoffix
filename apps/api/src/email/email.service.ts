@@ -76,7 +76,7 @@ export class EmailService {
     organisationNom: string,
     inviterNom: string,
   ) {
-    const link = `${this.frontendUrl}/offices`;
+    const link = `${this.frontendUrl}/spaces`;
     await this.send(
       to,
       `You've been invited to join ${bureauNom} on OOffix`,
@@ -145,7 +145,7 @@ function bureauInvitationEmailTemplate(
   return emailShell(
     nom,
     `You've been invited by <strong>${escapeHtml(inviterNom)}</strong> to join the
-     <strong>${escapeHtml(bureauNom)}</strong> office in <strong>${escapeHtml(organisationNom)}</strong> on OOffix.
+     <strong>${escapeHtml(bureauNom)}</strong> space in <strong>${escapeHtml(organisationNom)}</strong> on OOffix.
      Log in to accept or decline.`,
     link,
     'Review invitation',

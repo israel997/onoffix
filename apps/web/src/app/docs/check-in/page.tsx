@@ -13,7 +13,7 @@ const ibmPlexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '
 
 const TOC: TocEntry[] = [
   { id: 'why', label: 'Why a daily check-in' },
-  { id: 'office-checkin', label: "An office's Check-In tab" },
+  { id: 'office-checkin', label: "A space's Check-In tab" },
   { id: 'validations', label: 'The Validations page' },
   { id: 'reminders', label: 'Reminders' },
 ];
@@ -32,13 +32,13 @@ export default function CheckInPage() {
         <h2 id="why">Why a daily check-in</h2>
         <p>
           A task marked Done doesn&apos;t disappear immediately: it moves to Declared, and sits in its
-          office&apos;s Check-In tab until a manager approves or sends it back. That short pause is what
+          space&apos;s Check-In tab until a manager approves or sends it back. That short pause is what
           replaces a daily status meeting: the manager reviews what came in, once, instead of asking around.
         </p>
 
-        <h2 id="office-checkin">An office&apos;s Check-In tab</h2>
+        <h2 id="office-checkin">A space&apos;s Check-In tab</h2>
         <p>
-          Open from within an office. A manager sees every task waiting for approval there, under &quot;Waiting
+          Open from within a space. A manager sees every task waiting for approval there, under &quot;Waiting
           for your approval&quot;, each with the comment the assignee left (if any) and two actions:
         </p>
         <ul>
@@ -47,7 +47,7 @@ export default function CheckInPage() {
         </ul>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/docs-img/checkin-approve.png" alt="An office's Check-In tab, waiting for approval" />
+          <img src="/docs-img/checkin-approve.png" alt="A space's Check-In tab, waiting for approval" />
           <figcaption>Waiting for your approval: each task with its comment, Approve or Send back.</figcaption>
         </figure>
         <p>
@@ -55,18 +55,18 @@ export default function CheckInPage() {
           like it vanishes once it&apos;s validated.
         </p>
         <DocsCallout>
-          <p>A Collaborator without manager rights in that office sees this tab as read-only: how today&apos;s work is going, without the approval actions.</p>
+          <p>A Collaborator without manager rights in that space sees this tab as read-only: how today&apos;s work is going, without the approval actions.</p>
         </DocsCallout>
 
         <h2 id="validations">The Validations page</h2>
         <p>
-          Reachable from the sidebar for anyone, this page gives a wider view across every office you&apos;re
+          Reachable from the sidebar for anyone, this page gives a wider view across every space you&apos;re
           involved in:
         </p>
         <ul>
           <li><strong>Your day</strong>: a personal checklist of today&apos;s tasks, to declare what you got done.</li>
-          <li><strong>Your teams&apos; Check-In</strong>: a shortcut into each office you manage, straight to its Check-In tab.</li>
-          <li><strong>Team validations today</strong>: a read-only feed of who validated what, across every office you belong to (every office, for an Authority).</li>
+          <li><strong>Your teams&apos; Check-In</strong>: a shortcut into each space you manage, straight to its Check-In tab.</li>
+          <li><strong>Team validations today</strong>: a read-only feed of who validated what, across every space you belong to (every space, for an Authority).</li>
         </ul>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -75,14 +75,14 @@ export default function CheckInPage() {
         </figure>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/docs-img/validations-teams-checkin.png" alt="Your teams' Check-In, one row per office" width={520} />
-          <figcaption>Your teams&apos; Check-In: a shortcut into each office you manage.</figcaption>
+          <img src="/docs-img/validations-teams-checkin.png" alt="Your teams' Check-In, one row per space" width={520} />
+          <figcaption>Your teams&apos; Check-In: a shortcut into each space you manage.</figcaption>
         </figure>
 
         <h2 id="reminders">Reminders</h2>
         <p>
-          Each office has its own check-in time and a reminder delay, set in its Settings tab (see{' '}
-          <Link href="/docs/offices">Offices</Link>). If someone hasn&apos;t declared anything by then, OOffix
+          Each space has its own check-in time and a reminder delay, set in its Settings tab (see{' '}
+          <Link href="/docs/spaces">Spaces</Link>). If someone hasn&apos;t declared anything by then, OOffix
           nudges them, and lets their manager know.
         </p>
       </DocsShell>

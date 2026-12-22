@@ -141,17 +141,17 @@ export default function OfficesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Offices' }]} />
+      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Spaces' }]} />
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Offices</h1>
+          <h1 className="text-2xl font-bold text-foreground">Spaces</h1>
           <p className="mt-1 text-sm text-muted-foreground">Teams and departments in your organisation.</p>
         </div>
         {isAdmin && (
           <Button
             onClick={() => setShowForm((v) => !v)}
-            aria-label={showForm ? 'Cancel' : 'New office'}
-            title={showForm ? 'Cancel' : 'New office'}
+            aria-label={showForm ? 'Cancel' : 'New space'}
+            title={showForm ? 'Cancel' : 'New space'}
           >
             {showForm ? '✕' : <BuildingIcon className="h-5 w-5" />}
           </Button>
@@ -160,7 +160,7 @@ export default function OfficesPage() {
 
       {invitations && invitations.length > 0 && (
         <Card>
-          <CardTitle>Pending office invitations</CardTitle>
+          <CardTitle>Pending space invitations</CardTitle>
           <div className="mt-3 flex flex-col divide-y divide-border">
             {invitations.map((inv) => (
               <div
@@ -197,7 +197,7 @@ export default function OfficesPage() {
         <Card>
           <form onSubmit={handleCreate} className="flex items-end gap-3">
             <Label className="flex-1">
-              Office name
+              Space name
               <Input required value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Dev Team" />
             </Label>
             <Button type="submit" disabled={creating}>
@@ -219,7 +219,7 @@ export default function OfficesPage() {
         </div>
       ) : bureaux.length === 0 ? (
         <Card>
-          <EmptyState>No office yet.</EmptyState>
+          <EmptyState>No space yet.</EmptyState>
         </Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -261,7 +261,7 @@ export default function OfficesPage() {
                   </div>
                   {isDanger && (
                     <p className="text-sm font-semibold">
-                      {bureau.niveauAlerte === 'ROUGE' ? 'This office is on fire' : 'This office is on alert!'}
+                      {bureau.niveauAlerte === 'ROUGE' ? 'This space is on fire' : 'This space is on alert!'}
                     </p>
                   )}
                   <div className={`flex items-center gap-3 text-xs ${isDanger ? 'text-white/80' : 'text-muted-foreground'}`}>
@@ -273,7 +273,7 @@ export default function OfficesPage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <Link
-                    href={`/offices/${bureau.id}`}
+                    href={`/spaces/${bureau.id}`}
                     aria-label={`Enter ${bureau.nom}`}
                     title={`Enter ${bureau.nom}`}
                     className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium ${isDanger ? 'text-white hover:bg-white/10' : 'text-brand-blue hover:bg-brand-blue-light'}`}

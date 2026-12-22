@@ -146,7 +146,7 @@ export default function OfficeSettingsPage() {
     setDeleting(true);
     try {
       await deleteBureau(bureauId);
-      router.push('/offices');
+      router.push('/spaces');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
       setDeleting(false);
@@ -166,13 +166,13 @@ export default function OfficeSettingsPage() {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Offices', href: '/offices' },
-          { label: bureau.nom, href: `/offices/${bureauId}` },
+          { label: 'Spaces', href: '/spaces' },
+          { label: bureau.nom, href: `/spaces/${bureauId}` },
           { label: 'Settings' },
         ]}
       />
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Office settings</h1>
+        <h1 className="text-2xl font-bold text-foreground">Space settings</h1>
         <p className="mt-1 text-sm text-muted-foreground">{bureau.nom}</p>
       </div>
 
@@ -180,7 +180,7 @@ export default function OfficeSettingsPage() {
 
       <Card>
         <CardTitle>Photo</CardTitle>
-        <CardDescription className="mt-1">Shown on the offices list.</CardDescription>
+        <CardDescription className="mt-1">Shown on the spaces list.</CardDescription>
         <div className="mt-4 flex items-center gap-4">
           {photoSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -221,7 +221,7 @@ export default function OfficeSettingsPage() {
       <Card>
         <form onSubmit={handleSave} className="flex flex-col gap-4">
           <Label>
-            Office name
+            Space name
             <Input required value={nom} onChange={(e) => setNom(e.target.value)} />
           </Label>
 
@@ -291,15 +291,15 @@ export default function OfficeSettingsPage() {
         <Card className="border-status-review/30">
           <CardTitle className="text-status-review">Alert status</CardTitle>
           <CardDescription className="mt-1">
-            Flag this office as on alert or on fire: the card turns colored on the Offices page and a
-            banner shows up when entering the office, for a set duration.
+            Flag this space as on alert or on fire: the card turns colored on the Spaces page and a
+            banner shows up when entering the space, for a set duration.
           </CardDescription>
 
           {bureau.niveauAlerte !== 'AUCUNE' && (
             <div
               className={`mt-4 rounded-lg px-3 py-2 text-sm font-medium text-white ${bureau.niveauAlerte === 'ROUGE' ? 'bg-status-review' : 'bg-status-declared'}`}
             >
-              {bureau.niveauAlerte === 'ROUGE' ? 'This office is on fire' : 'This office is on alert!'}
+              {bureau.niveauAlerte === 'ROUGE' ? 'This space is on fire' : 'This space is on alert!'}
               {bureau.alerteJusqua && ` (until ${new Date(bureau.alerteJusqua).toLocaleString()})`}
             </div>
           )}
@@ -345,10 +345,10 @@ export default function OfficeSettingsPage() {
         <Card className="border-status-review/30">
           <CardTitle className="text-status-review">Danger zone</CardTitle>
           <CardDescription className="mt-1">
-            Deleting an office removes its projects, tasks and chat history permanently.
+            Deleting a space removes its projects, tasks and chat history permanently.
           </CardDescription>
           <Button variant="danger" className="mt-4 w-fit" disabled={deleting} onClick={handleDelete}>
-            {deleting ? 'Deleting…' : 'Delete this office'}
+            {deleting ? 'Deleting…' : 'Delete this space'}
           </Button>
         </Card>
       )}

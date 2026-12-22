@@ -23,7 +23,7 @@ export const PLANS: Plan[] = [
     trial: false,
     featured: false,
     features: [
-      '1 office',
+      '1 space',
       'Up to 3 seats',
       'BrainDumper - 10 messages/day',
       '500 MB file storage',
@@ -34,12 +34,12 @@ export const PLANS: Plan[] = [
     key: 'growth',
     floor: '1st floor',
     name: 'Growth',
-    tagline: 'For a team that outgrew a single office.',
+    tagline: 'For a team that outgrew a single space.',
     price: 19,
     trial: true,
     featured: true,
     features: [
-      '5 offices included - $1/extra office',
+      '5 spaces included - $1/extra space',
       'Unlimited seats',
       'BrainDumper - unlimited',
       '10 GB file storage',
@@ -55,7 +55,7 @@ export const PLANS: Plan[] = [
     trial: true,
     featured: false,
     features: [
-      '10 offices included - $0.80/extra office',
+      '10 spaces included - $0.80/extra space',
       'Unlimited seats',
       'BrainDumper - unlimited',
       'Unlimited file storage',

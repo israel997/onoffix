@@ -145,7 +145,7 @@ export default function OfficeDetailPage() {
   }
 
   async function handleRemove(userId: string) {
-    if (!confirm('Remove this member from the office?')) return;
+    if (!confirm('Remove this member from the space?')) return;
     await removeMembre(bureauId, userId);
     await load();
   }
@@ -157,7 +157,7 @@ export default function OfficeDetailPage() {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Offices', href: '/offices' },
+          { label: 'Spaces', href: '/spaces' },
           { label: bureau.nom },
         ]}
       />
@@ -172,7 +172,7 @@ export default function OfficeDetailPage() {
         <div
           className={`rounded-xl px-4 py-3 text-center text-sm font-semibold text-white ${bureau.niveauAlerte === 'ROUGE' ? 'bg-status-review' : 'bg-status-declared'}`}
         >
-          {bureau.niveauAlerte === 'ROUGE' ? 'This Office is on fire' : 'This office is on alert!'}
+          {bureau.niveauAlerte === 'ROUGE' ? 'This Space is on fire' : 'This space is on alert!'}
         </div>
       )}
 
@@ -185,7 +185,7 @@ export default function OfficeDetailPage() {
             Team stats
           </CardTitle>
           <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-6">
-            <Link href={`/offices/${bureauId}/tasks`} className="hover:underline">
+            <Link href={`/spaces/${bureauId}/tasks`} className="hover:underline">
               <p className="text-lg font-bold text-foreground">{stats.totalTaches}</p>
               <p className="text-xs text-muted-foreground">Tasks</p>
             </Link>
@@ -195,15 +195,15 @@ export default function OfficeDetailPage() {
               </p>
               <p className="text-xs text-muted-foreground">Progress</p>
             </div>
-            <Link href={`/offices/${bureauId}/tasks?status=IN_PROGRESS`} className="hover:underline">
+            <Link href={`/spaces/${bureauId}/tasks?status=IN_PROGRESS`} className="hover:underline">
               <p className="text-lg font-bold text-status-declared">{stats.tachesEnCours}</p>
               <p className="text-xs text-muted-foreground">In progress</p>
             </Link>
-            <Link href={`/offices/${bureauId}/tasks?status=VALIDE`} className="hover:underline">
+            <Link href={`/spaces/${bureauId}/tasks?status=VALIDE`} className="hover:underline">
               <p className="text-lg font-bold text-status-validated">{stats.tachesTerminees}</p>
               <p className="text-xs text-muted-foreground">Done</p>
             </Link>
-            <Link href={`/offices/${bureauId}/tasks?status=BLOCKED`} className="hover:underline">
+            <Link href={`/spaces/${bureauId}/tasks?status=BLOCKED`} className="hover:underline">
               <p className="text-lg font-bold text-status-review">{stats.tachesBloquees}</p>
               <p className="text-xs text-muted-foreground">Blocked</p>
             </Link>
@@ -224,7 +224,7 @@ export default function OfficeDetailPage() {
               <GroupIcon className="h-5 w-5 text-brand-blue" />
               Members
             </CardTitle>
-            <CardDescription>{bureau.membres.length} people in this office.</CardDescription>
+            <CardDescription>{bureau.membres.length} people in this space.</CardDescription>
           </div>
           {isManager && (
             <Button
@@ -242,7 +242,7 @@ export default function OfficeDetailPage() {
           <form onSubmit={handleAdd} className="mb-6 flex flex-col gap-3 rounded-xl bg-surface-muted p-4">
             {availableMembres.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Every organisation member is already in this office. Add new people from the{' '}
+                Every organisation member is already in this space. Add new people from the{' '}
                 <a href="/members" className="font-medium text-brand-blue hover:underline">
                   Members
                 </a>{' '}
@@ -286,7 +286,7 @@ export default function OfficeDetailPage() {
             {error && <p className="text-sm text-status-review">{error}</p>}
             {availableMembres.length > 0 && (
               <Button type="submit" disabled={submitting} className="w-fit">
-                {submitting ? 'Adding…' : 'Add to office'}
+                {submitting ? 'Adding…' : 'Add to space'}
               </Button>
             )}
           </form>

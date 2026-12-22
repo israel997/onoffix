@@ -322,9 +322,9 @@ export default function PerformancePage() {
 
       {isAdmin && bureauId && (
         <Card>
-          <CardTitle>Office evolution</CardTitle>
+          <CardTitle>Space evolution</CardTitle>
           <p className="mb-3 mt-1 text-xs text-muted-foreground">
-            Selected office, day-by-day over the range.
+            Selected space, day-by-day over the range.
           </p>
           {bureauEvolution === null ? (
             <Skeleton className="h-44 w-full" />

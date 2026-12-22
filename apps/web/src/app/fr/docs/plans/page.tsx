@@ -26,7 +26,7 @@ const PLANS: PlanFr[] = [
     tagline: 'Pour une petite équipe qui démarre.',
     price: 0,
     features: [
-      '1 office',
+      '1 espace',
       "Jusqu'à 3 sièges",
       'BrainDumper - 10 messages/jour',
       '500 Mo de stockage',
@@ -36,10 +36,10 @@ const PLANS: PlanFr[] = [
   {
     key: 'growth',
     name: 'Growth',
-    tagline: 'Pour une équipe qui a dépassé un seul office.',
+    tagline: 'Pour une équipe qui a dépassé un seul espace.',
     price: 19,
     features: [
-      '5 offices inclus - 1$/office supplémentaire',
+      '5 espaces inclus - 1$/espace supplémentaire',
       'Sièges illimités',
       'BrainDumper illimité',
       '10 Go de stockage',
@@ -52,7 +52,7 @@ const PLANS: PlanFr[] = [
     tagline: 'Pour les agences qui gèrent plusieurs équipes.',
     price: 39,
     features: [
-      '10 offices inclus - 0,80$/office supplémentaire',
+      '10 espaces inclus - 0,80$/espace supplémentaire',
       'Sièges illimités',
       'BrainDumper illimité',
       'Stockage illimité',
@@ -75,7 +75,7 @@ export default function PlansDocsPageFr() {
       <DocsShell activeSlug="plans" toc={TOC} locale="fr">
         <h1>Plans &amp; billing</h1>
         <p>
-          OOffix a trois plans. Ils diffèrent surtout par le nombre d&apos;offices que vous pouvez gérer et
+          OOffix a trois plans. Ils diffèrent surtout par le nombre d&apos;espaces que vous pouvez gérer et
           la place de stockage disponible pour votre équipe ; la boucle de check-in quotidien elle-même est
           la même sur tous les plans. Voir la page{' '}
           <Link href="/fr/pricing">tarifs</Link> complète pour une comparaison côte à côte.
@@ -110,8 +110,8 @@ export default function PlansDocsPageFr() {
         </p>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/docs-img/dashboard.png" alt="Le Dashboard, avec la carte de plan à côté d'Offices et My Space" />
-          <figcaption>La carte de plan est juste à côté d&apos;Offices et My Space sur le Dashboard.</figcaption>
+          <img src="/docs-img/dashboard.png" alt="Le Dashboard, avec la carte de plan à côté de Spaces et Personal" />
+          <figcaption>La carte de plan est juste à côté de Spaces et Personal sur le Dashboard.</figcaption>
         </figure>
       </DocsShell>
       <LandingFooter />

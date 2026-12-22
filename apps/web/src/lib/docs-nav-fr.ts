@@ -17,8 +17,8 @@ export const DOCS_NAV_FR: DocsNavItem[] = [
     description: 'Owner, Authority, Manager, Collaborator : qui peut faire quoi.',
   },
   {
-    slug: 'offices',
-    title: 'Offices',
+    slug: 'spaces',
+    title: 'Spaces',
     description: 'Membres, réglages et alertes pour chaque équipe.',
   },
   {
@@ -39,7 +39,7 @@ export const DOCS_NAV_FR: DocsNavItem[] = [
   {
     slug: 'chat',
     title: 'Chat',
-    description: 'Chat de bureau et messages directs.',
+    description: "Chat d'espace et messages directs.",
   },
   {
     slug: 'calendar',

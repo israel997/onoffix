@@ -45,7 +45,7 @@ export default function LandingPage() {
           <div>
             <RotatingHeadline headlines={HERO_HEADLINES} />
             <p className="hero-sub">
-              Organize your team into offices and see, every evening, who actually made progress.
+              Organize your team into spaces and see, every evening, who actually made progress.
             </p>
             <div className="hero-ctas">
               <Link href={authed ? '/dashboard' : '/register'} className="btn btn-primary">
@@ -63,7 +63,7 @@ export default function LandingPage() {
           <div className="hero-image">
             <Image
               src="/1.png"
-              alt="OOffix office view: desks light up as collaborators declare their progress"
+              alt="OOffix space view: desks light up as collaborators declare their progress"
               width={1536}
               height={1024}
               priority
@@ -78,7 +78,7 @@ export default function LandingPage() {
             <h2>Scattered thoughts become a plan.</h2>
             <p>
               Write down what needs doing, in any order, as it comes to you. It gets broken down
-              into tasks, with an owner suggested based on office roles (yours to confirm or
+              into tasks, with an owner suggested based on space roles (yours to confirm or
               adjust).
             </p>
           </div>
@@ -145,18 +145,18 @@ export default function LandingPage() {
       <section id="how">
         <div className="wrap">
           <div className="section-head">
-            <h2>Four steps to move your office forward.</h2>
+            <h2>Four steps to move your team forward.</h2>
           </div>
           <div className="steps">
             <div className="step">
               <div className="step-n">01</div>
-              <h3>Create an office</h3>
+              <h3>Create a space</h3>
               <p>One team, one space. Marketing, engineering, sales: each gets its own.</p>
             </div>
             <div className="step">
               <div className="step-n">02</div>
               <h3>Add your team</h3>
-              <p>The manager invites collaborators and assigns them a role in the office.</p>
+              <p>The manager invites collaborators and assigns them a role in the space.</p>
             </div>
             <div className="step">
               <div className="step-n">03</div>
@@ -177,7 +177,7 @@ export default function LandingPage() {
           <div className="section-head">
             <h2>Every evening, you know who made progress.</h2>
             <p>
-              The declaration time is set by each manager for their office. What&apos;s declared
+              The declaration time is set by each manager for their space. What&apos;s declared
               isn&apos;t official until it&apos;s verified (the next day, in person).
             </p>
           </div>
@@ -190,7 +190,7 @@ export default function LandingPage() {
                 <p>Each collaborator sees what&apos;s assigned to them for the day.</p>
               </div>
               <div className="ritual-item done">
-                <div className="ritual-time">6:30 PM · office time</div>
+                <div className="ritual-time">6:30 PM · check-in time</div>
                 <h4>Declaration</h4>
                 <p>
                   The collaborator checks off what they actually got done. Their progress for the
@@ -219,7 +219,7 @@ export default function LandingPage() {
                 />
               </div>
               <div className="config-card">
-              <h3 style={{ fontSize: '15px', marginBottom: '4px' }}>Office settings</h3>
+              <h3 style={{ fontSize: '15px', marginBottom: '4px' }}>Space settings</h3>
               <p style={{ fontSize: '13px', color: 'var(--slate)', marginBottom: '16px' }}>
                 Set by the manager, for their team.
               </p>
@@ -273,8 +273,8 @@ export default function LandingPage() {
                   <rect x="14" y="13" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="2" />
                 </svg>
               </div>
-              <h3>Offices</h3>
-              <p>One team per office, with its own members, roles, and time settings.</p>
+              <h3>Spaces</h3>
+              <p>One team per space, with its own members, roles, and time settings.</p>
             </div>
             <div className="feat">
               <div className="feat-icon">
@@ -297,7 +297,7 @@ export default function LandingPage() {
                 </svg>
               </div>
               <h3>AI suggestions</h3>
-              <p>Rough text becomes structured tasks, pre-assigned based on office roles.</p>
+              <p>Rough text becomes structured tasks, pre-assigned based on space roles.</p>
             </div>
             <div className="feat">
               <div className="feat-icon">
@@ -322,7 +322,7 @@ export default function LandingPage() {
                 </svg>
               </div>
               <h3>Daily summaries</h3>
-              <p>A clear rundown every evening: what was declared, validated, or missed in the office.</p>
+              <p>A clear rundown every evening: what was declared, validated, or missed in the space.</p>
             </div>
             <div className="feat">
               <div className="feat-icon">

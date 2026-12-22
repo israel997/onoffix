@@ -11,7 +11,7 @@ const ibmPlexSans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '
 const ibmPlexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-mono-src' });
 
 const TOC: TocEntry[] = [
-  { id: 'office-chat', label: "Chat de l'office" },
+  { id: 'office-chat', label: "Chat de l'espace" },
   { id: 'direct', label: 'Messages directs' },
   { id: 'mentions', label: 'Mentions et fichiers' },
 ];
@@ -22,27 +22,27 @@ export default function ChatDocsPageFr() {
       <LandingHeader />
       <DocsShell activeSlug="chat" toc={TOC} locale="fr">
         <h1>Chat</h1>
-        <p>OOffix a deux types de chat distincts : un par office, et un pour les conversations directes entre deux personnes.</p>
+        <p>OOffix a deux types de chat distincts : un par espace, et un pour les conversations directes entre deux personnes.</p>
 
-        <h2 id="office-chat">Chat de l&apos;office</h2>
+        <h2 id="office-chat">Chat de l&apos;espace</h2>
         <p>
-          Chaque office a son propre chat, visible par tous ses membres, distinct de celui de tout autre
-          office et de ses Subjects de BrainDumper. Utilisez-le pour tout ce qui n&apos;est pas destiné à
+          Chaque espace a son propre chat, visible par tous ses membres, distinct de celui de tout autre
+          espace et de ses Subjects de BrainDumper. Utilisez-le pour tout ce qui n&apos;est pas destiné à
           devenir une tâche : questions, coordination, une info rapide.
         </p>
 
         <h2 id="direct">Messages directs</h2>
         <p>
           Depuis la page Chat dans la barre latérale, démarrez une conversation en tête-à-tête avec
-          n&apos;importe qui dans votre organisation, peu importe les offices auxquels vous appartenez
+          n&apos;importe qui dans votre organisation, peu importe les espaces auxquels vous appartenez
           chacun. Les conversations existantes y sont listées, triées par message le plus récent.
         </p>
 
         <h2 id="mentions">Mentions et fichiers</h2>
         <p>
           Tapez @ suivi d&apos;un nom pour mentionner quelqu&apos;un directement dans le chat d&apos;un
-          office. Il est notifié même s&apos;il ne regarde pas cette conversation à ce moment-là. Le chat
-          d&apos;office comme les messages directs permettent d&apos;envoyer des fichiers.
+          espace. Il est notifié même s&apos;il ne regarde pas cette conversation à ce moment-là. Le chat
+          d&apos;espace comme les messages directs permettent d&apos;envoyer des fichiers.
         </p>
       </DocsShell>
       <LandingFooter />

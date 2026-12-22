@@ -187,8 +187,8 @@ export default function CheckInPage() {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Offices', href: '/offices' },
-          { label: bureau.nom, href: `/offices/${bureauId}` },
+          { label: 'Spaces', href: '/spaces' },
+          { label: bureau.nom, href: `/spaces/${bureauId}` },
           { label: 'Check-In' },
         ]}
       />

@@ -40,7 +40,7 @@ interface CompareRow {
 }
 
 const COMPARE_ROWS: CompareRow[] = [
-  { label: 'Offices', values: ['1', '5 (+$1/extra office)', '10 (+$0.80/extra office)'] },
+  { label: 'Spaces', values: ['1', '5 (+$1/extra space)', '10 (+$0.80/extra space)'] },
   { label: 'Seats', values: ['Up to 3', 'Unlimited', 'Unlimited'] },
   { label: 'BrainDumper (AI assistant)', values: ['10 messages/day', 'Unlimited', 'Unlimited'] },
   { label: 'File storage', values: ['500 MB', '10 GB', 'Unlimited'] },
@@ -65,8 +65,8 @@ export default function PricingPage() {
         <div className="wrap">
           <div className="section-head center" style={{ margin: '0 auto' }}>
             <span className="eyebrow">Pricing</span>
-            <h2>One office, or a whole building.</h2>
-            <p>Start free. Upgrade when your team grows past one office.</p>
+            <h2>One space, or as many as you need.</h2>
+            <p>Start free. Upgrade when your team grows past one space.</p>
           </div>
         </div>
       </section>

@@ -66,7 +66,7 @@ export class ChatController {
       contenu,
       fichier: { url, nom: file.originalname, type: file.mimetype, tailleOctets: file.size },
       replyToId,
-      lien: `/offices/${bureauId}`,
+      lien: `/spaces/${bureauId}`,
     });
     this.chatGateway.broadcastBureauMessage(bureauId, message);
     return message;

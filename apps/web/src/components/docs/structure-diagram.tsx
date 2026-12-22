@@ -14,7 +14,7 @@ export function StructureDiagram({ locale = 'en' }: { locale?: 'en' | 'fr' }) {
       <div className="docs-structure-connector" />
       <div className="docs-structure-row">
         <div className="docs-structure-office">
-          <span className="docs-structure-label">Office</span>
+          <span className="docs-structure-label">Space</span>
           <p className="docs-structure-office-hint">
             {isFr ? '(autant que votre plan le permet)' : '(as many as your plan allows)'}
           </p>
@@ -27,7 +27,7 @@ export function StructureDiagram({ locale = 'en' }: { locale?: 'en' | 'fr' }) {
         </div>
         <div className="docs-structure-side">
           <span className="docs-structure-leaf">{isFr ? 'Members & rôles' : 'Members & roles'}</span>
-          <span className="docs-structure-leaf">My Space</span>
+          <span className="docs-structure-leaf">Personal</span>
         </div>
       </div>
     </div>

@@ -11,7 +11,7 @@ const ibmPlexSans = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '
 const ibmPlexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-mono-src' });
 
 const TOC: TocEntry[] = [
-  { id: 'office-chat', label: 'Office chat' },
+  { id: 'office-chat', label: 'Space chat' },
   { id: 'direct', label: 'Direct messages' },
   { id: 'mentions', label: 'Mentions and files' },
 ];
@@ -22,11 +22,11 @@ export default function ChatDocsPage() {
       <LandingHeader />
       <DocsShell activeSlug="chat" toc={TOC}>
         <h1>Chat</h1>
-        <p>OOffix has two separate kinds of chat: one per office, and one for direct conversations between two people.</p>
+        <p>OOffix has two separate kinds of chat: one per space, and one for direct conversations between two people.</p>
 
-        <h2 id="office-chat">Office chat</h2>
+        <h2 id="office-chat">Space chat</h2>
         <p>
-          Each office has its own chat, visible to everyone in it, separate from every other office&apos;s
+          Each space has its own chat, visible to everyone in it, separate from every other space&apos;s
           chat and from its BrainDumper Subjects. Use it for anything that&apos;s not meant to become a task:
           questions, coordination, a quick heads up.
         </p>
@@ -34,14 +34,14 @@ export default function ChatDocsPage() {
         <h2 id="direct">Direct messages</h2>
         <p>
           From the Chat page in the sidebar, start a one on one conversation with anyone in your organisation,
-          regardless of which offices you each belong to. Existing conversations are listed there, ordered by
+          regardless of which spaces you each belong to. Existing conversations are listed there, ordered by
           the most recent message.
         </p>
 
         <h2 id="mentions">Mentions and files</h2>
         <p>
-          Type @ followed by a name to mention someone directly in an office chat. They get notified even if
-          they&apos;re not currently looking at that conversation. Both office chat and direct messages support
+          Type @ followed by a name to mention someone directly in a space chat. They get notified even if
+          they&apos;re not currently looking at that conversation. Both space chat and direct messages support
           sending files.
         </p>
       </DocsShell>

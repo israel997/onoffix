@@ -20,7 +20,7 @@ const ibmPlexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '
 
 const TOC: TocEntry[] = [
   { id: 'lifecycle', label: 'Le cycle de vie d’une tâche' },
-  { id: 'personal', label: 'Tâches personnelles vs tâches d’office' },
+  { id: 'personal', label: 'Tâches personnelles vs tâches d’espace' },
   { id: 'icons', label: 'Icônes d’action' },
   { id: 'priorities', label: 'Priorités' },
   { id: 'blockers', label: 'Blocages' },
@@ -50,13 +50,13 @@ export default function TasksPageFr() {
         </ol>
         <p>
           Seul un manager (ou une Authority) peut faire passer une tâche Declared à Validated ou Needs
-          rework, depuis l&apos;onglet Check-In de l&apos;office. Voir{' '}
+          rework, depuis l&apos;onglet Check-In de l&apos;espace. Voir{' '}
           <Link href="/fr/docs/check-in">Check-In &amp; Validations</Link>.
         </p>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/docs-img/tasks-grouped.png" alt="Tâches regroupées par sujet, repliées" />
-          <figcaption>L&apos;onglet Tasks d&apos;un office, regroupé par sujet.</figcaption>
+          <figcaption>L&apos;onglet Tasks d&apos;un espace, regroupé par sujet.</figcaption>
         </figure>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -64,10 +64,10 @@ export default function TasksPageFr() {
           <figcaption>Déplié : chaque carte montre à qui elle est assignée et son statut actuel.</figcaption>
         </figure>
 
-        <h2 id="personal">Tâches personnelles vs tâches d&apos;office</h2>
+        <h2 id="personal">Tâches personnelles vs tâches d&apos;espace</h2>
         <p>
-          Une tâche peut vivre dans un office (visible par toute l&apos;équipe, soumise à l&apos;approbation
-          d&apos;un manager) ou dans votre propre BrainDumper, sous My Space. Une tâche personnelle
+          Une tâche peut vivre dans un espace (visible par toute l&apos;équipe, soumise à l&apos;approbation
+          d&apos;un manager) ou dans votre propre BrainDumper, sous Personal. Une tâche personnelle
           n&apos;a pas d&apos;étape manager : la cocher la valide immédiatement, puisque vous seul la voyez.
         </p>
 
@@ -162,8 +162,8 @@ export default function TasksPageFr() {
         <h2 id="moving">Déplacer et réassigner</h2>
         <p>
           Une tâche non assignée peut être prise avec &quot;Assign to me&quot;, ou un manager peut
-          l&apos;assigner à n&apos;importe qui dans l&apos;office avec &quot;Assign to&quot;. Un manager
-          peut aussi déplacer une tâche vers un autre sujet au sein du même BrainDumper de l&apos;office
+          l&apos;assigner à n&apos;importe qui dans l&apos;espace avec &quot;Assign to&quot;. Un manager
+          peut aussi déplacer une tâche vers un autre sujet au sein du même BrainDumper de l&apos;espace
           avec &quot;Move to&quot;, si elle a été classée au mauvais endroit.
         </p>
       </DocsShell>

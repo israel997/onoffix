@@ -33,7 +33,7 @@ export default function DocsIndexPage() {
           <span className="eyebrow">Documentation</span>
           <h1>How OOffix works.</h1>
           <p>
-            A guide for managers and collaborators: how offices, tasks and roles fit together, step by step. Pick
+            A guide for managers and collaborators: how spaces, tasks and roles fit together, step by step. Pick
             a topic below.
           </p>
 

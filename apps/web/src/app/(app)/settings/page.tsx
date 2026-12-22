@@ -105,7 +105,7 @@ export default function OrganisationSettingsPage() {
     if (!organisation) return;
     if (
       !confirm(
-        `Delete "${organisation.nom}"? This permanently removes every office, project, task and account in it. This cannot be undone.`,
+        `Delete "${organisation.nom}"? This permanently removes every space, project, task and account in it. This cannot be undone.`,
       )
     )
       return;
@@ -198,7 +198,7 @@ export default function OrganisationSettingsPage() {
         <Card className="border-status-review/30">
           <CardTitle className="text-status-review">Danger zone</CardTitle>
           <CardDescription className="mt-1">
-            Deleting the organisation removes every office, project, task and account permanently.
+            Deleting the organisation removes every space, project, task and account permanently.
           </CardDescription>
           <Button variant="danger" className="mt-4 w-fit" disabled={deleting} onClick={handleDelete}>
             {deleting ? 'Deleting…' : 'Delete this organisation'}

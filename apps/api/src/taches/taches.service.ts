@@ -93,7 +93,7 @@ export class TachesService {
   }
 
   private lienTache(bureauId: string | null) {
-    return bureauId ? `/offices/${bureauId}/tasks` : '/my-space?tab=tasks';
+    return bureauId ? `/spaces/${bureauId}/tasks` : '/personal?tab=tasks';
   }
 
   async assigner(

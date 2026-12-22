@@ -41,14 +41,14 @@ export default function OrganizerPageFr() {
 
         <h2 id="subjects">Subjects</h2>
         <p>
-          Le BrainDumper de chaque office est organisé en Subjects : des sujets que vous créez pour
+          Le BrainDumper de chaque espace est organisé en Subjects : des sujets que vous créez pour
           regrouper des messages et des tâches liés (un nom de projet, un client, un thème, tout ce qui a
-          du sens pour cet office). Chaque office démarre avec un Subject par défaut, et vous pouvez en
+          du sens pour cet espace). Chaque espace démarre avec un Subject par défaut, et vous pouvez en
           créer autant que nécessaire.
         </p>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/docs-img/organizer-subjects.png" alt="Le BrainDumper d'un office : sujets, chat, et le formulaire manuel de tâche" />
+          <img src="/docs-img/organizer-subjects.png" alt="Le BrainDumper d'un espace : sujets, chat, et le formulaire manuel de tâche" />
           <figcaption>Les Subjects en haut, le chat du sujet sélectionné, et la création manuelle de tâche à droite.</figcaption>
         </figure>
 
@@ -74,13 +74,13 @@ export default function OrganizerPageFr() {
 
         <h2 id="personal">Votre propre BrainDumper</h2>
         <p>
-          My Space a le même mécanisme, privé à vous : notez des choses, obtenez des tâches, sans étape
+          Personal a le même mécanisme, privé à vous : notez des choses, obtenez des tâches, sans étape
           d&apos;approbation manager puisque vous seul les voyez.
         </p>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/docs-img/organizer-personal.png" alt="Le BrainDumper personnel de My Space" />
-          <figcaption>Le même mécanisme, dans My Space, privé à vous.</figcaption>
+          <img src="/docs-img/organizer-personal.png" alt="Le BrainDumper personnel de Personal" />
+          <figcaption>Le même mécanisme, dans Personal, privé à vous.</figcaption>
         </figure>
       </DocsShell>
       <LandingFooter />

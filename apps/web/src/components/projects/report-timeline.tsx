@@ -103,7 +103,7 @@ export function ReportTimeline({ rapport, bureauId }: { rapport: RapportProjet; 
         {day.evenements.map((e, i) => (
           <Link
             key={`${e.tacheId}-${e.type}-${i}`}
-            href={`/offices/${bureauId}/tasks`}
+            href={`/spaces/${bureauId}/tasks`}
             className="flex flex-col gap-0.5 py-2 text-sm hover:bg-surface-muted sm:flex-row sm:items-center sm:justify-between"
           >
             <span className="text-foreground">

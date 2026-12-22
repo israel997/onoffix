@@ -23,9 +23,9 @@ function MySpaceContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'My Space' }]} />
+      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Personal' }]} />
       <div>
-        <h1 className="text-2xl font-bold text-foreground">My Space</h1>
+        <h1 className="text-2xl font-bold text-foreground">Personal</h1>
         <p className="mt-1 text-sm text-muted-foreground">{TABS.find((t) => t.key === tab)?.description}</p>
       </div>
 
@@ -33,7 +33,7 @@ function MySpaceContent() {
         {TABS.map((t) => (
           <button
             key={t.key}
-            onClick={() => router.replace(`/my-space?tab=${t.key}`)}
+            onClick={() => router.replace(`/personal?tab=${t.key}`)}
             className={cn(
               'shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors',
               tab === t.key

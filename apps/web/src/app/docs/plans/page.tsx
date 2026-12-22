@@ -25,7 +25,7 @@ export default function PlansDocsPage() {
       <DocsShell activeSlug="plans" toc={TOC}>
         <h1>Plans &amp; billing</h1>
         <p>
-          OOffix has three plans. They mainly differ in how many offices you can run and how much your team
+          OOffix has three plans. They mainly differ in how many spaces you can run and how much your team
           can store; the daily check-in loop itself is the same on every plan. See the full{' '}
           <Link href="/pricing">pricing page</Link> for a side by side comparison.
         </p>
@@ -57,8 +57,8 @@ export default function PlansDocsPage() {
         </p>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/docs-img/dashboard.png" alt="The Dashboard, with the plan card next to Offices and My Space" />
-          <figcaption>The plan card sits right next to Offices and My Space on the Dashboard.</figcaption>
+          <img src="/docs-img/dashboard.png" alt="The Dashboard, with the plan card next to Spaces and Personal" />
+          <figcaption>The plan card sits right next to Spaces and Personal on the Dashboard.</figcaption>
         </figure>
       </DocsShell>
       <LandingFooter />

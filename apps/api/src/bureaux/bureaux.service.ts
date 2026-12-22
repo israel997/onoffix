@@ -314,7 +314,7 @@ export class BureauxService {
       membre.id,
       NotificationType.INVITATION_BUREAU,
       `You've been invited to join ${bureau.nom}`,
-      '/offices',
+      '/spaces',
     );
     await this.emailService.sendBureauInvitationEmail(
       membre.email,

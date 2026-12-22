@@ -37,7 +37,7 @@ export default function RolesPageFr() {
         <ol>
           <li><strong>Owner</strong> : unique, transférable.</li>
           <li><strong>Authority</strong> : accès complet à toute l&apos;organisation.</li>
-          <li><strong>Manager</strong> : droits d&apos;approbation, limités aux bureaux dont il fait partie.</li>
+          <li><strong>Manager</strong> : droits d&apos;approbation, limités aux espaces dont il fait partie.</li>
           <li><strong>Collaborator</strong> : travaille sur ses propres tâches.</li>
         </ol>
 
@@ -56,11 +56,11 @@ export default function RolesPageFr() {
         </p>
 
         <h2 id="authority">Authority</h2>
-        <p>Une Authority a accès à tous les bureaux de l&apos;organisation, même ceux qu&apos;elle n&apos;a jamais explicitement rejoints. Elle peut :</p>
+        <p>Une Authority a accès à tous les espaces de l&apos;organisation, même ceux qu&apos;elle n&apos;a jamais explicitement rejoints. Elle peut :</p>
         <ul>
-          <li>Voir et gérer chaque bureau, ses membres, et ses réglages.</li>
+          <li>Voir et gérer chaque espace, ses membres, et ses réglages.</li>
           <li>Inviter, retirer, et changer le rôle de n&apos;importe quel membre (sauf celui de l&apos;Owner).</li>
-          <li>Signaler un bureau en alerte (orange ou rouge) pour une durée choisie.</li>
+          <li>Signaler un espace en alerte (orange ou rouge) pour une durée choisie.</li>
           <li>Modifier les réglages de l&apos;organisation : nom, logo.</li>
           <li>Voir le calendrier des tâches de toute l&apos;organisation et les statistiques de chacun.</li>
         </ul>
@@ -73,16 +73,16 @@ export default function RolesPageFr() {
         </DocsCallout>
 
         <h2 id="manager">Manager</h2>
-        <p>Un Manager obtient des droits d&apos;approbation, mais seulement dans les bureaux dont il est déjà membre. Dans ces bureaux, il peut :</p>
+        <p>Un Manager obtient des droits d&apos;approbation, mais seulement dans les espaces dont il est déjà membre. Dans ces espaces, il peut :</p>
         <ul>
           <li>Approuver ou renvoyer une tâche que quelqu&apos;un a marquée comme terminée.</li>
           <li>Ajouter et retirer des membres.</li>
           <li>Déplacer une tâche vers un autre sujet, ou la réassigner.</li>
           <li>Résoudre un blocage signalé.</li>
-          <li>Modifier les réglages de ce bureau (heure de check-in, fuseau horaire, visibilité du classement de fiabilité).</li>
+          <li>Modifier les réglages de cet espace (heure de check-in, fuseau horaire, visibilité du classement de fiabilité).</li>
         </ul>
         <p>
-          Un Manager ne voit pas automatiquement les bureaux qu&apos;il n&apos;a pas rejoints. Être Manager,
+          Un Manager ne voit pas automatiquement les espaces qu&apos;il n&apos;a pas rejoints. Être Manager,
           c&apos;est un niveau de confiance une fois dans la pièce, pas un accès illimité à toutes les
           pièces.
         </p>
@@ -92,7 +92,7 @@ export default function RolesPageFr() {
         <ul>
           <li>Accepter, démarrer, mettre en pause, reprendre, et marquer une tâche comme terminée.</li>
           <li>Signaler un blocage sur une tâche en cours.</li>
-          <li>Prendre une tâche non assignée dans un bureau dont il fait partie.</li>
+          <li>Prendre une tâche non assignée dans un espace dont il fait partie.</li>
           <li>Utiliser le chat, le calendrier, et ses propres statistiques de performance.</li>
         </ul>
 

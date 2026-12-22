@@ -42,7 +42,7 @@ export default function ValidationsPage() {
           Validations
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Review what got done across your offices today.
+          Review what got done across your spaces today.
         </p>
       </div>
 
@@ -50,7 +50,7 @@ export default function ValidationsPage() {
         <Card>
           <CardTitle>Your teams&apos; Check-In</CardTitle>
           <CardDescription>
-            Offices with a task in progress or waiting for your validation — quiet offices aren&apos;t
+            Spaces with a task in progress or waiting for your validation — quiet spaces aren&apos;t
             shown.
           </CardDescription>
           {bureaux === null ? (
@@ -66,7 +66,7 @@ export default function ValidationsPage() {
               {bureaux.map((b) => (
                 <Link
                   key={b.id}
-                  href={`/offices/${b.id}/check-in`}
+                  href={`/spaces/${b.id}/check-in`}
                   className="flex items-center justify-between gap-3 py-2.5 text-sm text-foreground hover:text-brand-blue"
                 >
                   <span className="min-w-0 truncate">{b.nom}</span>
@@ -84,7 +84,7 @@ export default function ValidationsPage() {
 
       <div>
         <h2 className="text-lg font-bold text-foreground">Validated today</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Who got a task done today, across your offices.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Who got a task done today, across your spaces.</p>
       </div>
       <ValidationsToday />
     </div>

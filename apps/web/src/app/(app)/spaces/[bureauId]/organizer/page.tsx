@@ -88,8 +88,8 @@ export default function OrganizerPage() {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Offices', href: '/offices' },
-          { label: bureau.nom, href: `/offices/${bureauId}` },
+          { label: 'Spaces', href: '/spaces' },
+          { label: bureau.nom, href: `/spaces/${bureauId}` },
           { label: 'Organizer' },
         ]}
       />
@@ -107,7 +107,7 @@ export default function OrganizerPage() {
         <SubjectsChat
           projetId={organizer.id}
           canManage={isManager}
-          tasksHref={`/offices/${bureauId}/tasks`}
+          tasksHref={`/spaces/${bureauId}/tasks`}
           mentionableUsers={bureau.membres.map((m) => ({ id: m.user.id, nom: m.user.nom }))}
           couleur={bureau.couleur}
           onSubjectsChanged={load}

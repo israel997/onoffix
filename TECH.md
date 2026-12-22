@@ -362,10 +362,10 @@ Démarré le 2026-12-21. État du code au départ : les plans sont seulement aff
 
 ### 8.1 Spaces
 
-- [ ] **1.1 Renommer « office » en « Space »** dans l'app, le site et la doc (EN et FR). Le code et la base gardent `Bureau`.
-- [ ] **1.2 Renommer « My Space » en « Personal »** pour éviter la confusion.
+- [x] **1.1 Renommer « office » en « Space »** dans l'app, le site et la doc (EN et FR). Le code et la base gardent `Bureau`.
+- [x] **1.2 Renommer « My Space » en « Personal »** pour éviter la confusion.
 - [ ] **1.3 Choix Team ou Project** à la création : nouveau champ en base, espaces existants en Team.
-- [ ] **1.4 Adresses** : passer de `/offices` à `/spaces`, avec redirection des anciens liens (notifications et emails compris).
+- [x] **1.4 Adresses** : passer de `/offices` à `/spaces`, avec redirection des anciens liens (notifications et emails compris). Reste : les captures d'écran de la doc montrent encore « Offices » et « My Space ».
 
 ### 8.2 Plans et essai
 

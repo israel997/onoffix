@@ -388,7 +388,7 @@ function MembersPageContent() {
                   {/* Email, date d'entrée et la liste complète des bureaux vivent dans le
                       détail (au clic) — la ligne de liste ne montre que l'essentiel. */}
                   <button onClick={() => setDetailMembre(m)} className="mt-1 block text-xs text-muted-foreground hover:underline">
-                    {m.bureaux.length} office{m.bureaux.length === 1 ? '' : 's'}
+                    {m.bureaux.length} space{m.bureaux.length === 1 ? '' : 's'}
                   </button>
                 </div>
               </div>

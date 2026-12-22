@@ -33,12 +33,12 @@ export default function CalendarDocsPageFr() {
         <p>
           Seules les tâches avec une échéance apparaissent ici : toutes les tâches n&apos;en ont pas
           besoin, donc c&apos;est pensé comme une vue des échéances, pas une liste complète de tâches
-          (c&apos;est le rôle de l&apos;onglet Tasks d&apos;un office).
+          (c&apos;est le rôle de l&apos;onglet Tasks d&apos;un espace).
         </p>
 
         <h2 id="views">Mes tâches vs toute l&apos;organisation</h2>
         <p>
-          Par défaut vous voyez vos propres tâches, de chaque office dont vous faites partie plus votre
+          Par défaut vous voyez vos propres tâches, de chaque espace dont vous faites partie plus votre
           BrainDumper personnel. Une Authority peut basculer vers une vue des échéances de toute
           l&apos;organisation, utile pour repérer une semaine où trop de choses tombent en même temps.
         </p>

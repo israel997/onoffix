@@ -33,7 +33,7 @@ export default function DocsIndexPageFr() {
           <span className="eyebrow">Documentation</span>
           <h1>Comment fonctionne OOffix.</h1>
           <p>
-            Un guide pour les managers et les collaborateurs : comment les bureaux, les tâches et les rôles
+            Un guide pour les managers et les collaborateurs : comment les espaces, les tâches et les rôles
             s&apos;articulent, étape par étape. Choisissez un sujet ci-dessous.
           </p>
 

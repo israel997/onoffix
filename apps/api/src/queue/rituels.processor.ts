@@ -58,7 +58,7 @@ export class RituelsProcessor extends WorkerHost {
       tache.assigneAId,
       NotificationType.ALERTE_TACHE,
       `ALERT ON THIS TASK: ${tache.titre}`,
-      tache.projet.bureauId ? `/offices/${tache.projet.bureauId}/tasks` : '/my-space?tab=tasks',
+      tache.projet.bureauId ? `/spaces/${tache.projet.bureauId}/tasks` : '/personal?tab=tasks',
     );
 
     await this.prisma.tache.update({ where: { id: tacheId }, data: { alerteA: null } });

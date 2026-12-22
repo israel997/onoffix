@@ -13,7 +13,7 @@ const ibmPlexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '
 
 const TOC: TocEntry[] = [
   { id: 'why', label: 'Pourquoi un check-in quotidien' },
-  { id: 'office-checkin', label: "L'onglet Check-In d'un office" },
+  { id: 'office-checkin', label: "L'onglet Check-In d'un espace" },
   { id: 'validations', label: 'La page Validations' },
   { id: 'reminders', label: 'Rappels' },
 ];
@@ -32,14 +32,14 @@ export default function CheckInPageFr() {
         <h2 id="why">Pourquoi un check-in quotidien</h2>
         <p>
           Une tâche marquée Done ne disparaît pas immédiatement : elle passe à Declared, et reste dans
-          l&apos;onglet Check-In de son office jusqu&apos;à ce qu&apos;un manager l&apos;approuve ou la
+          l&apos;onglet Check-In de son espace jusqu&apos;à ce qu&apos;un manager l&apos;approuve ou la
           renvoie. Cette courte pause remplace une réunion de statut quotidienne : le manager passe en
           revue ce qui est arrivé, une fois, au lieu de demander à chacun.
         </p>
 
-        <h2 id="office-checkin">L&apos;onglet Check-In d&apos;un office</h2>
+        <h2 id="office-checkin">L&apos;onglet Check-In d&apos;un espace</h2>
         <p>
-          Accessible depuis un office. Un manager y voit toutes les tâches en attente d&apos;approbation,
+          Accessible depuis un espace. Un manager y voit toutes les tâches en attente d&apos;approbation,
           sous &quot;Waiting for your approval&quot;, chacune avec le commentaire laissé par l&apos;assigné
           (le cas échéant) et deux actions :
         </p>
@@ -49,7 +49,7 @@ export default function CheckInPageFr() {
         </ul>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/docs-img/checkin-approve.png" alt="L'onglet Check-In d'un office, en attente d'approbation" />
+          <img src="/docs-img/checkin-approve.png" alt="L'onglet Check-In d'un espace, en attente d'approbation" />
           <figcaption>Waiting for your approval : chaque tâche avec son commentaire, Approve ou Send back.</figcaption>
         </figure>
         <p>
@@ -58,17 +58,17 @@ export default function CheckInPageFr() {
         </p>
         <DocsCallout locale="fr">
           <p>
-            Un Collaborator sans droits de manager dans cet office voit cet onglet en lecture seule : où
+            Un Collaborator sans droits de manager dans cet espace voit cet onglet en lecture seule : où
             en est le travail aujourd&apos;hui, sans les actions d&apos;approbation.
           </p>
         </DocsCallout>
 
         <h2 id="validations">La page Validations</h2>
-        <p>Accessible depuis la barre latérale pour tout le monde, cette page donne une vue plus large sur chaque office dont vous faites partie :</p>
+        <p>Accessible depuis la barre latérale pour tout le monde, cette page donne une vue plus large sur chaque espace dont vous faites partie :</p>
         <ul>
           <li><strong>Your day</strong> : une checklist personnelle des tâches du jour, pour déclarer ce que vous avez accompli.</li>
-          <li><strong>Your teams&apos; Check-In</strong> : un raccourci vers chaque office que vous managez, directement vers son onglet Check-In.</li>
-          <li><strong>Team validations today</strong> : un flux en lecture seule de qui a validé quoi, à travers chaque office dont vous faites partie (chaque office, pour une Authority).</li>
+          <li><strong>Your teams&apos; Check-In</strong> : un raccourci vers chaque espace que vous managez, directement vers son onglet Check-In.</li>
+          <li><strong>Team validations today</strong> : un flux en lecture seule de qui a validé quoi, à travers chaque espace dont vous faites partie (chaque espace, pour une Authority).</li>
         </ul>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -77,14 +77,14 @@ export default function CheckInPageFr() {
         </figure>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/docs-img/validations-teams-checkin.png" alt="Your teams' Check-In, une ligne par office" width={520} />
-          <figcaption>Your teams&apos; Check-In : un raccourci vers chaque office que vous managez.</figcaption>
+          <img src="/docs-img/validations-teams-checkin.png" alt="Your teams' Check-In, une ligne par espace" width={520} />
+          <figcaption>Your teams&apos; Check-In : un raccourci vers chaque espace que vous managez.</figcaption>
         </figure>
 
         <h2 id="reminders">Rappels</h2>
         <p>
-          Chaque office a sa propre heure de check-in et un délai de rappel, réglés dans son onglet Settings
-          (voir <Link href="/fr/docs/offices">Offices</Link>). Si quelqu&apos;un n&apos;a rien déclaré à ce
+          Chaque espace a sa propre heure de check-in et un délai de rappel, réglés dans son onglet Settings
+          (voir <Link href="/fr/docs/spaces">Spaces</Link>). Si quelqu&apos;un n&apos;a rien déclaré à ce
           moment-là, OOffix le relance, et prévient son manager.
         </p>
       </DocsShell>

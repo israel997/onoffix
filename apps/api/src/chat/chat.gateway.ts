@@ -125,7 +125,7 @@ export class ChatGateway implements OnGatewayConnection {
       contenu,
       replyToId: data.replyToId,
       mentionedUserIds: data.mentionedUserIds,
-      lien: `/offices/${data.bureauId}`,
+      lien: `/spaces/${data.bureauId}`,
     });
 
     this.server.to(bureauRoom(data.bureauId)).emit('bureau:message', message);

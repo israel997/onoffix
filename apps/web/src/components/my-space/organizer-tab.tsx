@@ -65,7 +65,7 @@ export function OrganizerTab() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-      <SubjectsChat projetId={organizer.id} canManage tasksHref="/my-space?tab=tasks" />
+      <SubjectsChat projetId={organizer.id} canManage tasksHref="/personal?tab=tasks" />
 
       <Card>
         <CardTitle className="flex items-center gap-2">

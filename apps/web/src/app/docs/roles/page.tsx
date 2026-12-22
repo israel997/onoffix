@@ -28,7 +28,7 @@ export default function RolesPage() {
         <h1>Roles &amp; permissions</h1>
         <p>
           A person has one role for the whole organisation, set once on the Members page. It applies
-          everywhere they go, so you never have to pick a role again each time someone joins a new office.
+          everywhere they go, so you never have to pick a role again each time someone joins a new space.
         </p>
 
         <h2 id="four-levels">The four levels</h2>
@@ -36,7 +36,7 @@ export default function RolesPage() {
         <ol>
           <li><strong>Owner</strong>: unique, transferable.</li>
           <li><strong>Authority</strong>: full access to the whole organisation.</li>
-          <li><strong>Manager</strong>: approval rights, limited to the offices they belong to.</li>
+          <li><strong>Manager</strong>: approval rights, limited to the spaces they belong to.</li>
           <li><strong>Collaborator</strong>: works on their own tasks.</li>
         </ol>
 
@@ -56,13 +56,13 @@ export default function RolesPage() {
 
         <h2 id="authority">Authority</h2>
         <p>
-          An Authority has access to every office in the organisation, even ones they never explicitly joined.
+          An Authority has access to every space in the organisation, even ones they never explicitly joined.
           They can:
         </p>
         <ul>
-          <li>See and manage every office, its members, and its settings.</li>
+          <li>See and manage every space, its members, and its settings.</li>
           <li>Invite, remove, and change the role of any member (except the owner&apos;s role).</li>
-          <li>Flag an office as on alert (orange or red) for a set duration.</li>
+          <li>Flag a space as on alert (orange or red) for a set duration.</li>
           <li>Change organisation settings: name, logo.</li>
           <li>See the organisation-wide task calendar and every member&apos;s stats.</li>
         </ul>
@@ -76,18 +76,18 @@ export default function RolesPage() {
 
         <h2 id="manager">Manager</h2>
         <p>
-          A Manager gets approval rights, but only in the offices they&apos;re already a member of. In those
-          offices, they can:
+          A Manager gets approval rights, but only in the spaces they&apos;re already a member of. In those
+          spaces, they can:
         </p>
         <ul>
           <li>Approve or send back a task someone marked done.</li>
           <li>Add and remove members.</li>
           <li>Move a task to a different subject, or reassign it.</li>
           <li>Resolve a reported blocker.</li>
-          <li>Change that office&apos;s settings (check-in time, timezone, reliability leaderboard visibility).</li>
+          <li>Change that space&apos;s settings (check-in time, timezone, reliability leaderboard visibility).</li>
         </ul>
         <p>
-          A Manager doesn&apos;t automatically see offices they haven&apos;t joined. Being Manager is about
+          A Manager doesn&apos;t automatically see spaces they haven&apos;t joined. Being Manager is about
           the level of trust once you&apos;re in the room, not a backstage pass to every room.
         </p>
 
@@ -96,7 +96,7 @@ export default function RolesPage() {
         <ul>
           <li>Accept, start, pause, resume, and mark a task as done.</li>
           <li>Report a blocker on a task they&apos;re working on.</li>
-          <li>Take an unassigned task in an office they belong to.</li>
+          <li>Take an unassigned task in a space they belong to.</li>
           <li>Use chat, the calendar, and their own performance stats.</li>
         </ul>
 

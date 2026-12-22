@@ -28,7 +28,7 @@ export default function PrivacyPageFr() {
           anniversaire, ce que vous aimez ou non). Il est visible par les membres de votre organisation.
         </li>
         <li>
-          <strong>Le travail de votre équipe</strong> : organisations, bureaux, tâches, déclarations quotidiennes,
+          <strong>Le travail de votre équipe</strong> : organisations, espaces, tâches, déclarations quotidiennes,
           rapports, calendrier, messages et fichiers partagés. C&apos;est le contenu que vous et votre équipe mettez dans
           OOffix.
         </li>
@@ -56,7 +56,7 @@ export default function PrivacyPageFr() {
 
       <h2>Qui peut les voir</h2>
       <p>
-        Votre travail est visible dans votre organisation, selon les rôles et les bureaux : un membre voit les bureaux
+        Votre travail est visible dans votre organisation, selon les rôles et les espaces : un membre voit les espaces
         dont il fait partie, les managers et administrateurs en voient davantage. Personne en dehors de votre
         organisation ne peut le voir, sauf les prestataires ci-dessous, et seulement pour la tâche qu&apos;ils font pour
         nous.
@@ -110,7 +110,7 @@ export default function PrivacyPageFr() {
         </li>
         <li>
           Quand vous demandez quelque chose à Claude sur votre travail, Claude peut lire ce que vous voyez dans OOffix
-          (vos bureaux, tâches, membres et statistiques) et agir dans la limite de vos propres droits (créer ou modifier
+          (vos espaces, tâches, membres et statistiques) et agir dans la limite de vos propres droits (créer ou modifier
           des tâches, déclarer un avancement). Il ne peut jamais voir une autre organisation, et il ne peut ni supprimer
           de données ni gérer les membres.
         </li>

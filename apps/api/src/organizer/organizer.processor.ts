@@ -77,7 +77,7 @@ export class OrganizerProcessor extends WorkerHost {
           suggestions.length === 1
             ? `On vous a assigné la tâche « ${suggestions[0].titre} »`
             : `${suggestions.length} nouvelles tâches vous ont été assignées`,
-          `/offices/${projet.bureauId}/tasks`,
+          `/spaces/${projet.bureauId}/tasks`,
         );
       }
     }

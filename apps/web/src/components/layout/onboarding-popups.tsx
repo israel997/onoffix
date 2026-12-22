@@ -103,7 +103,7 @@ export function OnboardingPopups() {
         <div>
           <h2 className="text-lg font-bold text-foreground">New here?</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Take two minutes to read the guide. It walks you through offices, tasks and
+            Take two minutes to read the guide. It walks you through spaces, tasks and
             Check-In so you find your way around fast.
           </p>
         </div>

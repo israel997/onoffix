@@ -48,7 +48,7 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
     ? `${user.bureaux[0].bureau.nom} · ${roleLabel}`
     : user.roleGlobal === 'ADMIN'
       ? 'Organisation Authority'
-      : 'No office yet';
+      : 'No space yet';
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-surface px-4 sm:px-6">

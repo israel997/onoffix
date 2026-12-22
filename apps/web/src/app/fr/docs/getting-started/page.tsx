@@ -15,7 +15,7 @@ const ibmPlexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '
 const TOC: TocEntry[] = [
   { id: 'what-is-ooffix', label: "Qu'est-ce qu'OOffix" },
   { id: 'organisation', label: 'Votre organisation' },
-  { id: 'first-office', label: 'Votre premier bureau' },
+  { id: 'first-office', label: 'Votre premier espace' },
   { id: 'inviting', label: 'Inviter votre équipe' },
   { id: 'next', label: 'Et ensuite' },
 ];
@@ -28,7 +28,7 @@ export default function GettingStartedPageFr() {
         <h1>Démarrage</h1>
         <p>
           OOffix aide une équipe à gérer son quotidien sans une réunion pour chaque mise à jour. Cette page
-          présente les premières choses à mettre en place : votre organisation, votre premier bureau, et
+          présente les premières choses à mettre en place : votre organisation, votre premier espace, et
           votre équipe.
         </p>
 
@@ -45,7 +45,7 @@ export default function GettingStartedPageFr() {
             vous invitez appartient à une seule organisation.
           </li>
           <li>
-            <strong>Office (bureau)</strong> : une équipe ou un département au sein de votre organisation
+            <strong>Espace</strong> : une équipe ou un département au sein de votre organisation
             (ingénierie, ventes, un compte client, tout ce qui regroupe des personnes et des tâches).
           </li>
           <li>
@@ -65,7 +65,7 @@ export default function GettingStartedPageFr() {
         <p>
           À l&apos;inscription, OOffix crée une organisation pour vous et vous en fait le propriétaire
           (Owner). L&apos;Owner est la seule personne pouvant transférer la propriété ou supprimer
-          l&apos;organisation. La gestion au quotidien (membres, bureaux, rôles) ne nécessite pas
+          l&apos;organisation. La gestion au quotidien (membres, espaces, rôles) ne nécessite pas
           d&apos;être l&apos;Owner : voir <Link href="/fr/docs/roles">Roles &amp; permissions</Link> pour
           le détail complet.
         </p>
@@ -76,14 +76,14 @@ export default function GettingStartedPageFr() {
           </p>
         </DocsCallout>
 
-        <h2 id="first-office">Votre premier bureau</h2>
-        <p>Créez un bureau depuis la page Offices. Un bureau n&apos;a besoin que d&apos;un nom pour démarrer. Une fois créé, vous pouvez :</p>
+        <h2 id="first-office">Votre premier espace</h2>
+        <p>Créez un espace depuis la page Spaces. Un espace n&apos;a besoin que d&apos;un nom pour démarrer. Une fois créé, vous pouvez :</p>
         <ol>
           <li>Régler son heure de check-in quotidien et son fuseau horaire, dans son onglet Settings.</li>
           <li>Ajouter des membres qui appartiennent déjà à votre organisation.</li>
-          <li>Lui donner une couleur et une photo, pour le reconnaître facilement sur la liste des Offices.</li>
+          <li>Lui donner une couleur et une photo, pour le reconnaître facilement sur la liste des Spaces.</li>
         </ol>
-        <p>Une organisation peut avoir jusqu&apos;à 10 bureaux, selon votre plan (voir <Link href="/fr/docs/plans">Plans &amp; billing</Link>).</p>
+        <p>Une organisation peut avoir jusqu&apos;à 10 espaces, selon votre plan (voir <Link href="/fr/docs/plans">Plans &amp; billing</Link>).</p>
 
         <h2 id="inviting">Inviter votre équipe</h2>
         <p>
@@ -94,14 +94,14 @@ export default function GettingStartedPageFr() {
         </p>
         <p>
           Être membre de l&apos;organisation ne place pas encore la personne dans un bureau. Ajoutez-la à
-          un bureau précis depuis la page de ce bureau ; elle recevra une invitation à accepter avant de
+          un espace précis depuis la page de cet espace ; elle recevra une invitation à accepter avant de
           réellement le rejoindre et de voir ses tâches et son chat.
         </p>
 
         <h2 id="next">Et ensuite</h2>
         <ul>
           <li><Link href="/fr/docs/roles">Roles &amp; permissions</Link> : qui peut faire quoi.</li>
-          <li><Link href="/fr/docs/offices">Offices</Link> : réglages, membres, alertes.</li>
+          <li><Link href="/fr/docs/spaces">Spaces</Link> : réglages, membres, alertes.</li>
           <li><Link href="/fr/docs/tasks">Tasks</Link> : le cycle de vie complet et ce que fait chaque bouton.</li>
           <li><Link href="/fr/docs/check-in">Check-In &amp; Validations</Link> : comment une journée est déclarée puis approuvée.</li>
         </ul>

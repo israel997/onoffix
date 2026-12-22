@@ -37,7 +37,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', available: true, icon: DoorControlIcon },
-  { label: 'Offices', href: '/offices', available: true, hideIfNoOffices: true, icon: BuildingIcon },
+  { label: 'Spaces', href: '/spaces', available: true, hideIfNoOffices: true, icon: BuildingIcon },
   { label: 'Performance', href: '/performance', available: true, icon: ChartIcon },
   { label: 'Validations', href: '/validations', available: true, icon: AlarmIcon },
   { label: 'Members', href: '/members', available: true, icon: ChairIcon },
@@ -45,7 +45,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Chat', href: '/chat', available: true, unreadSource: 'chat', icon: MailIcon },
   { label: 'Calendar', href: '/calendar', available: true, icon: WallCalendarIcon },
   { label: 'Reporting', href: '/reporting', available: true, icon: ChartIcon },
-  { label: 'My Space', href: '/my-space', available: true, icon: BriefcaseIcon },
+  { label: 'Personal', href: '/personal', available: true, icon: BriefcaseIcon },
   { label: 'Organisation settings', href: '/settings', available: true, adminOnly: true, icon: MasterKeyIcon },
   { label: 'Profile', href: '/profile', available: true, icon: IdBadgeIcon },
   { label: 'Platform admin', href: '/admin', available: true, superAdminOnly: true, icon: DeskLampIcon },

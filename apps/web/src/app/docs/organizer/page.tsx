@@ -39,13 +39,13 @@ export default function OrganizerPage() {
 
         <h2 id="subjects">Subjects</h2>
         <p>
-          Each office&apos;s BrainDumper is organized into Subjects: topics you create to group related
-          messages and tasks (a project name, a client, a theme, whatever makes sense for that office). Every
-          office starts with one default Subject, and you can create as many as you need.
+          Each space&apos;s BrainDumper is organized into Subjects: topics you create to group related
+          messages and tasks (a project name, a client, a theme, whatever makes sense for that space). Every
+          space starts with one default Subject, and you can create as many as you need.
         </p>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/docs-img/organizer-subjects.png" alt="An office's BrainDumper: subjects, chat, and the manual task form" />
+          <img src="/docs-img/organizer-subjects.png" alt="A space's BrainDumper: subjects, chat, and the manual task form" />
           <figcaption>Subjects across the top, the chat for the selected one, and manual task creation on the right.</figcaption>
         </figure>
 
@@ -70,13 +70,13 @@ export default function OrganizerPage() {
 
         <h2 id="personal">Your own BrainDumper</h2>
         <p>
-          My Space has the same mechanism, private to you: write things down, get tasks out of it, with no
+          Personal has the same mechanism, private to you: write things down, get tasks out of it, with no
           manager approval step since only you can see them.
         </p>
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/docs-img/organizer-personal.png" alt="My Space's personal BrainDumper" />
-          <figcaption>The same mechanism, in My Space, private to you.</figcaption>
+          <img src="/docs-img/organizer-personal.png" alt="The personal BrainDumper" />
+          <figcaption>The same mechanism, in Personal, private to you.</figcaption>
         </figure>
       </DocsShell>
       <LandingFooter />

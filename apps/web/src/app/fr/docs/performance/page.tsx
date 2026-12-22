@@ -43,9 +43,9 @@ export default function PerformanceDocsPageFr() {
 
         <h2 id="leaderboard">Classement de fiabilité</h2>
         <p>
-          Chaque office peut afficher un classement de ses membres par fiabilité sur une période. Que toute
+          Chaque espace peut afficher un classement de ses membres par fiabilité sur une période. Que toute
           l&apos;équipe puisse le voir, ou seulement les managers, se règle dans les{' '}
-          <Link href="/fr/docs/offices">réglages</Link> de cet office.
+          <Link href="/fr/docs/spaces">réglages</Link> de cet espace.
         </p>
         <DocsCallout locale="fr" tone="warn">
           <p>
@@ -56,7 +56,7 @@ export default function PerformanceDocsPageFr() {
         <figure>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/docs-img/performance-leaderboard.png" alt="Activité quotidienne et classement de fiabilité" width={520} />
-          <figcaption>Activité quotidienne, et le classement pour un office choisi.</figcaption>
+          <figcaption>Activité quotidienne, et le classement pour un espace choisi.</figcaption>
         </figure>
 
         <h2 id="journal">Journal quotidien</h2>

@@ -45,7 +45,7 @@ export default function LandingPageFr() {
           <div>
             <RotatingHeadline headlines={HERO_HEADLINES} />
             <p className="hero-sub">
-              Organisez votre équipe en bureaux et voyez, chaque soir, qui a vraiment avancé.
+              Organisez votre équipe en espaces et voyez, chaque soir, qui a vraiment avancé.
             </p>
             <div className="hero-ctas">
               <Link href={authed ? '/dashboard' : '/register'} className="btn btn-primary">
@@ -63,7 +63,7 @@ export default function LandingPageFr() {
           <div className="hero-image">
             <Image
               src="/1.png"
-              alt="Vue d'un bureau OOffix : les postes s'allument à mesure que les collaborateurs déclarent leur avancement"
+              alt="Vue d'un espace OOffix : les postes s'allument à mesure que les collaborateurs déclarent leur avancement"
               width={1536}
               height={1024}
               priority
@@ -78,7 +78,7 @@ export default function LandingPageFr() {
             <h2>Des idées éparses deviennent un plan.</h2>
             <p>
               Notez ce qu&apos;il y a à faire, dans le désordre, au fil de vos idées. Ça se
-              transforme en tâches, avec un responsable suggéré selon les rôles du bureau (à vous
+              transforme en tâches, avec un responsable suggéré selon les rôles de l&apos;espace (à vous
               de confirmer ou d&apos;ajuster).
             </p>
           </div>
@@ -150,7 +150,7 @@ export default function LandingPageFr() {
           <div className="steps">
             <div className="step">
               <div className="step-n">01</div>
-              <h3>Créer un bureau</h3>
+              <h3>Créer un espace</h3>
               <p>Une équipe, un espace. Marketing, ingénierie, ventes : chacune a le sien.</p>
             </div>
             <div className="step">
@@ -190,7 +190,7 @@ export default function LandingPageFr() {
                 <p>Chaque collaborateur voit ce qui lui est assigné pour la journée.</p>
               </div>
               <div className="ritual-item done">
-                <div className="ritual-time">18h30 · heure du bureau</div>
+                <div className="ritual-time">18h30 · heure de déclaration</div>
                 <h4>Déclaration</h4>
                 <p>
                   Le collaborateur coche ce qu&apos;il a réellement accompli. Son avancement du
@@ -219,7 +219,7 @@ export default function LandingPageFr() {
                 />
               </div>
               <div className="config-card">
-              <h3 style={{ fontSize: '15px', marginBottom: '4px' }}>Réglages du bureau</h3>
+              <h3 style={{ fontSize: '15px', marginBottom: '4px' }}>Réglages de l&apos;espace</h3>
               <p style={{ fontSize: '13px', color: 'var(--slate)', marginBottom: '16px' }}>
                 Définis par le manager, pour son équipe.
               </p>
@@ -273,8 +273,8 @@ export default function LandingPageFr() {
                   <rect x="14" y="13" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="2" />
                 </svg>
               </div>
-              <h3>Bureaux</h3>
-              <p>Une équipe par bureau, avec ses propres membres, rôles et réglages horaires.</p>
+              <h3>Espaces</h3>
+              <p>Une équipe par espace, avec ses propres membres, rôles et réglages horaires.</p>
             </div>
             <div className="feat">
               <div className="feat-icon">
@@ -297,7 +297,7 @@ export default function LandingPageFr() {
                 </svg>
               </div>
               <h3>Suggestions IA</h3>
-              <p>Un texte brut devient des tâches structurées, pré-assignées selon les rôles du bureau.</p>
+              <p>Un texte brut devient des tâches structurées, pré-assignées selon les rôles de l&apos;espace.</p>
             </div>
             <div className="feat">
               <div className="feat-icon">

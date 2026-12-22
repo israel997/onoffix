@@ -305,15 +305,15 @@ function TasksPageContent() {
       <Breadcrumbs
         items={[
           { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Offices', href: '/offices' },
-          { label: bureau.nom, href: `/offices/${bureauId}` },
+          { label: 'Spaces', href: '/spaces' },
+          { label: bureau.nom, href: `/spaces/${bureauId}` },
           { label: 'Tasks' },
         ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Tasks</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{taches.length} task(s) in this office.</p>
+          <p className="mt-1 text-sm text-muted-foreground">{taches.length} task(s) in this space.</p>
         </div>
         <div className="flex items-center gap-1.5">
           <FilterIcon className="h-4 w-4 text-muted-foreground" />

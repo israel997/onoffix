@@ -113,13 +113,13 @@ export default function DashboardPage() {
         <Card>
           <CardTitle className="flex items-center gap-2 text-status-review">
             <AlarmIcon className="h-5 w-5" />
-            Offices in alert
+            Spaces in alert
           </CardTitle>
           <div className="mt-2 flex flex-col divide-y divide-border">
             {alertes.bureauxEnAlerte.map((b) => (
               <Link
                 key={b.id}
-                href={`/offices/${b.id}`}
+                href={`/spaces/${b.id}`}
                 className="flex items-center justify-between gap-3 py-2 text-sm hover:bg-surface-muted"
               >
                 <span className="font-medium text-foreground">{b.nom}</span>
@@ -174,23 +174,23 @@ export default function DashboardPage() {
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Link href="/offices">
+        <Link href="/spaces">
           <Card className="h-full transition-shadow hover:shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <BuildingIcon className="h-5 w-5 text-brand-blue" />
-                Offices
+                Spaces
               </CardTitle>
               <CardDescription>Manage your teams and their members.</CardDescription>
             </CardHeader>
           </Card>
         </Link>
-        <Link href="/my-space">
+        <Link href="/personal">
           <Card className="h-full transition-shadow hover:shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <DeskIcon className="h-5 w-5 text-brand-blue" />
-                My Space
+                Personal
               </CardTitle>
               <CardDescription>Your private BrainDumper.</CardDescription>
             </CardHeader>
@@ -215,7 +215,7 @@ export default function DashboardPage() {
 
       <div>
         <h2 className="text-lg font-bold text-foreground">All your tasks</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Every task assigned to you, across every office.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Every task assigned to you, across every space.</p>
       </div>
       <TasksTab />
     </div>

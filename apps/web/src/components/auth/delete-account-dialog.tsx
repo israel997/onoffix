@@ -73,7 +73,7 @@ export function DeleteAccountDialog({ organisationName, onClose }: { organisatio
                   <span className="font-medium">{o.nom}</span>
                   <span className="text-muted-foreground">
                     {' '}
-                    with every office, task and message in it
+                    with every space, task and message in it
                     {o.otherMembers > 0 &&
                       `, and ${o.otherMembers} other member${o.otherMembers > 1 ? 's' : ''} will lose access`}
                   </span>

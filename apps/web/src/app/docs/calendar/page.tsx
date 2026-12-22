@@ -32,12 +32,12 @@ export default function CalendarDocsPage() {
         <h2 id="what">What it shows</h2>
         <p>
           Only tasks with a due date appear here: not every task needs one, so this is meant as a deadline
-          view, not a full task list (that&apos;s what an office&apos;s Tasks tab is for).
+          view, not a full task list (that&apos;s what a space&apos;s Tasks tab is for).
         </p>
 
         <h2 id="views">My tasks vs the whole organisation</h2>
         <p>
-          By default you see your own tasks, from every office you belong to plus your personal BrainDumper.
+          By default you see your own tasks, from every space you belong to plus your personal BrainDumper.
           An Authority can switch to a view of the whole organisation&apos;s deadlines instead, useful for
           spotting a week where too much is due at once.
         </p>
