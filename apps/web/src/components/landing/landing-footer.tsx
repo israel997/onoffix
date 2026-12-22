@@ -10,6 +10,7 @@ const LINKS_EN = [
   { href: '/#features', label: 'Features' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/docs', label: 'Docs' },
+  { href: '/privacy', label: 'Privacy' },
 ];
 
 const LINKS_FR = [
@@ -18,6 +19,7 @@ const LINKS_FR = [
   { href: '/fr/#features', label: 'Fonctionnalités' },
   { href: '/fr/pricing', label: 'Tarifs' },
   { href: '/fr/docs', label: 'Docs' },
+  { href: '/fr/privacy', label: 'Confidentialité' },
 ];
 
 export function LandingFooter() {

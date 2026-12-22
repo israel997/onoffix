@@ -20,6 +20,7 @@ import type { GoogleProfile } from './strategies/google.strategy';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto';
 import { CreateOrganisationDto } from './dto/create-organisation.dto';
 import { DeclineInvitationDto } from './dto/decline-invitation.dto';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RefreshDto } from './dto/refresh.dto';
@@ -85,6 +86,17 @@ export class AuthController {
   @Post('organisations')
   createOrganisation(@CurrentUser() user: AuthenticatedUser, @Body() dto: CreateOrganisationDto) {
     return this.authService.createOrganisation(user, dto);
+  }
+
+  @Get('account/deletion-preview')
+  accountDeletionPreview(@CurrentUser() user: AuthenticatedUser) {
+    return this.authService.accountDeletionPreview(user);
+  }
+
+  @Post('account/delete')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteMyAccount(@CurrentUser() user: AuthenticatedUser, @Body() dto: DeleteAccountDto) {
+    return this.authService.deleteMyAccount(user, dto);
   }
 
   @Post('switch-organisation')

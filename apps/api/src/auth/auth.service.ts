@@ -17,6 +17,7 @@ import { OrganizerService } from '../organizer/organizer.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto';
 import { CreateOrganisationDto } from './dto/create-organisation.dto';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -310,6 +311,71 @@ export class AuthService {
 
     await this.organizerService.createPersonal(user.id);
     return this.issueTokens(user.id, user.organisationId, user.roleGlobal, account.id);
+  }
+
+  /** Organisations que ce compte possède : elles disparaîtront avec lui (aperçu avant suppression). */
+  async accountDeletionPreview(currentUser: AuthenticatedUser) {
+    const owned = await this.findOwnedOrganisations(currentUser.accountId);
+    return {
+      ownedOrganisations: owned.map((o) => ({
+        id: o.id,
+        nom: o.nom,
+        otherMembers: o.users.filter((u) => u.accountId !== currentUser.accountId).length,
+      })),
+    };
+  }
+
+  /**
+   * Suppression définitive du compte par son titulaire. Il n'existe pas de transfert de
+   * propriété : les organisations qu'il possède sont supprimées avec lui (même logique que
+   * la suppression d'organisation côté admin, y compris les comptes devenus orphelins).
+   * Les fichiers déjà envoyés sur le stockage objet ne sont pas effacés ici.
+   */
+  async deleteMyAccount(currentUser: AuthenticatedUser, dto: DeleteAccountDto) {
+    const account = await this.prisma.account.findUniqueOrThrow({
+      where: { id: currentUser.accountId },
+    });
+    if (!(await bcrypt.compare(dto.password, account.passwordHash))) {
+      // 400 et non 401 : côté web, un 401 déclenche un refresh de session puis une déconnexion.
+      throw new BadRequestException('Incorrect password');
+    }
+
+    const current = await this.prisma.organisation.findUniqueOrThrow({
+      where: { id: currentUser.organisationId },
+      select: { nom: true },
+    });
+    if (dto.organisationName.trim() !== current.nom.trim()) {
+      throw new BadRequestException('The organisation name does not match');
+    }
+
+    const owned = await this.findOwnedOrganisations(account.id);
+    const otherAccountIds = [
+      ...new Set(owned.flatMap((o) => o.users.map((u) => u.accountId))),
+    ].filter((id) => id !== account.id);
+
+    await this.prisma.$transaction(async (tx) => {
+      if (owned.length > 0) {
+        await tx.organisation.deleteMany({ where: { id: { in: owned.map((o) => o.id) } } });
+      }
+      await tx.account.delete({ where: { id: account.id } });
+      // Un membre qui n'appartenait qu'aux organisations supprimées n'a plus d'espace :
+      // on supprime son compte pour qu'il puisse repartir de zéro.
+      for (const accountId of otherAccountIds) {
+        if ((await tx.user.count({ where: { accountId } })) === 0) {
+          await tx.account.delete({ where: { id: accountId } });
+        }
+      }
+    });
+  }
+
+  private async findOwnedOrganisations(accountId: string) {
+    const membershipIds = (
+      await this.prisma.user.findMany({ where: { accountId }, select: { id: true } })
+    ).map((m) => m.id);
+    return this.prisma.organisation.findMany({
+      where: { proprietaireId: { in: membershipIds } },
+      select: { id: true, nom: true, users: { select: { accountId: true } } },
+    });
   }
 
   async listMyOrganisations(currentUser: AuthenticatedUser) {

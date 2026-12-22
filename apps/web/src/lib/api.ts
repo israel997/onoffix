@@ -1247,6 +1247,22 @@ export function createOrganisation(nom: string) {
   return authFetch<AuthTokens>('/auth/organisations', { method: 'POST', body: { nom } });
 }
 
+export interface AccountDeletionPreview {
+  ownedOrganisations: { id: string; nom: string; otherMembers: number }[];
+}
+
+export function getAccountDeletionPreview() {
+  return authFetch<AccountDeletionPreview>('/auth/account/deletion-preview');
+}
+
+/** Permanently deletes the current account, and every organisation it owns. */
+export function deleteMyAccount(password: string, organisationName: string) {
+  return authFetch<void>('/auth/account/delete', {
+    method: 'POST',
+    body: { password, organisationName },
+  });
+}
+
 /** Switches session to another organisation the current account already belongs to. */
 export function switchOrganisation(organisationId: string) {
   return authFetch<AuthTokens>('/auth/switch-organisation', {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type FormEvent } from 'react';
+import { DeleteAccountDialog } from '@/components/auth/delete-account-dialog';
 import { IdBadgeIcon } from '@/components/icons/office-icons';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Button } from '@/components/ui/button';
@@ -36,6 +37,7 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   if (!user) return null;
 
@@ -212,6 +214,20 @@ export default function ProfilePage() {
           </Button>
         </form>
       </Card>
+
+      <Card className="max-w-lg border-status-review/30">
+        <CardTitle className="text-status-review">Delete account</CardTitle>
+        <CardDescription className="mt-1">
+          Permanently deletes your account and your data. Organisations you own are deleted with it.
+        </CardDescription>
+        <Button variant="danger" className="mt-4 w-fit" onClick={() => setDeleteOpen(true)}>
+          Delete my account
+        </Button>
+      </Card>
+
+      {deleteOpen && (
+        <DeleteAccountDialog organisationName={user.organisation.nom} onClose={() => setDeleteOpen(false)} />
+      )}
     </div>
   );
 }

@@ -277,7 +277,117 @@ Autres conventions :
 ## 6. À compléter au fil de l'eau
 
 - [ ] Design tokens supplémentaires si on introduit un dark mode.
-- [ ] Rotation des secrets prod (JWT, Google AI, R2) — voir mémoire de session du 2026-08-11.
+- [x] Rotation des secrets prod (JWT, Google AI, R2) faite le 2026-12-22. Reste à tester la nouvelle clé Gemini en prod.
 - [ ] Réintroduire une confirmation par mot de passe avant Ban/Delete dans le panneau admin (retirée temporairement à la demande).
 - [ ] Pas de création manuelle de Projet dans l'UI — un vrai Projet naît uniquement de la conversion d'un plan Organizer.
 - [ ] Barre de recherche globale sur l'app connectée : icône dans la Topbar, style Cmd+K (champ + résultats groupés au fil de la frappe, dès 2 caractères). Périmètre v1 : tâches (titre), offices, membres, subjects du BrainDumper — chat exclu pour l'instant (portée et confidentialité plus lourdes). Un seul endpoint API interrogeant les 4 types, respectant les mêmes règles d'accès que le reste (Collaborator scoping par bureau, Authority org-wide).
+
+## 7. Connecteur Claude (OOffix dans Claude)
+
+Décidé le 2026-12-21. Objectif : tout utilisateur d'OOffix peut connecter son compte à Claude et gérer son travail depuis Claude (serveur MCP distant + connexion OAuth). On suit cette liste dans l'ordre et on coche au fur et à mesure.
+
+Ordre : 1.1 et 1.2 d'abord, puis parties 2, 3 et 4 ensemble, puis 5 et 6, puis 7. Le pop-up n'est activé qu'après la bêta.
+
+### 7.1 Préparation
+
+- [x] **1.1 Sécuriser la prod** : changer les secrets JWT, Google AI et R2 (tout le monde devra se reconnecter une fois).
+- [x] **1.2 Écrire à Anthropic** : mail envoyé le 2026-12-22 à marketing@anthropic.com. Réponse auto : le nom « Claude » en texte simple est autorisé s'il ne suggère ni sponsoring, ni soutien, ni affiliation ; logo et éléments de marque seulement avec accord écrit (Trademark Guidelines : anthropic.com/legal/trademark-guidelines). En attendant la réponse humaine : « Connect OOffix to Claude », sans logo, sans « Claude × OOffix ».
+- [x] **1.3 Politique de confidentialité** : `/privacy` et `/fr/privacy`, lien dans le pied de page, section Claude incluse. Bouton « Delete my account » ajouté dans Profil (mot de passe + nom de l'organisation ; supprime aussi les organisations possédées). À compléter :
+  - [ ] Créer `contact@ooffix.site` (renvoi vers le Gmail) : c'est l'adresse publiée dans la politique.
+  - [ ] Passer la clé Gemini sur l'offre payante (la politique l'affirme déjà).
+  - [x] Pas de `DEEPSEEK_API_KEY` sur Railway (vérifié le 2026-12-22). Si on l'active un jour : ajouter DeepSeek à la politique et prévenir les utilisateurs.
+  - [ ] Nom de l'éditeur (personne ou société) et pays dans la politique.
+  - [ ] Effacer les fichiers R2 d'un compte supprimé (aujourd'hui seules les lignes en base partent).
+
+### 7.2 Connexion des comptes
+
+- [ ] **2.1 Connexion OAuth** : l'utilisateur ajoute OOffix dans Claude, se connecte avec son compte, puis autorise.
+- [ ] **2.2 Page d'autorisation** : choix de l'organisation, liste de ce que Claude pourra faire, boutons Autoriser et Refuser.
+- [ ] **2.3 Accès** : jetons réservés à Claude, courts, renouvelables et révocables.
+- [ ] **2.4 Base de données** : tables pour les connexions, les jetons et le journal d'actions.
+
+### 7.3 Ce que Claude peut faire
+
+- [ ] **3.1 Serveur MCP** : point d'accès `/mcp` dans `apps/api`.
+- [ ] **3.2 Lecture** : bureaux, membres, sujets, tâches, alertes, stats.
+- [ ] **3.3 Création et modification** : créer une tâche, la modifier, l'assigner, changer la priorité ou l'échéance.
+- [ ] **3.4 Avancement** : accepter, démarrer, mettre en pause, déclarer, valider, signaler un blocage.
+- [ ] **3.5 Exclu au départ** : suppressions, gestion des membres, admin et chat (vérifier qu'aucun outil ne les expose).
+
+### 7.4 Sécurité
+
+- [ ] **4.1 Droits** : réappliquer les règles de rôle, de bureau et d'organisation à chaque outil (une partie vit aujourd'hui dans les guards HTTP, pas dans les services).
+- [ ] **4.2 Comptes bannis ou restreints** : accès coupé, ou lecture seule.
+- [ ] **4.3 Limite de requêtes** par utilisateur.
+- [ ] **4.4 Journal** : qui a fait quoi via Claude, et quand.
+- [ ] **4.5 Tests automatiques** : surtout qu'un membre ne puisse jamais voir une autre organisation.
+
+### 7.5 Dans l'application
+
+- [ ] **5.1 Réglages > Claude** : état de la connexion, étapes pour se connecter, dernières actions, bouton Déconnecter.
+- [ ] **5.2 Pop-up à la connexion** : « Connect to Claude to work faster », avec « Connect » et « Later ». Nouveaux et anciens utilisateurs, jamais une fois connecté.
+- [ ] **5.3 Ordre des pop-ups** : un seul par visite (deux existent déjà : notifications, puis docs).
+- [ ] **5.4 Mention « via Claude »** sur les tâches créées ainsi.
+
+### 7.6 Démo et branding
+
+- [ ] **6.1 Démo animée** : une phrase dans Claude à gauche, les tâches qui apparaissent dans OOffix à droite. Réutilisée dans le pop-up et sur le site.
+- [ ] **6.2 Section sur la page d'accueil**, en anglais et en français.
+- [ ] **6.3 Page dédiée** : démo, étapes, exemples de demandes par rôle.
+- [ ] **6.4 Page d'aide** dans `/docs` : connexion, exemples, limites, déconnexion.
+
+### 7.7 Lancement
+
+- [ ] **7.1 Test réel** sur Claude web, desktop et mobile.
+- [ ] **7.2 Bêta** avec 5 à 10 utilisateurs, puis corrections.
+- [ ] **7.3 Ouverture à tous** : activer le pop-up et la page d'accueil.
+- [ ] **7.4 Annuaire Claude** : soumettre OOffix (abonnement Claude payant, doc publique, icône, politique de confidentialité).
+- [ ] **7.5 Suivi** : connexions, utilisateurs actifs, actions les plus demandées.
+
+## 8. Spaces, pricing et paiements
+
+Démarré le 2026-12-21. État du code au départ : les plans sont seulement affichés, aucun paiement, et les limites par plan (offices, sièges, BrainDumper, stockage) ne sont pas appliquées ; seul un plafond de 10 bureaux par organisation existe.
+
+**Validé**
+
+- « Office » devient « Space » (« Espace » en français), avec un choix à la création : Team ou Project.
+- Essai gratuit de 7 jours conservé sur les plans payants.
+- Paiements à intégrer dans OOffix.
+
+**Proposé, à confirmer**
+
+- Tarifs : Free 0 $ ; First floor 6 $ le premier mois puis 15 $/mois ; Second floor 12 $ le premier mois puis 25 $/mois. Réservés au Bénin (19 / 39 $ ailleurs) ou pour tous : à trancher.
+- Espaces par plan : 1 / 5 / 10.
+- Fin d'essai sans paiement : passage en Free, un espace choisi reste actif, les autres en lecture seule, rien n'est supprimé.
+
+### 8.1 Spaces
+
+- [ ] **1.1 Renommer « office » en « Space »** dans l'app, le site et la doc (EN et FR). Le code et la base gardent `Bureau`.
+- [ ] **1.2 Renommer « My Space » en « Personal »** pour éviter la confusion.
+- [ ] **1.3 Choix Team ou Project** à la création : nouveau champ en base, espaces existants en Team.
+- [ ] **1.4 Adresses** : passer de `/offices` à `/spaces`, avec redirection des anciens liens (notifications et emails compris).
+
+### 8.2 Plans et essai
+
+- [ ] **2.1 Choix au départ** : demander combien d'espaces la personne veut gérer. Un seul : Free. Plusieurs : essai de 7 jours du plan adapté, sans carte.
+- [ ] **2.2 Abonnement en base** : plan, statut, fin d'essai, prochaine échéance. Un seul essai par compte.
+- [ ] **2.3 Appliquer les limites** de chaque plan côté API : espaces, sièges, BrainDumper, stockage, fonctions réservées.
+- [ ] **2.4 Fin d'essai** : rappels avant l'échéance (app et email), puis passage en Free sans perte de données.
+- [ ] **2.5 Organisations existantes** : elles gardent leurs espaces actuels.
+
+### 8.3 Paiements
+
+- [ ] **3.1 Choisir le prestataire** : comparer FedaPay et KKiaPay (mobile money, cartes, renouvellement automatique, frais, pays), et une solution carte pour l'international.
+- [ ] **3.2 Compte marchand** : ouverture et vérification d'identité ou d'entreprise (à faire par Israel).
+- [ ] **3.3 Payer un plan** : page de paiement, prix du premier mois puis prix normal affichés clairement.
+- [ ] **3.4 Confirmation côté serveur** : le plan n'est activé que sur confirmation signée du prestataire, une seule fois par paiement.
+- [ ] **3.5 Renouvellement** : automatique si possible, sinon rappel et paiement mensuel, avec quelques jours de tolérance.
+- [ ] **3.6 Page Billing** : plan actuel, échéance, historique, reçus, changer de plan, annuler. Réservée au propriétaire.
+- [ ] **3.7 Suivi admin** : abonnements actifs, essais en cours, paiements échoués.
+- [ ] **3.8 Conditions de vente et remboursement** sur le site.
+- [ ] **3.9 Tests** : paiement réussi, échoué, en double, annulé, puis un vrai petit paiement.
+
+### 8.4 Page pricing
+
+- [ ] **4.1 Nouveaux prix et espaces** sur le site, dans l'app et dans la doc (EN et FR).
+- [ ] **4.2 Prix selon le pays**, si le tarif est réservé au Bénin : affichage selon l'IP, droit au tarif selon le moyen de paiement, prix ronds en FCFA.
