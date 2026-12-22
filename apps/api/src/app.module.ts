@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { BureauxModule } from './bureaux/bureaux.module';
 import { ChatModule } from './chat/chat.module';
+import { ClaudeModule } from './claude/claude.module';
 import { RestrictedGuard } from './common/guards/restricted.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { NotificationsModule } from './notifications/notifications.module';
@@ -40,6 +41,7 @@ import { UsersModule } from './users/users.module';
     ProjetsModule,
     RapportsModule,
     AdminModule,
+    ClaudeModule,
   ],
   controllers: [AppController],
   providers: [

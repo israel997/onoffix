@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { resendOtp, storeTokens, verifyOtp } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { consumeAfterLogin } from '@/lib/after-login';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -49,7 +50,7 @@ function VerifyOtpContent() {
       const tokens = await verifyOtp(email, code);
       storeTokens(tokens);
       await refresh();
-      router.push('/dashboard');
+      router.push(consumeAfterLogin());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
       setLoading(false);

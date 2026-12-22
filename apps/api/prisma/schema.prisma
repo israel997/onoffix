@@ -58,7 +58,6 @@ enum TypeBlocage {
   EXTERNE
 }
 
-
 model Organisation {
   id             String   @id @default(uuid())
   nom            String
@@ -114,8 +113,8 @@ model Bureau {
   // "Set to Orange/Red" — alerte temporaire affichée sur la card et en bannière
   // dans l'office ; expire d'elle-même une fois alerteJusqua dépassée (pas de job
   // planifié nécessaire, on compare juste à l'heure courante à la lecture).
-  niveauAlerte  NiveauAlerte @default(AUCUNE) @map("niveau_alerte")
-  alerteJusqua  DateTime?    @map("alerte_jusqua")
+  niveauAlerte NiveauAlerte @default(AUCUNE) @map("niveau_alerte")
+  alerteJusqua DateTime?    @map("alerte_jusqua")
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -148,8 +147,8 @@ model Conversation {
 
   // Message direct 1:1 (ni bureau ni organizer). userAId < userBId par convention
   // pour qu'une paire d'utilisateurs n'ait jamais deux conversations distinctes.
-  userAId String? @map("user_a_id")
-  userBId String? @map("user_b_id")
+  userAId     String?   @map("user_a_id")
+  userBId     String?   @map("user_b_id")
   // Dernière lecture de chaque côté — sert à calculer le badge "non lu" du Chat.
   lastReadAtA DateTime? @map("last_read_at_a")
   lastReadAtB DateTime? @map("last_read_at_b")
@@ -186,14 +185,14 @@ model ConversationRead {
 }
 
 model Message {
-  id                String   @id @default(uuid())
-  conversationId    String   @map("conversation_id")
-  auteurId          String   @map("auteur_id")
-  contenu           String?
-  edited            Boolean  @default(false)
-  replyToId         String?  @map("reply_to_id")
-  mentionedUserIds  String[] @default([]) @map("mentioned_user_ids")
-  createdAt         DateTime @default(now()) @map("created_at")
+  id               String   @id @default(uuid())
+  conversationId   String   @map("conversation_id")
+  auteurId         String   @map("auteur_id")
+  contenu          String?
+  edited           Boolean  @default(false)
+  replyToId        String?  @map("reply_to_id")
+  mentionedUserIds String[] @default([]) @map("mentioned_user_ids")
+  createdAt        DateTime @default(now()) @map("created_at")
 
   // Pièce jointe optionnelle (cf. phase D — pas de vidéos, images limitées en poids)
   fichierUrl          String? @map("fichier_url")
@@ -230,48 +229,50 @@ model Account {
 }
 
 model User {
-  id             String     @id @default(uuid())
-  accountId      String     @map("account_id")
-  organisationId String     @map("organisation_id")
-  nom            String
-  email          String
-  roleGlobal     RoleGlobal @default(MEMBRE) @map("role_global")
-  emailVerifie   Boolean    @default(false) @map("email_verifie")
-  poste          String?
-  bio            String?
-  photoUrl       String?    @map("photo_url")
+  id               String     @id @default(uuid())
+  accountId        String     @map("account_id")
+  organisationId   String     @map("organisation_id")
+  nom              String
+  email            String
+  roleGlobal       RoleGlobal @default(MEMBRE) @map("role_global")
+  emailVerifie     Boolean    @default(false) @map("email_verifie")
+  poste            String?
+  bio              String?
+  photoUrl         String?    @map("photo_url")
   // Petite fiche perso, visible par toute l'organisation (page Members) — chacun
   // remplit la sienne depuis son propre profil.
   hierarchie       String?
-  dateAnniversaire DateTime? @map("date_anniversaire") @db.Date
+  dateAnniversaire DateTime?  @map("date_anniversaire") @db.Date
   aime             String?
-  naimePas         String?   @map("naime_pas")
+  naimePas         String?    @map("naime_pas")
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  account                  Account                  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  organisation             Organisation             @relation(fields: [organisationId], references: [id], onDelete: Cascade)
-  bureaux                  UserBureau[]
-  bureauInvitations        BureauInvitation[]
-  tachesAssignees          Tache[]                  @relation("TachesAssignees")
-  tachesAttribuees         Tache[]                  @relation("TachesAttribuees")
-  tachesValidees           Tache[]                  @relation("TachesValidees")
-  tachesCoAssignees        TacheAssignee[]          @relation("TachesCoAssignees")
-  scoresFiabilite          ScoreFiabilite[]
-  refreshTokens            RefreshToken[]
-  notifications            Notification[]
-  emailVerificationTokens  EmailVerificationToken[]
-  conversationsAsA         Conversation[]           @relation("ConversationsAsA")
-  conversationsAsB         Conversation[]           @relation("ConversationsAsB")
-  conversationReads        ConversationRead[]
-  messages                 Message[]
-  projetsPersonnels        Projet[]
-  blocagesResponsable      TacheBlocage[]           @relation("BlocageResponsable")
-  blocagesSignales         TacheBlocage[]           @relation("BlocageSignalePar")
-  tachesSessions           TacheSession[]
-  pushSubscriptions        PushSubscription[]
-  rapportsCrees            Rapport[]                @relation("RapportsCrees")
-  rapportMentions          RapportMention[]
+  account                 Account                  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  organisation            Organisation             @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  bureaux                 UserBureau[]
+  bureauInvitations       BureauInvitation[]
+  tachesAssignees         Tache[]                  @relation("TachesAssignees")
+  tachesAttribuees        Tache[]                  @relation("TachesAttribuees")
+  tachesValidees          Tache[]                  @relation("TachesValidees")
+  tachesCoAssignees       TacheAssignee[]          @relation("TachesCoAssignees")
+  scoresFiabilite         ScoreFiabilite[]
+  refreshTokens           RefreshToken[]
+  notifications           Notification[]
+  emailVerificationTokens EmailVerificationToken[]
+  conversationsAsA        Conversation[]           @relation("ConversationsAsA")
+  conversationsAsB        Conversation[]           @relation("ConversationsAsB")
+  conversationReads       ConversationRead[]
+  messages                Message[]
+  projetsPersonnels       Projet[]
+  blocagesResponsable     TacheBlocage[]           @relation("BlocageResponsable")
+  blocagesSignales        TacheBlocage[]           @relation("BlocageSignalePar")
+  tachesSessions          TacheSession[]
+  pushSubscriptions       PushSubscription[]
+  rapportsCrees           Rapport[]                @relation("RapportsCrees")
+  rapportMentions         RapportMention[]
+  claudeConnections       ClaudeConnection[]
+  oauthCodes              OAuthAuthorizationCode[]
 
   @@unique([accountId, organisationId])
   @@index([organisationId])
@@ -339,29 +340,29 @@ model Projet {
 }
 
 model Tache {
-  id              String      @id @default(uuid())
-  projetId        String      @map("projet_id")
+  id                     String      @id @default(uuid())
+  projetId               String      @map("projet_id")
   // Subject (Conversation) d'où provient une tâche générée par l'IA ; nul pour
   // les tâches créées manuellement.
-  conversationId  String?     @map("conversation_id")
-  titre           String
-  description     String?
-  assigneAId      String?     @map("assigne_a")
-  assigneParId    String?     @map("assigne_par_id")
+  conversationId         String?     @map("conversation_id")
+  titre                  String
+  description            String?
+  assigneAId             String?     @map("assigne_a")
+  assigneParId           String?     @map("assigne_par_id")
   // Horodatage de la dernière (ré)assignation — distinct de createdAt, qui ne bouge
   // pas quand une tâche change de mains après sa création.
-  dateAssignation DateTime?   @map("date_assignation")
-  statut          StatutTache @default(A_FAIRE)
-  dateDebut       DateTime?   @map("date_debut")
-  dateDeclaration DateTime?   @map("date_declaration")
+  dateAssignation        DateTime?   @map("date_assignation")
+  statut                 StatutTache @default(A_FAIRE)
+  dateDebut              DateTime?   @map("date_debut")
+  dateDeclaration        DateTime?   @map("date_declaration")
   // Note optionnelle laissée par l'assigné en déclarant la tâche faite (cf. "Done").
-  commentaireDeclaration String? @map("commentaire_declaration")
-  dateValidation  DateTime?   @map("date_validation")
-  valideParId     String?     @map("valide_par")
+  commentaireDeclaration String?     @map("commentaire_declaration")
+  dateValidation         DateTime?   @map("date_validation")
+  valideParId            String?     @map("valide_par")
   // Note optionnelle laissée par le validateur au moment de valider.
-  commentaireValidation String? @map("commentaire_validation")
+  commentaireValidation  String?     @map("commentaire_validation")
   // Date cible du rituel quotidien (cf. 2.6) — définie par le manager, jamais par l'IA.
-  dateCible       DateTime?   @map("date_cible") @db.Date
+  dateCible              DateTime?   @map("date_cible") @db.Date
 
   // Santé (distincte du statut), priorité, échéance réelle et estimation de charge.
   sante               SanteTache    @default(NORMAL)
@@ -374,20 +375,23 @@ model Tache {
   // distincte de createdAt.
   dateRenvoiRework    DateTime?     @map("date_renvoi_rework")
 
+  // Créée depuis Claude (connecteur MCP) : affiche la mention « via Claude ».
+  viaClaude Boolean @default(false) @map("via_claude")
+
   createdAt DateTime @default(now()) @map("created_at")
 
-  projet            Projet             @relation(fields: [projetId], references: [id], onDelete: Cascade)
+  projet       Projet          @relation(fields: [projetId], references: [id], onDelete: Cascade)
   // Cascade : supprimer un Subject supprime les tâches qu'il a générées (cf. deleteSubject).
-  conversation      Conversation?      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  assigneA          User?              @relation("TachesAssignees", fields: [assigneAId], references: [id], onDelete: SetNull)
-  assignePar        User?              @relation("TachesAttribuees", fields: [assigneParId], references: [id], onDelete: SetNull)
-  valideur          User?              @relation("TachesValidees", fields: [valideParId], references: [id], onDelete: SetNull)
-  sousTaches        SousTache[]
-  blocages          TacheBlocage[]     @relation("TacheBlocages")
-  bloqueTaches      TacheBlocage[]     @relation("TacheBloquantes")
-  sessions          TacheSession[]
+  conversation Conversation?   @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  assigneA     User?           @relation("TachesAssignees", fields: [assigneAId], references: [id], onDelete: SetNull)
+  assignePar   User?           @relation("TachesAttribuees", fields: [assigneParId], references: [id], onDelete: SetNull)
+  valideur     User?           @relation("TachesValidees", fields: [valideParId], references: [id], onDelete: SetNull)
+  sousTaches   SousTache[]
+  blocages     TacheBlocage[]  @relation("TacheBlocages")
+  bloqueTaches TacheBlocage[]  @relation("TacheBloquantes")
+  sessions     TacheSession[]
   // Assignés en plus de assigneA (qui reste le "principal" — pilote le statut/chrono).
-  coAssignes        TacheAssignee[]
+  coAssignes   TacheAssignee[]
 
   @@index([projetId])
   @@index([assigneAId])
@@ -395,7 +399,9 @@ model Tache {
   @@map("taches")
 }
 
-/** Assignés supplémentaires d'une tâche, en plus de assigneA (le principal). */
+/**
+ * Assignés supplémentaires d'une tâche, en plus de assigneA (le principal).
+ */
 model TacheAssignee {
   id        String   @id @default(uuid())
   tacheId   String   @map("tache_id")
@@ -422,9 +428,9 @@ model TacheBlocage {
   responsableId   String?     @map("responsable_id")
   // Qui a signalé ce blocage — distinct de "responsable" (qui doit le résoudre) ;
   // sert à autoriser l'auteur à retirer son propre signalement par erreur.
-  signaleParId String? @map("signale_par_id")
-  dateDebut    DateTime  @default(now()) @map("date_debut")
-  dateFin      DateTime? @map("date_fin")
+  signaleParId    String?     @map("signale_par_id")
+  dateDebut       DateTime    @default(now()) @map("date_debut")
+  dateFin         DateTime?   @map("date_fin")
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -517,7 +523,9 @@ model Notification {
   @@map("notifications")
 }
 
-/** Un abonnement push par appareil/navigateur ayant accepté les notifications. */
+/**
+ * Un abonnement push par appareil/navigateur ayant accepté les notifications.
+ */
 model PushSubscription {
   id        String   @id @default(uuid())
   userId    String   @map("user_id")
@@ -620,7 +628,9 @@ model Rapport {
   @@map("rapports")
 }
 
-/** Une entrée par jour de la semaine (0 = Lundi ... 6 = Dimanche) pour un rapport Weekly. */
+/**
+ * Une entrée par jour de la semaine (0 = Lundi ... 6 = Dimanche) pour un rapport Weekly.
+ */
 model RapportJour {
   id             String  @id @default(uuid())
   rapportId      String  @map("rapport_id")
@@ -637,15 +647,17 @@ model RapportJour {
   @@map("rapports_jours")
 }
 
-/** Image insérée dans un rapport — au niveau du rapport (Général) ou d'un jour précis (Weekly). */
+/**
+ * Image insérée dans un rapport — au niveau du rapport (Général) ou d'un jour précis (Weekly).
+ */
 model RapportImage {
-  id        String       @id @default(uuid())
-  rapportId String       @map("rapport_id")
-  jourId    String?      @map("jour_id")
+  id        String   @id @default(uuid())
+  rapportId String   @map("rapport_id")
+  jourId    String?  @map("jour_id")
   url       String
   nom       String
-  ordre     Int          @default(0)
-  createdAt DateTime     @default(now()) @map("created_at")
+  ordre     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
 
   rapport Rapport      @relation(fields: [rapportId], references: [id], onDelete: Cascade)
   jour    RapportJour? @relation(fields: [jourId], references: [id], onDelete: Cascade)
@@ -666,4 +678,77 @@ model RapportMention {
 
   @@unique([rapportId, userId])
   @@map("rapports_mentions")
+}
+
+// --- Connecteur Claude (OAuth 2.1 + serveur MCP) ---------------------------------
+// Claude s'enregistre lui-même (Dynamic Client Registration), puis l'utilisateur
+// autorise l'accès à UNE organisation : le jeton est lié à son adhésion (User).
+
+model OAuthClient {
+  id           String   @id @default(uuid())
+  clientName   String?  @map("client_name")
+  redirectUris String[] @map("redirect_uris")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  codes       OAuthAuthorizationCode[]
+  connections ClaudeConnection[]
+
+  @@map("oauth_clients")
+}
+
+model OAuthAuthorizationCode {
+  id            String    @id @default(uuid())
+  codeHash      String    @unique @map("code_hash")
+  clientId      String    @map("client_id")
+  userId        String    @map("user_id")
+  redirectUri   String    @map("redirect_uri")
+  codeChallenge String    @map("code_challenge")
+  scope         String?
+  resource      String?
+  expiresAt     DateTime  @map("expires_at")
+  usedAt        DateTime? @map("used_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  client OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("oauth_authorization_codes")
+}
+
+// Une connexion = une paire de jetons (accès court + refresh qui tourne à chaque usage).
+// Déconnecter = revokedAt ; les jetons ne sont stockés que hachés.
+model ClaudeConnection {
+  id               String    @id @default(uuid())
+  clientId         String    @map("client_id")
+  userId           String    @map("user_id")
+  accessTokenHash  String    @unique @map("access_token_hash")
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  accessExpiresAt  DateTime  @map("access_expires_at")
+  refreshExpiresAt DateTime  @map("refresh_expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  lastUsedAt       DateTime? @map("last_used_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  client  OAuthClient       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  actions ClaudeActionLog[]
+
+  @@index([userId])
+  @@map("claude_connections")
+}
+
+model ClaudeActionLog {
+  id           String   @id @default(uuid())
+  connectionId String   @map("connection_id")
+  tool         String
+  // Résumé lisible (ex. titre de la tâche) — jamais le contenu complet des arguments.
+  summary      String?
+  success      Boolean
+  error        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  connection ClaudeConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@index([connectionId, createdAt])
+  @@map("claude_action_logs")
 }

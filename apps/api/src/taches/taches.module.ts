@@ -8,5 +8,6 @@ import { TachesService } from './taches.service';
   imports: [NotificationsModule, QueueModule],
   controllers: [MesTachesController, TachesController, BureauTachesController],
   providers: [TachesService],
+  exports: [TachesService],
 })
 export class TachesModule {}

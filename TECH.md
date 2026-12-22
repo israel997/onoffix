@@ -301,33 +301,33 @@ Ordre : 1.1 et 1.2 d'abord, puis parties 2, 3 et 4 ensemble, puis 5 et 6, puis 7
 
 ### 7.2 Connexion des comptes
 
-- [ ] **2.1 Connexion OAuth** : l'utilisateur ajoute OOffix dans Claude, se connecte avec son compte, puis autorise.
-- [ ] **2.2 Page d'autorisation** : choix de l'organisation, liste de ce que Claude pourra faire, boutons Autoriser et Refuser.
-- [ ] **2.3 Accès** : jetons réservés à Claude, courts, renouvelables et révocables.
-- [ ] **2.4 Base de données** : tables pour les connexions, les jetons et le journal d'actions.
+- [x] **2.1 Connexion OAuth** : l'utilisateur ajoute OOffix dans Claude, se connecte avec son compte, puis autorise. OAuth 2.1 : découverte (`/.well-known/oauth-protected-resource` et `oauth-authorization-server`), enregistrement dynamique (`POST /oauth/register`, seules les URL de retour claude.ai/claude.com et localhost sont acceptées), PKCE S256 obligatoire, `POST /oauth/token`.
+- [x] **2.2 Page d'autorisation** : `/oauth/authorize` (web). Si pas connecté, passage par le login puis retour automatique (OTP et Google compris).
+- [x] **2.3 Accès** : jetons opaques stockés hachés, accès 1 h, refresh 60 jours qui change à chaque usage, code d'autorisation 10 min à usage unique. Un jeton = une adhésion = une organisation (C2).
+- [x] **2.4 Base de données** : `oauth_clients`, `oauth_authorization_codes`, `claude_connections`, `claude_action_logs`, plus `taches.via_claude`.
 
 ### 7.3 Ce que Claude peut faire
 
-- [ ] **3.1 Serveur MCP** : point d'accès `/mcp` dans `apps/api`.
-- [ ] **3.2 Lecture** : bureaux, membres, sujets, tâches, alertes, stats.
-- [ ] **3.3 Création et modification** : créer une tâche, la modifier, l'assigner, changer la priorité ou l'échéance.
-- [ ] **3.4 Avancement** : accepter, démarrer, mettre en pause, déclarer, valider, signaler un blocage.
-- [ ] **3.5 Exclu au départ** : suppressions, gestion des membres, admin et chat (vérifier qu'aucun outil ne les expose).
+- [x] **3.1 Serveur MCP** : `/mcp` dans `apps/api` (`src/claude/`), SDK officiel, transport Streamable HTTP sans état.
+- [x] **3.2 Lecture** : list_spaces, list_space_members, list_my_tasks, list_space_tasks, get_task, list_alerts, list_tasks_to_review. Sujets et stats pas encore exposés.
+- [x] **3.3 Création et modification** : create_task, update_task, assign_task.
+- [x] **3.4 Avancement** : accept_task, start_task, pause_task, resume_task, declare_task_done, review_task, report_blocker.
+- [x] **3.5 Exclu au départ** : aucun outil de suppression, membres, admin ou chat.
 
 ### 7.4 Sécurité
 
-- [ ] **4.1 Droits** : réappliquer les règles de rôle, de bureau et d'organisation à chaque outil (une partie vit aujourd'hui dans les guards HTTP, pas dans les services).
-- [ ] **4.2 Comptes bannis ou restreints** : accès coupé, ou lecture seule.
-- [ ] **4.3 Limite de requêtes** par utilisateur.
-- [ ] **4.4 Journal** : qui a fait quoi via Claude, et quand.
+- [x] **4.1 Droits** : les outils passent par les mêmes services que l'app (TachesService, BureauxService, OrganizerService) ; les contrôles qui vivaient dans des guards sont refaits dans l'outil (appartenance au Space, manager pour assigner).
+- [x] **4.2 Comptes bannis ou restreints** : banni = jeton refusé à chaque appel ; restreint = outils d'écriture refusés.
+- [x] **4.3 Limite de requêtes** : 60 appels par minute et par connexion, en mémoire (à passer sur Redis si l'API tourne un jour sur plusieurs instances).
+- [x] **4.4 Journal** : chaque écriture (réussie ou non) dans `claude_action_logs`, visible dans Profil > Claude.
 - [ ] **4.5 Tests automatiques** : surtout qu'un membre ne puisse jamais voir une autre organisation.
 
 ### 7.5 Dans l'application
 
-- [ ] **5.1 Réglages > Claude** : état de la connexion, étapes pour se connecter, dernières actions, bouton Déconnecter.
+- [x] **5.1 Profil > Claude** : étapes avec l'adresse à copier, connexions actives, dernières actions, bouton Disconnect.
 - [ ] **5.2 Pop-up à la connexion** : « Connect to Claude to work faster », avec « Connect » et « Later ». Nouveaux et anciens utilisateurs, jamais une fois connecté.
 - [ ] **5.3 Ordre des pop-ups** : un seul par visite (deux existent déjà : notifications, puis docs).
-- [ ] **5.4 Mention « via Claude »** sur les tâches créées ainsi.
+- [x] **5.4 Mention « via Claude »** sur les tâches créées ainsi (badge dans la liste).
 
 ### 7.6 Démo et branding
 
@@ -350,21 +350,30 @@ Démarré le 2026-12-21. État du code au départ : les plans sont seulement aff
 
 **Validé**
 
-- « Office » devient « Space » (« Espace » en français), avec un choix à la création : Team ou Project.
-- Essai gratuit de 7 jours conservé sur les plans payants.
-- Paiements à intégrer dans OOffix.
+- « Office » devient « Space » (« Espace » en français). Pas de type Team ou Project (décidé le 2026-12-22) : un Space se nomme librement (« Finance », « Client Dupont »), quelle que soit la taille de l'équipe.
+- Free : 1 seule organisation et 1 seul Space. Pour un deuxième Space : payer, ou supprimer le premier (et perdre ses données).
+- Essai gratuit de 7 jours sur les plans payants, sans carte. Le 8e jour : il faut avoir payé pour garder le plan.
+- Paiements à intégrer dans OOffix, via **FeexPay et KKiaPay** (pas FedaPay). Compte au nom de l'entreprise d'Israel (papiers à fournir).
+- Tarifs (décidés le 2026-12-22), identiques pour tous les pays :
+  - Free : 0 $, 1 Space, 3 membres.
+  - First floor : prix normal 16 $/mois (peut-être 17 $), prix de lancement en promo 9 $/mois. 5 Spaces, membres illimités.
+  - Second floor : prix normal 25 $/mois, prix de lancement à confirmer (proposé : 14 $, même réduction que le First floor). 10 Spaces, membres illimités.
+  - Pas de Space supplémentaire payant au début : au-delà de la limite, on passe au plan supérieur.
+- Fin d'essai sans paiement : passage en Free, le propriétaire choisit le Space qui reste actif, les autres passent en lecture seule, rien n'est supprimé.
+- Le BrainDumper sort de la grille des prix ; à la place, mettre en avant le connecteur Claude quand il sera prêt.
 
-**Proposé, à confirmer**
+**À confirmer**
 
-- Tarifs : Free 0 $ ; First floor 6 $ le premier mois puis 15 $/mois ; Second floor 12 $ le premier mois puis 25 $/mois. Réservés au Bénin (19 / 39 $ ailleurs) ou pour tous : à trancher.
-- Espaces par plan : 1 / 5 / 10.
-- Fin d'essai sans paiement : passage en Free, un espace choisi reste actif, les autres en lecture seule, rien n'est supprimé.
+- Prix de lancement du Second floor.
+- Les abonnés au prix de lancement gardent-ils ce prix quand il remonte ?
 
 ### 8.1 Spaces
 
 - [x] **1.1 Renommer « office » en « Space »** dans l'app, le site et la doc (EN et FR). Le code et la base gardent `Bureau`.
 - [x] **1.2 Renommer « My Space » en « Personal »** pour éviter la confusion.
-- [ ] **1.3 Choix Team ou Project** à la création : nouveau champ en base, espaces existants en Team.
+- [x] ~~**1.3 Choix Team ou Project**~~ : abandonné le 2026-12-22, un Space suffit.
+- [ ] **1.5 Sections** (décidé le 2026-12-22) : sortir les Subjects du BrainDumper pour en faire les sous-sections de chaque Space (ex. Space « Management » → « Volet RH », « Volet Budget »). Visibles par tous les membres du Space (pas de section réservée au départ) ; filtre dans Tasks, choix de la section à la création d'une tâche, gestion dans les réglages du Space.
+- [ ] **1.6 BrainDumper en option** (décidé le 2026-12-22) : fonctionnalité activable et désactivable, indépendante des Sections. Activé ou désactivé par l'admin dans les réglages de l'organisation, pour toute l'organisation. Désactivé par défaut pour les nouvelles organisations, laissé actif pour celles qui l'utilisent déjà. Son avenir se décidera avec le connecteur Claude (dicter ses tâches à Claude remplace en grande partie le BrainDumper) : si presque personne ne l'utilise après le lancement, on le supprime.
 - [x] **1.4 Adresses** : passer de `/offices` à `/spaces`, avec redirection des anciens liens (notifications et emails compris). Reste : les captures d'écran de la doc montrent encore « Offices » et « My Space ».
 
 ### 8.2 Plans et essai
@@ -377,8 +386,8 @@ Démarré le 2026-12-21. État du code au départ : les plans sont seulement aff
 
 ### 8.3 Paiements
 
-- [ ] **3.1 Choisir le prestataire** : comparer FedaPay et KKiaPay (mobile money, cartes, renouvellement automatique, frais, pays), et une solution carte pour l'international.
-- [ ] **3.2 Compte marchand** : ouverture et vérification d'identité ou d'entreprise (à faire par Israel).
+- [x] **3.1 Choisir le prestataire** : FeexPay et KKiaPay (décidé le 2026-12-22). FedaPay exclu.
+- [ ] **3.2 Compte marchand** : ouverture et vérification d'identité ou d'entreprise (à faire par Israel). Au nom de l'entreprise ; Israel va voir FeexPay pour l'intégrer à ce projet.
 - [ ] **3.3 Payer un plan** : page de paiement, prix du premier mois puis prix normal affichés clairement.
 - [ ] **3.4 Confirmation côté serveur** : le plan n'est activé que sur confirmation signée du prestataire, une seule fois par paiement.
 - [ ] **3.5 Renouvellement** : automatique si possible, sinon rappel et paiement mensuel, avec quelques jours de tolérance.
@@ -390,4 +399,4 @@ Démarré le 2026-12-21. État du code au départ : les plans sont seulement aff
 ### 8.4 Page pricing
 
 - [ ] **4.1 Nouveaux prix et espaces** sur le site, dans l'app et dans la doc (EN et FR).
-- [ ] **4.2 Prix selon le pays**, si le tarif est réservé au Bénin : affichage selon l'IP, droit au tarif selon le moyen de paiement, prix ronds en FCFA.
+- [x] ~~**4.2 Prix selon le pays**~~ : abandonné le 2026-12-22, même prix pour tous.

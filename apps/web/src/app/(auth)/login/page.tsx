@@ -17,6 +17,7 @@ import {
   type OrganisationOption,
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { consumeAfterLogin } from '@/lib/after-login';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -43,7 +44,7 @@ export default function LoginPage() {
       }
       storeTokens(result);
       await refresh();
-      router.push('/dashboard');
+      router.push(consumeAfterLogin());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid credentials');
     } finally {
@@ -63,7 +64,7 @@ export default function LoginPage() {
       if (isNeedsOrganisationSelection(result)) return;
       storeTokens(result);
       await refresh();
-      router.push('/dashboard');
+      router.push(consumeAfterLogin());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {

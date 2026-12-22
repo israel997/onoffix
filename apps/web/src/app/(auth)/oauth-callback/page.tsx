@@ -5,6 +5,7 @@ import { Suspense, useEffect } from 'react';
 import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { storeTokens } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { consumeAfterLogin } from '@/lib/after-login';
 
 function OauthCallbackContent() {
   const router = useRouter();
@@ -19,7 +20,7 @@ function OauthCallbackContent() {
       return;
     }
     storeTokens({ accessToken, refreshToken });
-    refresh().then(() => router.replace('/dashboard'));
+    refresh().then(() => router.replace(consumeAfterLogin()));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

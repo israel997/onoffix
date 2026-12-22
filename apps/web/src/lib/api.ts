@@ -829,6 +829,8 @@ export type TypeBlocage = 'TACHE' | 'PERSONNE' | 'DECISION' | 'CLIENT' | 'RESSOU
 export interface Tache {
   id: string;
   titre: string;
+  /** Créée depuis Claude (connecteur). */
+  viaClaude?: boolean;
   description: string | null;
   statut: StatutTache;
   sante: SanteTache;
@@ -1481,3 +1483,52 @@ export async function downloadRapportPdf(rapportId: string, filename: string) {
 }
 
 export { ApiError };
+
+// --- Connecteur Claude ---------------------------------------------------------------
+
+export interface ClaudeConnection {
+  id: string;
+  clientName: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+export interface ClaudeAction {
+  id: string;
+  tool: string;
+  summary: string | null;
+  success: boolean;
+  createdAt: string;
+}
+
+export function describeOAuthClient(clientId: string, redirectUri: string) {
+  const qs = new URLSearchParams({ clientId, redirectUri });
+  return authFetch<{ clientName: string }>(`/oauth/authorize/client?${qs.toString()}`);
+}
+
+export function decideOAuth(body: {
+  clientId: string;
+  redirectUri: string;
+  state?: string;
+  codeChallenge?: string;
+  codeChallengeMethod?: string;
+  scope?: string;
+  resource?: string;
+  organisationId?: string;
+  approve: boolean;
+}) {
+  return authFetch<{ redirectUrl: string }>('/oauth/authorize/decision', { method: 'POST', body });
+}
+
+export function getClaudeConnections() {
+  return authFetch<{ connections: ClaudeConnection[]; recentActions: ClaudeAction[] }>(
+    '/claude/connections',
+  );
+}
+
+export function revokeClaudeConnection(id: string) {
+  return authFetch<void>(`/claude/connections/${id}`, { method: 'DELETE' });
+}
+
+/** Adresse à coller dans Claude (Paramètres > Connecteurs > Ajouter un connecteur personnalisé). */
+export const CLAUDE_MCP_URL = `${API_URL}/mcp`;
