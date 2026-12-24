@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { GoogleButton } from '@/components/auth/google-button';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,7 +17,7 @@ import {
   type OrganisationOption,
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
-import { consumeAfterLogin } from '@/lib/after-login';
+import { consumeAfterLogin, isConnectingClaude } from '@/lib/after-login';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,6 +27,12 @@ export default function LoginPage() {
   const [organisations, setOrganisations] = useState<OrganisationOption[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [forClaude, setForClaude] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setForClaude(isConnectingClaude());
+  }, []);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -110,8 +116,12 @@ export default function LoginPage() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Log in</CardTitle>
-        <CardDescription>Welcome back to your office.</CardDescription>
+        <CardTitle>{forClaude ? 'Log in to connect Claude' : 'Log in'}</CardTitle>
+        <CardDescription>
+          {forClaude
+            ? 'Step 2 of 3: sign in to OOffix, then allow Claude. You will go straight back to Claude.'
+            : 'Welcome back to your office.'}
+        </CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Label>
@@ -120,11 +130,7 @@ export default function LoginPage() {
         </Label>
         <Label>
           Password
-          <PasswordInput
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <PasswordInput required value={password} onChange={(e) => setPassword(e.target.value)} />
         </Label>
         <Link href="/forgot-password" className="-mt-2 text-sm text-brand-blue hover:underline">
           Forgot password?

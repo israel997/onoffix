@@ -13,3 +13,8 @@ export function consumeAfterLogin(): string {
   // Chemin interne uniquement : jamais d'URL absolue (redirection ouverte).
   return path && path.startsWith('/oauth/authorize') ? path : '/dashboard';
 }
+
+/** Vrai si l'utilisateur se connecte pour autoriser Claude (message dédié sur le login). */
+export function isConnectingClaude(): boolean {
+  return (sessionStorage.getItem(KEY) ?? '').startsWith('/oauth/authorize');
+}

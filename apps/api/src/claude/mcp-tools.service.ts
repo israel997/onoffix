@@ -4,6 +4,13 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { RoleGlobal } from '@prisma/client';
 import * as z from 'zod/v4';
 import type { AuthenticatedUser } from '../common/decorators/current-user.decorator';
+
+interface Membership {
+  id: string;
+  organisationId: string;
+  roleGlobal: RoleGlobal;
+  organisation: { nom: string };
+}
 import { BureauxService } from '../bureaux/bureaux.service';
 import { OrganizerService } from '../organizer/organizer.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -83,11 +90,73 @@ export class McpToolsService {
   /** Construit un serveur MCP propre à la requête, lié à l'utilisateur du jeton. */
   build(principal: McpPrincipal): McpServer {
     const { user, connectionId } = principal;
+
+    // Une connexion couvre TOUTES les organisations du compte : chaque outil retrouve
+    // l'adhésion (et donc le rôle) de l'organisation du Space ou de la tâche visée.
+    let membershipsCache: Membership[] | null = null;
+    const memberships = async () =>
+      (membershipsCache ??= await this.prisma.user.findMany({
+        where: { accountId: user.accountId },
+        orderBy: { createdAt: 'asc' },
+        select: {
+          id: true,
+          organisationId: true,
+          roleGlobal: true,
+          organisation: { select: { nom: true } },
+        },
+      }));
+    const asUser = (m: Membership): AuthenticatedUser => ({
+      userId: m.id,
+      accountId: user.accountId,
+      organisationId: m.organisationId,
+      roleGlobal: m.roleGlobal,
+      restricted: user.restricted,
+    });
+    const forOrg = async (organisationId?: string) => {
+      if (!organisationId) return user;
+      const m = (await memberships()).find((x) => x.organisationId === organisationId);
+      if (!m) throw new NotFoundException('Organisation not found');
+      return asUser(m);
+    };
+    const forSpace = async (spaceId: string) => {
+      const b = await this.prisma.bureau.findUnique({
+        where: { id: spaceId },
+        select: { organisationId: true },
+      });
+      const m = b && (await memberships()).find((x) => x.organisationId === b.organisationId);
+      if (!m) throw new NotFoundException('Space not found');
+      return asUser(m);
+    };
+    const forTask = async (taskId: string) => {
+      const t = await this.prisma.tache.findUnique({
+        where: { id: taskId },
+        select: {
+          projet: {
+            select: { proprietaireId: true, bureau: { select: { organisationId: true } } },
+          },
+        },
+      });
+      const all = await memberships();
+      const orgId = t?.projet.bureau?.organisationId;
+      const m = !t
+        ? undefined
+        : orgId
+          ? all.find((x) => x.organisationId === orgId)
+          : all.find((x) => x.id === t.projet.proprietaireId);
+      if (!m) throw new NotFoundException('Task not found');
+      return asUser(m);
+    };
+    /** Exécute une lecture dans chaque organisation et fusionne les résultats. */
+    const eachOrg = async <T>(fn: (u: AuthenticatedUser, organisation: string) => Promise<T[]>) =>
+      (
+        await Promise.all((await memberships()).map((m) => fn(asUser(m), m.organisation.nom)))
+      ).flat();
     const server = new McpServer(
       { name: 'ooffix', version: '1.0.0' },
       {
         instructions:
-          'OOffix is a team workspace. Work is organised in Spaces (teams or projects), each with members and tasks. ' +
+          'OOffix is a team workspace. The user can belong to several organisations; each has Spaces (teams or projects) with members and tasks. ' +
+          'Lists cover all organisations and tell which organisation each item belongs to. ' +
           'Call list_spaces first to get space ids, and list_space_members to get user ids before assigning. ' +
           'Task statuses: A_FAIRE (to do), ACCEPTEE (accepted), EN_COURS (in progress), DECLARE (declared done, waiting for review), VALIDE (approved), A_REVOIR (needs rework). ' +
           'Never invent ids: read them from a previous tool result.',
@@ -123,26 +192,43 @@ export class McpToolsService {
     // --- Lecture -----------------------------------------------------------------------
 
     server.registerTool(
+      'list_organisations',
+      {
+        title: 'List organisations',
+        description: 'List the OOffix organisations the user belongs to, with their role in each.',
+        annotations: readOnly,
+      },
+      () =>
+        run('list_organisations', false, async () => ({
+          data: (await memberships()).map((m) => ({
+            id: m.organisationId,
+            name: m.organisation.nom,
+            role: m.roleGlobal,
+          })),
+        })),
+    );
+
+    server.registerTool(
       'list_spaces',
       {
         title: 'List spaces',
         description:
-          'List the spaces (teams or projects) the user belongs to in their OOffix organisation.',
+          'List the spaces (teams or projects) the user belongs to, across all their organisations.',
         annotations: readOnly,
       },
       () =>
-        run('list_spaces', false, async () => {
-          const spaces = await this.bureaux.findAllForUser(user);
-          return {
-            data: spaces.map((s) => ({
+        run('list_spaces', false, async () => ({
+          data: await eachOrg(async (u, organisation) =>
+            (await this.bureaux.findAllForUser(u)).map((s) => ({
               id: s.id,
               name: s.nom,
+              organisation,
               members: s._count.membres,
               tasks: s.tachesCount,
               alert: s.niveauAlerte !== 'AUCUNE' ? s.niveauAlerte : undefined,
             })),
-          };
-        }),
+          ),
+        })),
     );
 
     server.registerTool(
@@ -155,7 +241,7 @@ export class McpToolsService {
       },
       ({ spaceId }) =>
         run('list_space_members', false, async () => {
-          const space = await this.bureaux.findOne(spaceId, user);
+          const space = await this.bureaux.findOne(spaceId, await forSpace(spaceId));
           return {
             data: space.membres.map((m) => ({
               userId: m.user.id,
@@ -170,7 +256,8 @@ export class McpToolsService {
       'list_my_tasks',
       {
         title: 'List my tasks',
-        description: 'List the tasks assigned to the user, plus their personal tasks.',
+        description:
+          'List the tasks assigned to the user, plus their personal tasks, across all their organisations.',
         inputSchema: {
           includeDone: z.boolean().optional().describe('Include approved tasks (default false)'),
         },
@@ -178,9 +265,12 @@ export class McpToolsService {
       },
       ({ includeDone }) =>
         run('list_my_tasks', false, async () => {
-          const tasks = (await this.taches.mesTaches(user)) as unknown as Task[];
           return {
-            data: tasks.filter((t) => includeDone || t.statut !== 'VALIDE').map(compactTask),
+            data: await eachOrg(async (u, organisation) =>
+              ((await this.taches.mesTaches(u)) as unknown as Task[])
+                .filter((t) => includeDone || t.statut !== 'VALIDE')
+                .map((t) => ({ ...compactTask(t), organisation })),
+            ),
           };
         }),
     );
@@ -198,8 +288,8 @@ export class McpToolsService {
       },
       ({ spaceId, includeDone }) =>
         run('list_space_tasks', false, async () => {
-          await this.bureaux.findOne(spaceId, user); // même organisation
-          const tasks = (await this.taches.listForBureau(spaceId, user)) as unknown as Task[];
+          const u = await forSpace(spaceId);
+          const tasks = (await this.taches.listForBureau(spaceId, u)) as unknown as Task[];
           return {
             data: tasks.filter((t) => includeDone || t.statut !== 'VALIDE').map(compactTask),
           };
@@ -216,13 +306,14 @@ export class McpToolsService {
       },
       ({ taskId }) =>
         run('get_task', false, async () => {
+          const u = await forTask(taskId);
           const task = await this.prisma.tache.findFirst({
             where: {
               id: taskId,
               projet: {
                 OR: [
-                  { bureau: { organisationId: user.organisationId } },
-                  { proprietaireId: user.userId },
+                  { bureau: { organisationId: u.organisationId } },
+                  { proprietaireId: u.userId },
                 ],
               },
             },
@@ -253,19 +344,27 @@ export class McpToolsService {
       },
       () =>
         run('list_alerts', false, async () => {
-          const alerts = await this.taches.alertes(user);
+          const perOrg = await eachOrg(async (u, organisation) => [
+            { organisation, alerts: await this.taches.alertes(u) },
+          ]);
           return {
             data: {
-              attention: alerts.attention.map((t) => ({
-                ...compactTask(t as unknown as Task),
-                reasons: t.raisons,
-              })),
-              okCount: alerts.okCount,
-              spacesOnAlert: alerts.bureauxEnAlerte.map((b) => ({
-                id: b.id,
-                name: b.nom,
-                level: b.niveauAlerte,
-              })),
+              attention: perOrg.flatMap(({ organisation, alerts }) =>
+                alerts.attention.map((t) => ({
+                  ...compactTask(t as unknown as Task),
+                  organisation,
+                  reasons: t.raisons,
+                })),
+              ),
+              okCount: perOrg.reduce((sum, o) => sum + o.alerts.okCount, 0),
+              spacesOnAlert: perOrg.flatMap(({ organisation, alerts }) =>
+                alerts.bureauxEnAlerte.map((b) => ({
+                  id: b.id,
+                  name: b.nom,
+                  organisation,
+                  level: b.niveauAlerte,
+                })),
+              ),
             },
           };
         }),
@@ -281,12 +380,15 @@ export class McpToolsService {
       },
       () =>
         run('list_tasks_to_review', false, async () => ({
-          data: (await this.bureaux.getAValider(user)).map((b) => ({
-            spaceId: b.id,
-            space: b.nom,
-            inProgress: b.enCours,
-            waitingForReview: b.aValider,
-          })),
+          data: await eachOrg(async (u, organisation) =>
+            (await this.bureaux.getAValider(u)).map((b) => ({
+              spaceId: b.id,
+              space: b.nom,
+              organisation,
+              inProgress: b.enCours,
+              waitingForReview: b.aValider,
+            })),
+          ),
         })),
     );
 
@@ -297,11 +399,15 @@ export class McpToolsService {
       {
         title: 'Create task',
         description:
-          'Create a task. With spaceId it goes into that space (assigned to the user unless assigneeId is given; assigning someone else requires being a manager). Without spaceId it is a personal task.',
+          'Create a task. With spaceId it goes into that space (assigned to the user unless assigneeId is given; assigning someone else requires being a manager). Without spaceId it is a personal task (in organisationId if given, else the default organisation).',
         inputSchema: {
           title: z.string().min(2),
           description: z.string().optional(),
           spaceId: z.string().optional(),
+          organisationId: z
+            .string()
+            .optional()
+            .describe('Only for a personal task: organisation id from list_organisations'),
           assigneeId: z.string().optional().describe('User id from list_space_members'),
           priority: PRIORITY.optional(),
           due: z.string().optional().describe('ISO 8601 date or date-time'),
@@ -313,10 +419,13 @@ export class McpToolsService {
           const due = input.due ? new Date(input.due) : undefined;
           if (due && Number.isNaN(due.getTime())) throw new HttpException('Invalid due date', 400);
 
+          const u = input.spaceId
+            ? await forSpace(input.spaceId)
+            : await forOrg(input.organisationId);
           let projetId: string;
           if (input.spaceId) {
             const space = await this.prisma.bureau.findFirst({
-              where: { id: input.spaceId, organisationId: user.organisationId },
+              where: { id: input.spaceId, organisationId: u.organisationId },
               select: {
                 id: true,
                 projets: { where: { estOrganizer: true }, select: { id: true }, take: 1 },
@@ -329,8 +438,8 @@ export class McpToolsService {
               space.projets[0] ?? (await this.organizer.createDefaultForBureau(space.id));
             if (
               input.assigneeId &&
-              input.assigneeId !== user.userId &&
-              !(await this.isSpaceManager(input.spaceId, user))
+              input.assigneeId !== u.userId &&
+              !(await this.isSpaceManager(input.spaceId, u))
             ) {
               throw new ForbiddenException(
                 'Only a manager of this space can assign a task to someone else',
@@ -339,13 +448,13 @@ export class McpToolsService {
             projetId = projet.id;
           } else {
             const personal = await this.prisma.projet.findFirst({
-              where: { proprietaireId: user.userId, estOrganizer: true },
+              where: { proprietaireId: u.userId, estOrganizer: true },
               select: { id: true },
             });
-            projetId = personal?.id ?? (await this.organizer.createPersonal(user.userId)).id;
+            projetId = personal?.id ?? (await this.organizer.createPersonal(u.userId)).id;
           }
 
-          const created = await this.organizer.createTache(projetId, user, {
+          const created = await this.organizer.createTache(projetId, u, {
             titre: input.title,
             description: input.description,
             priorite: input.priority,
@@ -354,10 +463,10 @@ export class McpToolsService {
           // La création côté bureau ignore l'échéance : on la pose ensuite (le créateur
           // est l'assigné, donc autorisé à la modifier).
           if (input.spaceId && due) {
-            await this.taches.modifier(created.id, user, { dateEcheance: due.toISOString() });
+            await this.taches.modifier(created.id, u, { dateEcheance: due.toISOString() });
           }
-          if (input.spaceId && input.assigneeId && input.assigneeId !== user.userId) {
-            await this.taches.assigner(created.id, user, input.assigneeId, true);
+          if (input.spaceId && input.assigneeId && input.assigneeId !== u.userId) {
+            await this.taches.assigner(created.id, u, input.assigneeId, true);
           }
           const task = await this.prisma.tache.update({
             where: { id: created.id },
@@ -395,7 +504,7 @@ export class McpToolsService {
       },
       (input) =>
         run('update_task', true, async () => {
-          const t = await this.taches.modifier(input.taskId, user, {
+          const t = await this.taches.modifier(input.taskId, await forTask(input.taskId), {
             titre: input.title,
             description: input.description,
             priorite: input.priority,
@@ -419,7 +528,12 @@ export class McpToolsService {
       },
       ({ taskId, userId }) =>
         run('assign_task', true, async () => {
-          const t = (await this.taches.assigner(taskId, user, userId, true)) as unknown as Task;
+          const t = (await this.taches.assigner(
+            taskId,
+            await forTask(taskId),
+            userId,
+            true,
+          )) as unknown as Task;
           return { data: compactTask(t), summary: `Assigned "${t.titre}"` };
         }),
     );
@@ -430,7 +544,7 @@ export class McpToolsService {
       name: string,
       title: string,
       description: string,
-      action: (taskId: string) => Promise<unknown>,
+      action: (taskId: string, u: AuthenticatedUser) => Promise<unknown>,
       verb: string,
     ) =>
       server.registerTool(
@@ -438,7 +552,7 @@ export class McpToolsService {
         { title, description, inputSchema: { taskId: z.string() }, annotations: writes },
         ({ taskId }) =>
           run(name, true, async () => {
-            const t = (await action(taskId)) as Task | undefined;
+            const t = (await action(taskId, await forTask(taskId))) as Task | undefined;
             const label = t?.titre ? `"${t.titre}"` : taskId;
             return { data: t?.id ? compactTask(t) : { ok: true }, summary: `${verb} ${label}` };
           }),
@@ -448,28 +562,28 @@ export class McpToolsService {
       'accept_task',
       'Accept task',
       'Accept a task assigned to the user.',
-      (id) => this.taches.accepter(id, user),
+      (id, u) => this.taches.accepter(id, u),
       'Accepted',
     );
     progress(
       'start_task',
       'Start task',
       'Start working on a task (starts its timer).',
-      (id) => this.taches.demarrer(id, user),
+      (id, u) => this.taches.demarrer(id, u),
       'Started',
     );
     progress(
       'pause_task',
       'Pause task',
       'Pause a task in progress (stops its timer).',
-      (id) => this.taches.pauser(id, user),
+      (id, u) => this.taches.pauser(id, u),
       'Paused',
     );
     progress(
       'resume_task',
       'Resume task',
       'Resume a paused task.',
-      (id) => this.taches.reprendre(id, user),
+      (id, u) => this.taches.reprendre(id, u),
       'Resumed',
     );
 
@@ -483,7 +597,11 @@ export class McpToolsService {
       },
       ({ taskId, comment }) =>
         run('declare_task_done', true, async () => {
-          const t = (await this.taches.declarer(taskId, user, comment)) as unknown as Task;
+          const t = (await this.taches.declarer(
+            taskId,
+            await forTask(taskId),
+            comment,
+          )) as unknown as Task;
           return { data: compactTask(t), summary: `Declared "${t.titre}" done` };
         }),
     );
@@ -504,7 +622,7 @@ export class McpToolsService {
         run('review_task', true, async () => {
           const t = (await this.taches.valider(
             taskId,
-            user,
+            await forTask(taskId),
             decision === 'approve' ? 'ok' : 'litige',
             comment,
           )) as unknown as Task;
@@ -533,7 +651,7 @@ export class McpToolsService {
       },
       ({ taskId, type, cause }) =>
         run('report_blocker', true, async () => {
-          await this.taches.creerBlocage(taskId, user, { type: type, cause });
+          await this.taches.creerBlocage(taskId, await forTask(taskId), { type: type, cause });
           return { data: { ok: true }, summary: `Blocker: ${cause}` };
         }),
     );

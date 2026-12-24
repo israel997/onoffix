@@ -124,8 +124,9 @@ export class ClaudeOAuthService {
       throw new BadRequestException('PKCE (S256) is required');
     }
 
-    // Le jeton est lié à UNE adhésion : on cherche celle du même compte dans
-    // l'organisation choisie (par défaut celle de la session en cours).
+    // La connexion couvre toutes les organisations du compte (les outils retrouvent
+    // l'adhésion de chaque Space ou tâche) ; l'adhésion stockée sert d'organisation
+    // par défaut, pour les tâches personnelles.
     const organisationId = input.organisationId ?? currentUser.organisationId;
     const membership = await this.prisma.user.findUnique({
       where: { accountId_organisationId: { accountId: currentUser.accountId, organisationId } },
@@ -313,7 +314,11 @@ export class ClaudeOAuthService {
 
   async listConnections(currentUser: AuthenticatedUser) {
     const connections = await this.prisma.claudeConnection.findMany({
-      where: { userId: currentUser.userId, revokedAt: null, refreshExpiresAt: { gt: new Date() } },
+      where: {
+        user: { accountId: currentUser.accountId },
+        revokedAt: null,
+        refreshExpiresAt: { gt: new Date() },
+      },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
@@ -323,7 +328,7 @@ export class ClaudeOAuthService {
       },
     });
     const actions = await this.prisma.claudeActionLog.findMany({
-      where: { connection: { userId: currentUser.userId } },
+      where: { connection: { user: { accountId: currentUser.accountId } } },
       orderBy: { createdAt: 'desc' },
       take: 20,
       select: { id: true, tool: true, summary: true, success: true, createdAt: true },
@@ -341,7 +346,7 @@ export class ClaudeOAuthService {
 
   async revoke(currentUser: AuthenticatedUser, connectionId: string) {
     const result = await this.prisma.claudeConnection.updateMany({
-      where: { id: connectionId, userId: currentUser.userId, revokedAt: null },
+      where: { id: connectionId, user: { accountId: currentUser.accountId }, revokedAt: null },
       data: { revokedAt: new Date() },
     });
     if (result.count === 0) throw new NotFoundException('Connection not found');

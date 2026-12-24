@@ -303,7 +303,7 @@ Ordre : 1.1 et 1.2 d'abord, puis parties 2, 3 et 4 ensemble, puis 5 et 6, puis 7
 
 - [x] **2.1 Connexion OAuth** : l'utilisateur ajoute OOffix dans Claude, se connecte avec son compte, puis autorise. OAuth 2.1 : découverte (`/.well-known/oauth-protected-resource` et `oauth-authorization-server`), enregistrement dynamique (`POST /oauth/register`, seules les URL de retour claude.ai/claude.com et localhost sont acceptées), PKCE S256 obligatoire, `POST /oauth/token`.
 - [x] **2.2 Page d'autorisation** : `/oauth/authorize` (web). Si pas connecté, passage par le login puis retour automatique (OTP et Google compris).
-- [x] **2.3 Accès** : jetons opaques stockés hachés, accès 1 h, refresh 60 jours qui change à chaque usage, code d'autorisation 10 min à usage unique. Un jeton = une adhésion = une organisation (C2).
+- [x] **2.3 Accès** : jetons opaques stockés hachés, accès 1 h, refresh 60 jours qui change à chaque usage, code d'autorisation 10 min à usage unique. Une connexion couvre toutes les organisations du compte (décision du 2026-12-24, remplace C2) : chaque outil retrouve l'organisation du Space ou de la tâche et applique le rôle qu'y a l'utilisateur ; les listes fusionnent toutes les organisations.
 - [x] **2.4 Base de données** : `oauth_clients`, `oauth_authorization_codes`, `claude_connections`, `claude_action_logs`, plus `taches.via_claude`.
 
 ### 7.3 Ce que Claude peut faire
@@ -328,6 +328,7 @@ Ordre : 1.1 et 1.2 d'abord, puis parties 2, 3 et 4 ensemble, puis 5 et 6, puis 7
 - [x] **5.2 Pop-up à la connexion** : « New: Connect OOffix to Claude », Connect (vers `/claude`) ou Later (reproposé après 7 jours). Jamais une fois connecté. Activé dès maintenant, avant la bêta (décision du 2026-12-24).
 - [x] **5.3 Ordre des pop-ups** : l'annonce Claude passe en premier et seule ; sinon notifications, puis docs.
 - [x] **5.4 Mention « via Claude »** sur les tâches créées ainsi (badge dans la liste).
+- [ ] **5.5 App en français** : bouton EN/FR à côté de la cloche (desktop et mobile), choix mémorisé, langue du navigateur par défaut. Toute l'app est en anglais aujourd'hui : traduire chaque écran (gros chantier, à faire en un lot dédié).
 
 ### 7.6 Démo et branding
 

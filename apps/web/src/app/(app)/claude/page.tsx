@@ -17,7 +17,7 @@ import {
 import { useConfirm } from '@/lib/confirm-context';
 import { useToast } from '@/lib/toast-context';
 
-const CLAUDE_CONNECTORS_URL = 'https://claude.ai/settings/connectors';
+const CLAUDE_URL = 'https://claude.ai';
 // Tant que la connexion n'est pas faite, on revérifie : la page passe toute seule à
 // « Connected » quand l'utilisateur revient de Claude.
 const POLL_MS = 5000;
@@ -33,11 +33,27 @@ function formatDate(value: string) {
   return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function Step({ n, title, children }: { n: number; title: string; children?: React.ReactNode }) {
+function Step({
+  n,
+  title,
+  done = false,
+  children,
+}: {
+  n: number;
+  title: string;
+  done?: boolean;
+  children?: React.ReactNode;
+}) {
   return (
     <li className="flex gap-3">
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-blue-light text-sm font-bold text-brand-blue">
-        {n}
+      <span
+        className={
+          done
+            ? 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-status-validated text-white'
+            : 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-blue-light text-sm font-bold text-brand-blue'
+        }
+      >
+        {done ? <CheckIcon className="h-4 w-4" /> : n}
       </span>
       <div className="min-w-0 flex-1 pt-0.5">
         <p className="text-sm font-medium text-foreground">{title}</p>
@@ -53,6 +69,8 @@ export default function ConnectClaudePage() {
   const [connections, setConnections] = useState<ClaudeConnection[] | null>(null);
   const [actions, setActions] = useState<ClaudeAction[]>([]);
   const [copied, setCopied] = useState(false);
+  const [copiedOnce, setCopiedOnce] = useState(false);
+  const [openedClaude, setOpenedClaude] = useState(false);
 
   const load = useCallback(async () => {
     const data = await getClaudeConnections();
@@ -78,6 +96,7 @@ export default function ConnectClaudePage() {
   async function copyUrl() {
     await navigator.clipboard.writeText(CLAUDE_MCP_URL);
     setCopied(true);
+    setCopiedOnce(true);
     setTimeout(() => setCopied(false), 2000);
   }
 
@@ -100,7 +119,9 @@ export default function ConnectClaudePage() {
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Connect to Claude' }]} />
+      <Breadcrumbs
+        items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Connect to Claude' }]}
+      />
       <div>
         <h1 className="flex items-center gap-2.5 text-2xl font-bold text-foreground">
           <PlugIcon className="h-6 w-6 text-brand-blue" />
@@ -128,30 +149,58 @@ export default function ConnectClaudePage() {
             Takes one minute. You need a paid Claude plan (Pro, Max, Team or Enterprise).
           </CardDescription>
           <ol className="mt-5 flex flex-col gap-5">
-            <Step n={1} title="Copy your OOffix address">
+            <Step n={1} title="Copy your OOffix address" done={copiedOnce}>
               <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-muted px-3 py-2">
-                <code className="min-w-0 flex-1 truncate text-xs text-foreground">{CLAUDE_MCP_URL}</code>
+                <code className="min-w-0 flex-1 truncate text-xs text-foreground">
+                  {CLAUDE_MCP_URL}
+                </code>
                 <Button size="sm" onClick={copyUrl}>
                   {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
                   {copied ? 'Copied' : 'Copy'}
                 </Button>
               </div>
             </Step>
-            <Step n={2} title='Open Claude, click "Add custom connector", name it OOffix and paste the address'>
-              <a href={CLAUDE_CONNECTORS_URL} target="_blank" rel="noopener noreferrer">
+            <Step n={2} title="Add OOffix in Claude" done={openedClaude && copiedOnce}>
+              <ol className="mb-3 flex list-[lower-alpha] flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
+                <li>
+                  In the left menu of Claude, click{' '}
+                  <span className="font-medium text-foreground">Plug-ins</span>
+                </li>
+                <li>
+                  Click <span className="font-medium text-foreground">Add</span> (top right), then{' '}
+                  <span className="font-medium text-foreground">Custom connector</span>
+                </li>
+                <li>
+                  Paste the address, name it{' '}
+                  <span className="font-medium text-foreground">OOffix</span>, leave the rest as is
+                  and click <span className="font-medium text-foreground">Add</span>
+                </li>
+              </ol>
+              <a
+                href={CLAUDE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setOpenedClaude(true)}
+              >
                 <Button variant="secondary" size="sm">
-                  Open Claude connectors
+                  Open Claude in a new tab
                 </Button>
               </a>
             </Step>
-            <Step
-              n={3}
-              title='Click "Connect", then "Allow" on the OOffix page that opens'
-            />
+            <Step n={3} title='Click "Connect" in Claude, then "Allow" on OOffix'>
+              <p className="text-sm text-muted-foreground">
+                Sign in to OOffix if asked. After Allow you go straight back to Claude, already
+                connected.
+              </p>
+              <p className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-brand-blue">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-halo-pulse absolute inline-flex h-full w-full rounded-full bg-brand-blue" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-blue" />
+                </span>
+                Waiting for Claude. This page updates by itself.
+              </p>
+            </Step>
           </ol>
-          <p className="mt-6 text-xs text-muted-foreground">
-            This page turns to Connected by itself once it is done.
-          </p>
         </Card>
       ) : (
         <>
@@ -187,7 +236,9 @@ export default function ConnectClaudePage() {
                       {a.summary ?? a.tool.replace(/_/g, ' ')}
                       {!a.success && ' (failed)'}
                     </span>
-                    <span className="shrink-0 text-xs text-muted-foreground">{formatDate(a.createdAt)}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {formatDate(a.createdAt)}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -209,7 +260,7 @@ export default function ConnectClaudePage() {
                       {c.lastUsedAt ? `, last used ${formatDate(c.lastUsedAt)}` : ''}
                     </p>
                   </div>
-                  <Button variant="secondary" size="sm" onClick={() => disconnect(c)}>
+                  <Button variant="danger" size="sm" onClick={() => disconnect(c)}>
                     Disconnect
                   </Button>
                 </li>
