@@ -11,6 +11,7 @@ import {
   switchOrganisation,
   type MyOrganisation,
 } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 
 function OrgLogo({ nom, logoUrl }: { nom: string; logoUrl: string | null }) {
   const src = resolveAssetUrl(logoUrl);
@@ -32,6 +33,7 @@ export function OrgSwitcher({
   organisationNom: string;
   logoUrl: string | null;
 }) {
+  const t = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [organisations, setOrganisations] = useState<MyOrganisation[] | null>(null);
@@ -62,7 +64,7 @@ export function OrgSwitcher({
       // organisation (elle n'est jamais reconnectée quand le token change sous elle).
       window.location.assign('/dashboard');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setSwitching(false);
     }
@@ -84,7 +86,7 @@ export function OrgSwitcher({
       {open && (
         <div className="absolute left-0 z-20 mt-2 w-64 rounded-xl border border-border bg-surface p-1 shadow-lg">
           <p className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Your organisations
+            {t('Your organisations')}
           </p>
           {organisations === null ? (
             <Loading className="px-3 py-2 text-sm" />
@@ -100,7 +102,7 @@ export function OrgSwitcher({
                   <OrgLogo nom={org.nom} logoUrl={org.logoUrl} />
                   <span className="truncate text-foreground">{org.nom}</span>
                 </span>
-                {org.current && <span className="shrink-0 text-xs font-medium text-brand-blue">Current</span>}
+                {org.current && <span className="shrink-0 text-xs font-medium text-brand-blue">{t('Current')}</span>}
               </button>
             ))
           )}
@@ -113,7 +115,7 @@ export function OrgSwitcher({
               }}
               className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-blue hover:bg-surface-muted"
             >
-              + Create organisation
+              {t('+ Create organisation')}
             </button>
           </div>
         </div>

@@ -10,6 +10,7 @@ import { downloadFileViaApi, resolveAssetUrl, type ChatMessage } from '@/lib/api
 import { useAuth } from '@/lib/auth-context';
 import { useConfirm } from '@/lib/confirm-context';
 import { getSocket } from '@/lib/socket';
+import { useT } from '@/lib/i18n';
 
 // Doit matcher la limite par défaut de chat.service.ts#listMessages côté API.
 const PAGE_SIZE = 50;
@@ -107,6 +108,7 @@ async function downloadFile(url: string, filename: string) {
 }
 
 function ImageLightbox({ url, filename, onClose }: { url: string; filename: string; onClose: () => void }) {
+  const t = useT();
   return (
     <div
       className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
@@ -118,16 +120,16 @@ function ImageLightbox({ url, filename, onClose }: { url: string; filename: stri
         <div className="absolute right-2 top-2 flex gap-2">
           <button
             onClick={() => downloadFile(url, filename)}
-            aria-label="Download image"
-            title="Download image"
+            aria-label={t('Download image')}
+            title={t('Download image')}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
           >
             <DownloadIcon className="h-4 w-4" />
           </button>
           <button
             onClick={onClose}
-            aria-label="Close"
-            title="Close"
+            aria-label={t('Close')}
+            title={t('Close')}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
           >
             ✕
@@ -139,6 +141,7 @@ function ImageLightbox({ url, filename, onClose }: { url: string; filename: stri
 }
 
 function Attachment({ message }: { message: ChatMessage }) {
+  const t = useT();
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const url = resolveAssetUrl(message.fichierUrl);
   if (!url) return null;
@@ -169,8 +172,8 @@ function Attachment({ message }: { message: ChatMessage }) {
       <button
         type="button"
         onClick={() => downloadFile(url, filename)}
-        aria-label="Download file"
-        title="Download file"
+        aria-label={t('Download file')}
+        title={t('Download file')}
         className="shrink-0 opacity-80 hover:opacity-100"
       >
         <DownloadIcon className="h-4 w-4" />
@@ -217,6 +220,7 @@ export function Chat({
   accentColor,
   otherLastReadAt = null,
 }: ChatProps) {
+  const t = useT();
   const isDirect = messageEvent === 'dm:message';
   const bubbleClass = accentColor?.bubble ?? 'bg-brand-blue';
   const bubbleDarkClass = accentColor?.bubbleDark ?? 'bg-brand-blue-dark';
@@ -443,7 +447,7 @@ export function Chat({
         setDraft('');
         setReplyingTo(null);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Upload failed');
+        setError(err instanceof Error ? err.message : t('Upload failed'));
       } finally {
         setUploading(false);
         setUploadProgress(null);
@@ -531,9 +535,9 @@ export function Chat({
 
   async function handleDelete(messageId: string) {
     const ok = await confirmDialog({
-      title: 'Delete this message?',
-      description: 'This cannot be undone.',
-      confirmLabel: 'Delete',
+      title: t('Delete this message?'),
+      description: t('This cannot be undone.'),
+      confirmLabel: t('Delete'),
       danger: true,
     });
     if (ok) getSocket().emit('message:delete', { messageId });
@@ -579,7 +583,7 @@ export function Chat({
         {messages === null ? (
           <Loading className="text-sm" />
         ) : messages.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No messages yet - say hello.</p>
+          <p className="text-sm text-muted-foreground">{t('No messages yet - say hello.')}</p>
         ) : (
           <div className="flex flex-col">
             {hasMore && (
@@ -588,7 +592,7 @@ export function Chat({
                 disabled={loadingMore}
                 className="mx-auto mb-2 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground hover:text-foreground disabled:opacity-50"
               >
-                {loadingMore ? 'Loading…' : 'Load more'}
+                {loadingMore ? t('Loading…') : t('Load more')}
               </button>
             )}
             {messages.map((m, index) => {
@@ -643,13 +647,13 @@ export function Chat({
                             onClick={() => saveEdit(m.id)}
                             className="rounded px-2 py-0.5 text-xs font-medium underline"
                           >
-                            Save
+                            {t('Save')}
                           </button>
                           <button
                             onClick={() => setEditingId(null)}
                             className="rounded px-2 py-0.5 text-xs underline"
                           >
-                            Cancel
+                            {t('Cancel')}
                           </button>
                         </div>
                       </div>
@@ -676,7 +680,7 @@ export function Chat({
                         >
                           <span>
                             {formatTime(m.createdAt)}
-                            {m.edited && ' · edited'}
+                            {m.edited && t(' · edited')}
                           </span>
                           {isDirect && mine && (
                             (otherReadAt && otherReadAt >= new Date(m.createdAt)) ? (
@@ -684,7 +688,7 @@ export function Chat({
                                 <DoubleCheckIcon className="h-3 w-3 shrink-0 text-white" />
                               </span>
                             ) : (
-                              <span title="Sent">
+                              <span title={t('Sent')}>
                                 <CheckIcon className="h-3 w-3 shrink-0 text-white/60" />
                               </span>
                             )
@@ -697,7 +701,7 @@ export function Chat({
                     <div className="flex shrink-0 items-center gap-1 self-center opacity-0 transition-opacity group-hover:opacity-100">
                       <button
                         onClick={() => startReply(m)}
-                        aria-label="Reply"
+                        aria-label={t('Reply')}
                         className="rounded px-1 text-xs text-muted-foreground hover:text-foreground"
                       >
                         ↩
@@ -705,7 +709,7 @@ export function Chat({
                       {mine && m.contenu && (
                         <button
                           onClick={() => startEdit(m)}
-                          aria-label="Edit message"
+                          aria-label={t('Edit message')}
                           className="rounded px-1 text-xs text-muted-foreground hover:text-foreground"
                         >
                           ✎
@@ -714,7 +718,7 @@ export function Chat({
                       {mine && (
                         <button
                           onClick={() => handleDelete(m.id)}
-                          aria-label="Delete message"
+                          aria-label={t('Delete message')}
                           className="rounded px-1 text-xs text-muted-foreground hover:text-status-review"
                         >
                           🗑
@@ -729,7 +733,7 @@ export function Chat({
                   otherReadAt &&
                   otherReadAt >= new Date(m.createdAt) && (
                     <p className="mr-1 text-right text-[10px] text-muted-foreground">
-                      Seen {formatTime(otherReadAt.toISOString())}
+                      {t('Seen {time}', { time: formatTime(otherReadAt.toISOString()) })}
                     </p>
                   )}
                 </Fragment>
@@ -746,13 +750,13 @@ export function Chat({
         <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border-l-2 border-brand-blue bg-surface-muted px-3 py-1.5 text-xs">
           <div className="min-w-0">
             <span className="font-semibold" style={{ color: colorForUser(replyingTo.auteurId) }}>
-              Replying to {replyingTo.auteur.nom}
+              {t('Replying to {nom}', { nom: replyingTo.auteur.nom })}
             </span>
             <p className="truncate text-muted-foreground">{quotePreview(replyingTo)}</p>
           </div>
           <button
             onClick={() => setReplyingTo(null)}
-            aria-label="Cancel reply"
+            aria-label={t('Cancel reply')}
             className="shrink-0 text-muted-foreground hover:text-foreground"
           >
             ✕
@@ -788,7 +792,7 @@ export function Chat({
             type="button"
             onClick={cancelPendingFile}
             disabled={uploading}
-            aria-label="Remove attachment"
+            aria-label={t('Remove attachment')}
             className="shrink-0 text-muted-foreground hover:text-foreground disabled:opacity-40"
           >
             ✕
@@ -826,8 +830,8 @@ export function Chat({
           size="sm"
           disabled={uploading}
           onClick={() => fileInputRef.current?.click()}
-          aria-label="Attach a file"
-          title="Attach a file"
+          aria-label={t('Attach a file')}
+          title={t('Attach a file')}
           className="shrink-0 !px-2.5"
         >
           <PaperclipIcon className="h-4 w-4" />
@@ -838,8 +842,8 @@ export function Chat({
             variant="secondary"
             size="sm"
             onClick={() => setShowEmojiPicker((v) => !v)}
-            aria-label="Insert an emoji"
-            title="Insert an emoji"
+            aria-label={t('Insert an emoji')}
+            title={t('Insert an emoji')}
             className="!px-2.5"
           >
             <SmileyIcon className="h-4 w-4" />
@@ -851,7 +855,7 @@ export function Chat({
                   <button
                     key={cat.label}
                     type="button"
-                    title={cat.label}
+                    title={t(cat.label)}
                     onClick={() => setEmojiCategory(i)}
                     className={`flex-1 py-1.5 text-center text-base hover:bg-surface-muted ${i === emojiCategory ? 'bg-surface-muted' : ''}`}
                   >
@@ -880,7 +884,7 @@ export function Chat({
           onChange={(e) => handleDraftChange(e.target.value)}
           onKeyDown={handleKeyDown}
           onFocus={() => setShowEmojiPicker(false)}
-          placeholder={mentionableUsers.length > 0 ? 'Write a message… (@ to mention)' : 'Write a message…'}
+          placeholder={mentionableUsers.length > 0 ? t('Write a message… (@ to mention)') : t('Write a message…')}
           rows={1}
           className="max-h-56 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20"
         />
@@ -888,8 +892,8 @@ export function Chat({
           type="submit"
           size="sm"
           disabled={uploading || (!draft.trim() && !pendingFile)}
-          aria-label="Send message"
-          title="Send message"
+          aria-label={t('Send message')}
+          title={t('Send message')}
           className="shrink-0 !px-2.5"
         >
           {uploading ? '…' : <PaperPlaneIcon className="h-4 w-4" />}

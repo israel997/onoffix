@@ -31,6 +31,7 @@ import {
 import { useAuth } from '@/lib/auth-context';
 import { getCached, setCached } from '@/lib/page-cache';
 import { getPlan, planKeyFromAbonnement } from '@/lib/plans';
+import { useT } from '@/lib/i18n';
 
 interface DashboardCache {
   stats: OrganisationStats;
@@ -42,6 +43,7 @@ interface DashboardCache {
 const DASHBOARD_CACHE_KEY = 'dashboard-home';
 
 export default function DashboardPage() {
+  const t = useT();
   const { user } = useAuth();
   const cached = getCached<DashboardCache>(DASHBOARD_CACHE_KEY);
   const [stats, setStats] = useState<OrganisationStats | null>(cached?.stats ?? null);
@@ -97,14 +99,14 @@ export default function DashboardPage() {
           <ChairIcon className="h-7 w-7 shrink-0 text-brand-blue" />
           <div>
             <p className="text-2xl font-bold text-foreground">{stats?.membresCount ?? '-'}</p>
-            <p className="text-sm text-muted-foreground">Members</p>
+            <p className="text-sm text-muted-foreground">{t('Members')}</p>
           </div>
         </Card>
         <Card className="flex items-center gap-3">
           <BriefcaseIcon className="h-7 w-7 shrink-0 text-brand-blue" />
           <div>
             <p className="text-2xl font-bold text-foreground">{stats?.tachesCount ?? '-'}</p>
-            <p className="text-sm text-muted-foreground">Tasks</p>
+            <p className="text-sm text-muted-foreground">{t('Tasks')}</p>
           </div>
         </Card>
       </div>
@@ -113,7 +115,7 @@ export default function DashboardPage() {
         <Card>
           <CardTitle className="flex items-center gap-2 text-status-review">
             <AlarmIcon className="h-5 w-5" />
-            Spaces in alert
+            {t('Spaces in alert')}
           </CardTitle>
           <div className="mt-2 flex flex-col divide-y divide-border">
             {alertes.bureauxEnAlerte.map((b) => (
@@ -128,7 +130,7 @@ export default function DashboardPage() {
                     b.niveauAlerte === 'ROUGE' ? 'bg-status-review' : 'bg-status-declared'
                   }`}
                 >
-                  {b.niveauAlerte === 'ROUGE' ? 'Red' : 'Orange'}
+                  {b.niveauAlerte === 'ROUGE' ? t('Red') : t('Orange')}
                 </span>
               </Link>
             ))}
@@ -140,11 +142,11 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
             <AlarmIcon className="h-5 w-5 text-muted-foreground" />
-            Needs your attention
+            {t('Needs your attention')}
           </CardTitle>
           {alertes && (
             <span className="text-xs text-muted-foreground">
-              {alertes.okCount} task{alertes.okCount === 1 ? '' : 's'} on track
+              {t('{okCount} task', { okCount: alertes.okCount })}{alertes.okCount === 1 ? '' : 's'}{' '}{t('on track')}
             </span>
           )}
         </div>
@@ -161,8 +163,8 @@ export default function DashboardPage() {
         ) : alertes.attention.length === 0 ? (
           <p className="mt-3 text-sm text-status-validated">
             {alertes.totalCount === 0
-              ? 'No open tasks to watch - nothing to show yet.'
-              : "Everything's on track. Nothing needs your attention."}
+              ? t('No open tasks to watch - nothing to show yet.')
+              : t('Everything\'s on track. Nothing needs your attention.')}
           </p>
         ) : (
           <div className="mt-1 flex flex-col divide-y divide-border">
@@ -179,9 +181,9 @@ export default function DashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <BuildingIcon className="h-5 w-5 text-brand-blue" />
-                Spaces
+                {t('Spaces')}
               </CardTitle>
-              <CardDescription>Manage your teams and their members.</CardDescription>
+              <CardDescription>{t('Manage your teams and their members.')}</CardDescription>
             </CardHeader>
           </Card>
         </Link>
@@ -190,9 +192,9 @@ export default function DashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <DeskIcon className="h-5 w-5 text-brand-blue" />
-                Personal
+                {t('Personal')}
               </CardTitle>
-              <CardDescription>Your private BrainDumper.</CardDescription>
+              <CardDescription>{t('Your private BrainDumper.')}</CardDescription>
             </CardHeader>
           </Card>
         </Link>
@@ -201,10 +203,10 @@ export default function DashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <StairsIcon className="h-5 w-5 text-brand-blue" />
-                {plan.name} plan
+                {t('{name} plan', { name: plan.name })}
               </CardTitle>
               <CardDescription>
-                {planKey === 'scale' ? "You're on our top plan." : 'See what upgrading unlocks.'}
+                {planKey === 'scale' ? t('You\'re on our top plan.') : t('See what upgrading unlocks.')}
               </CardDescription>
             </CardHeader>
           </Card>
@@ -214,8 +216,8 @@ export default function DashboardPage() {
       {showPlanModal && <CurrentPlanModal planKey={planKey} onClose={() => setShowPlanModal(false)} />}
 
       <div>
-        <h2 className="text-lg font-bold text-foreground">All your tasks</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Every task assigned to you, across every space.</p>
+        <h2 className="text-lg font-bold text-foreground">{t('All your tasks')}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t('Every task assigned to you, across every space.')}</p>
       </div>
       <TasksTab />
     </div>

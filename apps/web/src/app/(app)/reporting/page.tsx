@@ -15,6 +15,7 @@ import { ListSkeleton } from '@/components/ui/skeleton';
 import { createRapport, listRapports, type RapportSummary, type TypeRapport } from '@/lib/api';
 import { getCached, setCached } from '@/lib/page-cache';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 const REPORTING_LIST_CACHE_KEY = 'reporting-list';
 
@@ -23,6 +24,7 @@ function formatDate(iso: string) {
 }
 
 function NewReportModal({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
+  const t = useT();
   const [nom, setNom] = useState('');
   const [type, setType] = useState<TypeRapport>('GENERAL');
   const [busy, setBusy] = useState(false);
@@ -31,17 +33,17 @@ function NewReportModal({ onClose, onCreated }: { onClose: () => void; onCreated
 
   async function handleCreate() {
     if (!nom.trim()) {
-      setError('Name is required.');
+      setError(t('Name is required.'));
       return;
     }
     setBusy(true);
     setError(null);
     try {
       const rapport = await createRapport(nom.trim(), type);
-      toast('Report created');
+      toast(t('Report created'));
       onCreated(rapport.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setBusy(false);
     }
@@ -49,27 +51,27 @@ function NewReportModal({ onClose, onCreated }: { onClose: () => void; onCreated
 
   return (
     <Modal onClose={onClose}>
-      <h2 className="text-lg font-bold text-foreground">New report</h2>
+      <h2 className="text-lg font-bold text-foreground">{t('New report')}</h2>
       <div className="mt-4 flex flex-col gap-3">
         <Label>
-          Name
-          <Input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="e.g. Marketing — Week 37" />
+          {t('Name')}
+          <Input value={nom} onChange={(e) => setNom(e.target.value)} placeholder={t('e.g. Marketing — Week 37')} />
         </Label>
         <div>
-          <p className="mb-1.5 text-sm font-medium text-foreground">Type</p>
+          <p className="mb-1.5 text-sm font-medium text-foreground">{t('Type')}</p>
           <div className="flex gap-2">
-            {(['GENERAL', 'WEEKLY'] as const).map((t) => (
+            {(['GENERAL', 'WEEKLY'] as const).map((tk) => (
               <button
-                key={t}
+                key={tk}
                 type="button"
-                onClick={() => setType(t)}
+                onClick={() => setType(tk)}
                 className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
-                  type === t
+                  type === tk
                     ? 'border-brand-blue bg-brand-blue-light text-brand-blue-dark'
                     : 'border-border bg-surface text-muted-foreground hover:border-brand-blue/50'
                 }`}
               >
-                {t === 'GENERAL' ? 'General' : 'Weekly'}
+                {tk === 'GENERAL' ? t('General') : t('Weekly')}
               </button>
             ))}
           </div>
@@ -77,10 +79,10 @@ function NewReportModal({ onClose, onCreated }: { onClose: () => void; onCreated
         {error && <p className="text-xs text-status-review">{error}</p>}
         <div className="mt-1 flex gap-2">
           <Button size="sm" disabled={busy} onClick={handleCreate}>
-            {busy ? 'Creating…' : 'Create'}
+            {busy ? t('Creating…') : t('Create')}
           </Button>
           <Button size="sm" variant="secondary" disabled={busy} onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
         </div>
       </div>
@@ -91,6 +93,7 @@ function NewReportModal({ onClose, onCreated }: { onClose: () => void; onCreated
 type TypeFilter = 'ALL' | TypeRapport;
 
 export default function ReportingPage() {
+  const t = useT();
   const router = useRouter();
   const [reports, setReports] = useState<RapportSummary[] | null>(getCached<RapportSummary[]>(REPORTING_LIST_CACHE_KEY) ?? null);
   const [showNew, setShowNew] = useState(false);
@@ -127,23 +130,23 @@ export default function ReportingPage() {
         aria-hidden
         className="pointer-events-none absolute -right-40 -top-40 -z-10 h-[420px] w-[420px] rounded-full bg-brand-blue/15 blur-3xl"
       />
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Reporting' }]} />
+      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Reporting') }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2.5 text-2xl font-bold text-foreground">
             <ChartIcon className="h-6 w-6 text-brand-blue" />
-            Reporting
+            {t('Reporting')}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">Project reports, shared across the organisation.</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t('Project reports, shared across the organisation.')}</p>
         </div>
-        <Button onClick={() => setShowNew(true)}>New report</Button>
+        <Button onClick={() => setShowNew(true)}>{t('New report')}</Button>
       </div>
 
       {reports && reports.length > 0 && (
         <Card>
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-              From
+              {t('From')}
               <input
                 type="date"
                 value={filterFrom}
@@ -153,7 +156,7 @@ export default function ReportingPage() {
               />
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-              To
+              {t('To')}
               <input
                 type="date"
                 value={filterTo}
@@ -163,13 +166,13 @@ export default function ReportingPage() {
               />
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-              Person
+              {t('Person')}
               <select
                 value={filterCreatorId}
                 onChange={(e) => setFilterCreatorId(e.target.value)}
                 className="h-9 rounded-lg border border-border bg-surface px-2 text-sm"
               >
-                <option value="">Anyone</option>
+                <option value="">{t('Anyone')}</option>
                 {creators.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.nom}
@@ -178,15 +181,15 @@ export default function ReportingPage() {
               </select>
             </label>
             <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-              Type
+              {t('Type')}
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value as TypeFilter)}
                 className="h-9 rounded-lg border border-border bg-surface px-2 text-sm"
               >
-                <option value="ALL">All</option>
-                <option value="GENERAL">General</option>
-                <option value="WEEKLY">Weekly</option>
+                <option value="ALL">{t('All')}</option>
+                <option value="GENERAL">{t('General')}</option>
+                <option value="WEEKLY">{t('Weekly')}</option>
               </select>
             </label>
             {(filterFrom || filterTo || filterCreatorId || filterType !== 'ALL') && (
@@ -200,7 +203,7 @@ export default function ReportingPage() {
                 }}
                 className="h-9 text-xs font-medium text-brand-blue hover:underline"
               >
-                Clear filters
+                {t('Clear filters')}
               </button>
             )}
           </div>
@@ -208,18 +211,18 @@ export default function ReportingPage() {
       )}
 
       <Card>
-        <CardTitle>Reports</CardTitle>
+        <CardTitle>{t('Reports')}</CardTitle>
         {reports === null ? (
           <div className="mt-3">
             <ListSkeleton rows={4} />
           </div>
         ) : reports.length === 0 ? (
           <div className="mt-3">
-            <EmptyState>No report yet.</EmptyState>
+            <EmptyState>{t('No report yet.')}</EmptyState>
           </div>
         ) : filtered.length === 0 ? (
           <div className="mt-3">
-            <EmptyState>No report matches these filters.</EmptyState>
+            <EmptyState>{t('No report matches these filters.')}</EmptyState>
           </div>
         ) : (
           <div className="mt-3 flex flex-col divide-y divide-border">
@@ -239,7 +242,7 @@ export default function ReportingPage() {
                   </div>
                 </div>
                 <Badge tone={r.type === 'WEEKLY' ? 'brand' : 'neutral'}>
-                  {r.type === 'WEEKLY' ? 'Weekly' : 'General'}
+                  {r.type === 'WEEKLY' ? t('Weekly') : t('General')}
                 </Badge>
               </button>
             ))}

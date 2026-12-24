@@ -22,8 +22,10 @@ import {
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { getCached, setCached } from '@/lib/page-cache';
+import { useT } from '@/lib/i18n';
 
 export default function OrganizerPage() {
+  const t = useT();
   const params = useParams<{ bureauId: string }>();
   const bureauId = params.bureauId;
   const { user } = useAuth();
@@ -75,7 +77,7 @@ export default function OrganizerPage() {
       setSubjectId('');
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setCreating(false);
     }
@@ -87,17 +89,16 @@ export default function OrganizerPage() {
     <div className="flex flex-col gap-6">
       <Breadcrumbs
         items={[
-          { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Spaces', href: '/spaces' },
+          { label: t('Dashboard'), href: '/dashboard' },
+          { label: t('Spaces'), href: '/spaces' },
           { label: bureau.nom, href: `/spaces/${bureauId}` },
-          { label: 'Organizer' },
+          { label: t('Organizer') },
         ]}
       />
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Organizer</h1>
+        <h1 className="text-2xl font-bold text-foreground">{t('Organizer')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Organize the brain dump into Subjects; each one is classified into tasks
-          independently.
+          {t('Organize the brain dump into Subjects; each one is classified into tasks independently.')}
         </p>
       </div>
 
@@ -117,34 +118,34 @@ export default function OrganizerPage() {
           <Card id="manual-task-form">
             <CardTitle className="flex items-center gap-2">
               <StickyNoteIcon className="h-5 w-5 text-brand-blue" />
-              Add a task manually
+              {t('Add a task manually')}
             </CardTitle>
-            <CardDescription className="mt-1">Skip the AI - add a task directly.</CardDescription>
+            <CardDescription className="mt-1">{t('Skip the AI - add a task directly.')}</CardDescription>
             <form onSubmit={handleCreateTache} className="mt-4 flex flex-col gap-3">
               <Label>
-                Title
+                {t('Title')}
                 <Input id="manual-task-title" required value={titre} onChange={(e) => setTitre(e.target.value)} />
               </Label>
               <Label>
-                Description (optional)
+                {t('Description (optional)')}
                 <Input value={description} onChange={(e) => setDescription(e.target.value)} />
               </Label>
               <Label>
-                Subject
+                {t('Subject')}
                 <SearchableSelect
                   size="md"
                   value={subjectId}
-                  placeholder="No subject"
+                  placeholder={t('No subject')}
                   onSelect={setSubjectId}
                   options={[
-                    { value: '', label: 'No subject' },
+                    { value: '', label: t('No subject') },
                     ...organizer.conversations.map((s) => ({ value: s.id, label: s.nom })),
                   ]}
                 />
               </Label>
               {error && <p className="text-xs text-status-review">{error}</p>}
               <Button type="submit" size="sm" disabled={creating} className="w-fit">
-                {creating ? 'Adding…' : 'Add task'}
+                {creating ? t('Adding…') : t('Add task')}
               </Button>
             </form>
           </Card>

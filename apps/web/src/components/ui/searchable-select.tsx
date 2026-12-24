@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronIcon } from '@/components/icons/office-icons';
 import { cn } from '@/lib/cn';
+import { useT } from '@/lib/i18n';
 
 export interface SearchableOption {
   value: string;
@@ -33,6 +34,7 @@ export function SearchableSelect({
   className?: string;
   size?: 'sm' | 'md';
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
@@ -80,12 +82,12 @@ export function SearchableSelect({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search…"
+            placeholder={t('Search…')}
             className="mb-1 h-7 w-full rounded-md border border-border bg-surface px-2 text-xs"
           />
           <div className="max-h-48 overflow-y-auto">
             {filtered.length === 0 ? (
-              <p className="px-2 py-1.5 text-xs text-muted-foreground">No match.</p>
+              <p className="px-2 py-1.5 text-xs text-muted-foreground">{t('No match.')}</p>
             ) : (
               filtered.map((o) => (
                 <button

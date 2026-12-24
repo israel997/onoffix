@@ -20,6 +20,7 @@ import {
 import { BUREAU_COLORS } from '@/lib/bureau-colors';
 import { useConfirm } from '@/lib/confirm-context';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 /** Le dernier événement pour ce Subject est-il un échec (pas encore résolu par un succès depuis) ? */
 function hasFailedProcessing(subject: Subject) {
@@ -45,6 +46,7 @@ export function SubjectsChat({
    * un formulaire "Add task manually" qui a sa propre copie de la liste des Subjects). */
   onSubjectsChanged?: () => void;
 }) {
+  const t = useT();
   const [subjects, setSubjects] = useState<Subject[] | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -84,7 +86,7 @@ export function SubjectsChat({
       await load();
       setActiveId(subject.id);
       onSubjectsChanged?.();
-      toast(`Subject "${nom}" created`);
+      toast(t('Subject "{nom}" created', { nom }));
     } finally {
       setCreating(false);
     }
@@ -96,31 +98,31 @@ export function SubjectsChat({
     await renameOrganizerSubject(projetId, subject.id, nom);
     await load();
     onSubjectsChanged?.();
-    toast('Subject renamed');
+    toast(t('Subject renamed'));
   }
 
   async function handleDelete(subject: Subject) {
     const ok = await confirmDialog({
-      title: `Delete subject "${subject.nom}"?`,
-      description: 'Its messages will be lost.',
-      confirmLabel: 'Delete',
+      title: t('Delete subject "{nom}"?', { nom: subject.nom }),
+      description: t('Its messages will be lost.'),
+      confirmLabel: t('Delete'),
       danger: true,
     });
     if (!ok) return;
     await deleteOrganizerSubject(projetId, subject.id);
     await load(false);
     onSubjectsChanged?.();
-    toast('Subject deleted');
+    toast(t('Subject deleted'));
   }
 
   async function handleRetry(subject: Subject) {
     setRetrying(true);
     try {
       await retryOrganizerProcessing(projetId, subject.id);
-      toast('Retrying task generation…');
+      toast(t('Retrying task generation…'));
       await load();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     } finally {
       setRetrying(false);
     }
@@ -142,7 +144,7 @@ export function SubjectsChat({
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search subjects…"
+          placeholder={t('Search subjects…')}
           className="h-8 w-full max-w-xs rounded-md border border-border bg-surface px-2 text-xs outline-none focus:border-brand-blue"
         />
       )}
@@ -183,7 +185,7 @@ export function SubjectsChat({
           </div>
         ))}
         {filteredSubjects?.length === 0 && (
-          <p className="py-1 text-xs text-muted-foreground">No subject matches &quot;{search}&quot;.</p>
+          <p className="py-1 text-xs text-muted-foreground">{t('No subject matches "{search}".', { search })}</p>
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -192,7 +194,7 @@ export function SubjectsChat({
             <input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="New subject…"
+              placeholder={t('New subject…')}
               className="h-8 w-32 rounded-md border border-border bg-surface px-2 text-xs outline-none focus:border-brand-blue"
             />
             <Button type="submit" size="sm" variant="secondary" disabled={creating || !newName.trim()}>
@@ -205,22 +207,22 @@ export function SubjectsChat({
             href={`${tasksHref}#subject-${encodeURIComponent(active.nom)}`}
             className="ml-auto text-xs text-brand-blue hover:underline"
           >
-            View tasks →
+            {t('View tasks →')}
           </Link>
         )}
       </div>
 
       {active && hasFailedProcessing(active) && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-status-review/10 px-3 py-2 text-xs text-status-review">
-          <span>Task generation failed for this subject (temporary AI outage) — your messages are safe.</span>
+          <span>{t('Task generation failed for this subject (temporary AI outage) — your messages are safe.')}</span>
           <div className="flex shrink-0 gap-2">
             {canManage && (
               <Button size="sm" variant="secondary" onClick={focusManualTaskForm}>
-                Add task manually (to save time)
+                {t('Add task manually (to save time)')}
               </Button>
             )}
             <Button size="sm" variant="danger" disabled={retrying} onClick={() => handleRetry(active)}>
-              {retrying ? 'Retrying…' : 'Retry'}
+              {retrying ? t('Retrying…') : t('Retry')}
             </Button>
           </div>
         </div>
@@ -243,8 +245,8 @@ export function SubjectsChat({
           title={active.nom}
           description={
             active.derniereGenerationTaches
-              ? `Last processed ${new Date(active.derniereGenerationTaches).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`
-              : 'Not processed yet: tasks are generated automatically.'
+              ? t('Last processed {v}', { v: new Date(active.derniereGenerationTaches).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) })
+              : t('Not processed yet: tasks are generated automatically.')
           }
         />
       ) : (

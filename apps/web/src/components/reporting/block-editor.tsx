@@ -1,6 +1,7 @@
 'use client';
 
 import { BLOCK_HEADING_MAX_LENGTH, BLOCK_TEXT_MAX_LENGTH, type ContentBlock } from './report-content';
+import { useT } from '@/lib/i18n';
 
 export function BlockEditor({
   blocks,
@@ -11,8 +12,9 @@ export function BlockEditor({
   onChange: (blocks: ContentBlock[]) => void;
   editing: boolean;
 }) {
+  const t = useT();
   if (!editing) {
-    if (blocks.length === 0) return <p className="text-sm text-muted-foreground">No content yet.</p>;
+    if (blocks.length === 0) return <p className="text-sm text-muted-foreground">{t('No content yet.')}</p>;
     return (
       <div className="flex flex-col gap-2">
         {blocks.map((b, i) => {
@@ -48,7 +50,7 @@ export function BlockEditor({
               maxLength={BLOCK_TEXT_MAX_LENGTH}
               onChange={(e) => update(i, e.target.value)}
               rows={3}
-              placeholder="Paragraph…"
+              placeholder={t('Paragraph…')}
               className="min-h-[4.5rem] w-full max-h-60 resize-y overflow-y-auto rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand-blue"
             />
           ) : (
@@ -56,7 +58,7 @@ export function BlockEditor({
               value={b.content}
               maxLength={BLOCK_HEADING_MAX_LENGTH}
               onChange={(e) => update(i, e.target.value)}
-              placeholder={b.type === 'heading' ? 'Heading…' : 'Subheading…'}
+              placeholder={b.type === 'heading' ? t('Heading…') : t('Subheading…')}
               className={`h-10 w-full rounded-lg border border-border bg-surface px-3 outline-none focus:border-brand-blue ${
                 b.type === 'heading' ? 'text-base font-bold' : 'text-sm font-semibold'
               }`}
@@ -65,7 +67,7 @@ export function BlockEditor({
           <button
             type="button"
             onClick={() => remove(i)}
-            aria-label="Remove block"
+            aria-label={t('Remove block')}
             className="mt-2 shrink-0 text-xs text-muted-foreground hover:text-status-review"
           >
             ✕
@@ -74,13 +76,13 @@ export function BlockEditor({
       ))}
       <div className="flex gap-3 text-xs font-medium text-brand-blue">
         <button type="button" onClick={() => add('heading')} className="hover:underline">
-          + Heading
+          {t('+ Heading')}
         </button>
         <button type="button" onClick={() => add('subheading')} className="hover:underline">
-          + Subheading
+          {t('+ Subheading')}
         </button>
         <button type="button" onClick={() => add('text')} className="hover:underline">
-          + Text
+          {t('+ Text')}
         </button>
       </div>
     </div>

@@ -12,10 +12,12 @@ import { ListSkeleton } from '@/components/ui/skeleton';
 import { getBureauxAValider, type BureauAValider } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { getCached, setCached } from '@/lib/page-cache';
+import { useT } from '@/lib/i18n';
 
 const VALIDATIONS_CACHE_KEY = 'validations-a-valider';
 
 export default function ValidationsPage() {
+  const t = useT();
   const { user } = useAuth();
   const isManager = user?.roleGlobal === 'ADMIN' || user?.roleGlobal === 'MANAGER';
   const [bureaux, setBureaux] = useState<BureauAValider[] | null>(
@@ -35,23 +37,22 @@ export default function ValidationsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Validations' }]} />
+      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Validations') }]} />
       <div>
         <h1 className="flex items-center gap-2.5 text-2xl font-bold text-foreground">
           <AlarmIcon className="h-6 w-6 text-brand-blue" />
-          Validations
+          {t('Validations')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Review what got done across your spaces today.
+          {t('Review what got done across your spaces today.')}
         </p>
       </div>
 
       {isManager && (
         <Card>
-          <CardTitle>Your teams&apos; Check-In</CardTitle>
+          <CardTitle>{t('Your teams\' Check-In')}</CardTitle>
           <CardDescription>
-            Spaces with a task in progress or waiting for your validation — quiet spaces aren&apos;t
-            shown.
+            {t('Spaces with a task in progress or waiting for your validation — quiet spaces aren\'t shown.')}
           </CardDescription>
           {bureaux === null ? (
             <div className="mt-3">
@@ -59,7 +60,7 @@ export default function ValidationsPage() {
             </div>
           ) : bureaux.length === 0 ? (
             <div className="mt-3">
-              <EmptyState>Nothing in progress or waiting for validation right now.</EmptyState>
+              <EmptyState>{t('Nothing in progress or waiting for validation right now.')}</EmptyState>
             </div>
           ) : (
             <div className="mt-3 flex flex-col divide-y divide-border">
@@ -71,9 +72,9 @@ export default function ValidationsPage() {
                 >
                   <span className="min-w-0 truncate">{b.nom}</span>
                   <span className="flex shrink-0 items-center gap-1.5">
-                    {b.enCours > 0 && <Badge tone="brand">{b.enCours} in progress</Badge>}
-                    {b.aValider > 0 && <Badge tone="declared">{b.aValider} to validate</Badge>}
-                    <span className="text-xs text-muted-foreground">View →</span>
+                    {b.enCours > 0 && <Badge tone="brand">{t('{enCours} in progress', { enCours: b.enCours })}</Badge>}
+                    {b.aValider > 0 && <Badge tone="declared">{t('{aValider} to validate', { aValider: b.aValider })}</Badge>}
+                    <span className="text-xs text-muted-foreground">{t('View →')}</span>
                   </span>
                 </Link>
               ))}
@@ -83,8 +84,8 @@ export default function ValidationsPage() {
       )}
 
       <div>
-        <h2 className="text-lg font-bold text-foreground">Validated today</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Who got a task done today, across your spaces.</p>
+        <h2 className="text-lg font-bold text-foreground">{t('Validated today')}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t('Who got a task done today, across your spaces.')}</p>
       </div>
       <ValidationsToday />
     </div>

@@ -37,10 +37,12 @@ import { useAuth } from '@/lib/auth-context';
 import { useConfirm } from '@/lib/confirm-context';
 import { getCached, setCached } from '@/lib/page-cache';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 const MEMBERS_CACHE_KEY = 'members-list';
 
 function MembersPageContent() {
+  const t = useT();
   const { user } = useAuth();
   const searchParams = useSearchParams();
   const highlightUserId = searchParams.get('userId');
@@ -111,7 +113,7 @@ function MembersPageContent() {
       setShowForm(false);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setCreating(false);
     }
@@ -125,7 +127,7 @@ function MembersPageContent() {
     try {
       await updateOrganisationMembreRole(membre.id, roleGlobal);
       await load();
-      toast(`${membre.nom} is now ${ROLE_LABEL[roleGlobal]}`);
+      toast(t('{nom} is now {v}', { nom: membre.nom, v: t(ROLE_LABEL[roleGlobal]) }));
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Something went wrong';
       setError(message);
@@ -137,9 +139,9 @@ function MembersPageContent() {
 
   async function handleTransferOwnership(membre: OrganisationMembre) {
     const ok = await confirmDialog({
-      title: `Make ${membre.nom} the owner?`,
-      description: 'They become the sole owner of this organisation. You keep your Authority access, but lose owner-only actions (deleting the organisation, transferring it again).',
-      confirmLabel: 'Transfer ownership',
+      title: t('Make {nom} the owner?', { nom: membre.nom }),
+      description: t('They become the sole owner of this organisation. You keep your Authority access, but lose owner-only actions (deleting the organisation, transferring it again).'),
+      confirmLabel: t('Transfer ownership'),
       danger: true,
     });
     if (!ok) return;
@@ -148,7 +150,7 @@ function MembersPageContent() {
     try {
       await transferOwnership(membre.id);
       await load();
-      toast(`${membre.nom} is now the owner of this organisation`);
+      toast(t('{nom} is now the owner of this organisation', { nom: membre.nom }));
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Something went wrong';
       setError(message);
@@ -160,9 +162,9 @@ function MembersPageContent() {
 
   async function handleRemove(membre: OrganisationMembre) {
     const ok = await confirmDialog({
-      title: `Remove ${membre.nom}?`,
-      description: 'This cannot be undone.',
-      confirmLabel: 'Remove',
+      title: t('Remove {nom}?', { nom: membre.nom }),
+      description: t('This cannot be undone.'),
+      confirmLabel: t('Remove'),
       danger: true,
     });
     if (!ok) return;
@@ -171,7 +173,7 @@ function MembersPageContent() {
     try {
       await removeOrganisationMembre(membre.id);
       await load();
-      toast(`${membre.nom} was removed`);
+      toast(t('{nom} was removed', { nom: membre.nom }));
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Something went wrong';
       setError(message);
@@ -187,7 +189,7 @@ function MembersPageContent() {
     try {
       await cancelOrganisationInvitation(invitation.id);
       await load();
-      toast('Invitation cancelled');
+      toast(t('Invitation cancelled'));
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Something went wrong';
       setError(message);
@@ -209,7 +211,7 @@ function MembersPageContent() {
       await load();
       setEditingPosteId(null);
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     } finally {
       setSavingPoste(false);
     }
@@ -217,14 +219,14 @@ function MembersPageContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Members' }]} />
+      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Members') }]} />
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Members</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Everyone in your organisation.</p>
+          <h1 className="text-2xl font-bold text-foreground">{t('Members')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('Everyone in your organisation.')}</p>
         </div>
         {isAdmin && (
-          <Button onClick={() => setShowForm((v) => !v)} aria-label={showForm ? 'Cancel' : 'Invite member'} title={showForm ? 'Cancel' : 'Invite member'}>
+          <Button onClick={() => setShowForm((v) => !v)} aria-label={showForm ? t('Cancel') : t('Invite member')} title={showForm ? t('Cancel') : t('Invite member')}>
             {showForm ? '✕' : <ChairIcon className="h-5 w-5" />}
           </Button>
         )}
@@ -234,29 +236,28 @@ function MembersPageContent() {
         <Card>
           <form onSubmit={handleCreate} className="grid gap-3 sm:grid-cols-4 sm:items-end">
             <Label>
-              Full name
+              {t('Full name')}
               <Input required value={nom} onChange={(e) => setNom(e.target.value)} />
             </Label>
             <Label>
-              Email
+              {t('Email')}
               <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </Label>
             <Label>
-              Job title (optional)
+              {t('Job title (optional)')}
               <Input
                 value={poste}
                 onChange={(e) => setPoste(e.target.value)}
                 maxLength={100}
-                placeholder="Chief Technical Officer"
+                placeholder={t('Chief Technical Officer')}
               />
             </Label>
             <Button type="submit" disabled={creating} className="w-fit">
-              {creating ? 'Sending…' : 'Send invitation'}
+              {creating ? t('Sending…') : t('Send invitation')}
             </Button>
           </form>
           <p className="mt-2 text-xs text-muted-foreground">
-            If this email already has an OOffix account, they&apos;ll be added right away. Otherwise
-            they&apos;ll get an email invitation to set their own password.
+            {t('If this email already has an OOffix account, they\'ll be added right away. Otherwise they\'ll get an email invitation to set their own password.')}
           </p>
           {error && <p className="mt-2 text-sm text-status-review">{error}</p>}
         </Card>
@@ -265,7 +266,7 @@ function MembersPageContent() {
       {notice && <p className="text-sm text-status-validated">{notice}</p>}
 
       <Card>
-        <CardTitle>Members</CardTitle>
+        <CardTitle>{t('Members')}</CardTitle>
         {membres === null || invitations === null ? (
           <ListSkeleton />
         ) : (
@@ -280,7 +281,7 @@ function MembersPageContent() {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="declared">Pending</Badge>
+                  <Badge tone="declared">{t('Pending')}</Badge>
                   {isAdmin && (
                     <Button
                       variant="ghost"
@@ -288,7 +289,7 @@ function MembersPageContent() {
                       disabled={cancellingId === inv.id}
                       onClick={() => handleCancelInvitation(inv)}
                     >
-                      Cancel
+                      {t('Cancel')}
                     </Button>
                   )}
                 </div>
@@ -309,7 +310,7 @@ function MembersPageContent() {
                     {m.id === user?.organisation.proprietaireId ? (
                       <Badge tone="brand">
                         <KeyIcon className="mr-1 inline h-3 w-3 -translate-y-px" />
-                        Owner
+                        {t('Owner')}
                       </Badge>
                     ) : isAdmin ? (
                       <>
@@ -320,9 +321,9 @@ function MembersPageContent() {
                           aria-label={`Role for ${m.nom}`}
                           className="h-8 rounded-lg border border-border bg-surface px-2 text-xs"
                         >
-                          <option value="ADMIN">Authority</option>
-                          <option value="MANAGER">Manager</option>
-                          <option value="MEMBRE">Collaborator</option>
+                          <option value="ADMIN">{t('Authority')}</option>
+                          <option value="MANAGER">{t('Manager')}</option>
+                          <option value="MEMBRE">{t('Collaborator')}</option>
                         </select>
                         {user?.id === user?.organisation.proprietaireId && (
                           <button
@@ -330,12 +331,12 @@ function MembersPageContent() {
                             disabled={updatingRoleId === m.id}
                             className="text-xs font-medium text-brand-blue hover:underline disabled:opacity-50"
                           >
-                            Make owner
+                            {t('Make owner')}
                           </button>
                         )}
                       </>
                     ) : (
-                      <Badge tone={m.roleGlobal === 'ADMIN' ? 'brand' : 'neutral'}>{ROLE_LABEL[m.roleGlobal]}</Badge>
+                      <Badge tone={m.roleGlobal === 'ADMIN' ? 'brand' : 'neutral'}>{t(ROLE_LABEL[m.roleGlobal])}</Badge>
                     )}
                     {isAdmin && m.id !== user?.organisation.proprietaireId && m.id !== user?.id && (
                       <button
@@ -359,11 +360,11 @@ function MembersPageContent() {
                         value={posteDraft}
                         onChange={(e) => setPosteDraft(e.target.value)}
                         maxLength={100}
-                        placeholder="Job title"
+                        placeholder={t('Job title')}
                         className="h-7 w-48 text-xs"
                       />
                       <Button size="sm" disabled={savingPoste} onClick={() => handleSavePoste(m)}>
-                        Save
+                        {t('Save')}
                       </Button>
                       <Button
                         variant="ghost"
@@ -371,7 +372,7 @@ function MembersPageContent() {
                         disabled={savingPoste}
                         onClick={() => setEditingPosteId(null)}
                       >
-                        Cancel
+                        {t('Cancel')}
                       </Button>
                     </div>
                   ) : (
@@ -380,7 +381,7 @@ function MembersPageContent() {
                         onClick={() => startEditPoste(m)}
                         className="text-xs text-brand-blue hover:underline"
                       >
-                        {m.poste ?? 'Add job title'}
+                        {m.poste ?? t('Add job title')}
                       </button>
                     )
                   )}
@@ -388,13 +389,13 @@ function MembersPageContent() {
                   {/* Email, date d'entrée et la liste complète des bureaux vivent dans le
                       détail (au clic) — la ligne de liste ne montre que l'essentiel. */}
                   <button onClick={() => setDetailMembre(m)} className="mt-1 block text-xs text-muted-foreground hover:underline">
-                    {m.bureaux.length} space{m.bureaux.length === 1 ? '' : 's'}
+                    {t('{length} space', { length: m.bureaux.length })}{m.bureaux.length === 1 ? '' : 's'}
                   </button>
                 </div>
               </div>
             ))}
             {membres.length === 0 && invitations.length === 0 && (
-              <EmptyState>No member yet.</EmptyState>
+              <EmptyState>{t('No member yet.')}</EmptyState>
             )}
           </div>
         )}

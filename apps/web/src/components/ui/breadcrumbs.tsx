@@ -1,5 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 import { StairsIcon } from '@/components/icons/office-icons';
+import { useT } from '@/lib/i18n';
 
 export interface BreadcrumbItem {
   label: string;
@@ -7,8 +10,9 @@ export interface BreadcrumbItem {
 }
 
 export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
+  const t = useT();
   return (
-    <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-sm text-muted-foreground">
+    <nav aria-label={t('Breadcrumb')} className="mb-4 flex items-center gap-1.5 text-sm text-muted-foreground">
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
         return (

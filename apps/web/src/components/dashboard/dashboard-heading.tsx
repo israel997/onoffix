@@ -10,6 +10,7 @@ import {
 } from '@/components/icons/office-icons';
 import { cn } from '@/lib/cn';
 import type { Bureau } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 
 type NormalMode = 'welcome' | 'focus' | 'results';
 type CheckInMode = 'hello' | 'progress' | 'declare';
@@ -57,6 +58,7 @@ function isWithinCheckInWindow(bureaux: Bureau[]): boolean {
 }
 
 export function DashboardHeading({ name, bureaux }: { name: string; bureaux: Bureau[] }) {
+  const t = useT();
   const [checkInActive, setCheckInActive] = useState(false);
   const [normalMode, setNormalMode] = useState<NormalMode>('welcome');
   const [checkInIndex, setCheckInIndex] = useState(0);
@@ -96,7 +98,7 @@ export function DashboardHeading({ name, bureaux }: { name: string; bureaux: Bur
         <h1 className="text-2xl font-bold text-foreground sm:text-4xl">
           <span key="hello" className={lineClass}>
             <ReceptionIcon className={cn(iconClass, 'text-brand-blue')} />
-            Hello, <span className="text-brand-blue">{name}</span>!
+            {t('Hello,')}{' '}<span className="text-brand-blue">{name}</span>!
           </span>
         </h1>
       );
@@ -106,7 +108,7 @@ export function DashboardHeading({ name, bureaux }: { name: string; bureaux: Bur
         <h1 className="text-2xl font-bold text-foreground sm:text-4xl">
           <span key="progress" className={lineClass}>
             <ClipboardIcon className={cn(iconClass, 'text-status-declared')} />
-            Have you made progress on <span className="text-status-declared">your tasks</span>?
+            {t('Have you made progress on')}{' '}<span className="text-status-declared">{t('your tasks')}</span>?
           </span>
         </h1>
       );
@@ -115,7 +117,7 @@ export function DashboardHeading({ name, bureaux }: { name: string; bureaux: Bur
       <h1 className="text-2xl font-bold text-foreground sm:text-4xl">
         <span key="declare" className={lineClass}>
           <AlarmIcon className={cn(iconClass, 'text-indigo-600')} />
-          Time to <span className="text-indigo-600">declare your day</span>.
+          {t('Time to')}{' '}<span className="text-indigo-600">{t('declare your day')}</span>.
         </span>
       </h1>
     );
@@ -126,7 +128,7 @@ export function DashboardHeading({ name, bureaux }: { name: string; bureaux: Bur
       <h1 className="text-2xl font-bold text-foreground sm:text-4xl">
         <span key="welcome" className={lineClass}>
           <ReceptionIcon className={cn(iconClass, 'text-brand-blue')} />
-          Welcome, <span className="text-brand-blue">{name}</span>
+          {t('Welcome,')}{' '}<span className="text-brand-blue">{name}</span>
         </span>
       </h1>
     );
@@ -145,9 +147,9 @@ export function DashboardHeading({ name, bureaux }: { name: string; bureaux: Bur
           <MountainPeakIcon className={cn(iconClass, 'text-indigo-600')} />
         )}
         <span>
-          Fewer meetings,{' '}
+          {t('Fewer meetings,')}{' '}
           <span key={normalMode} className={cn('animate-fade-in-up', isFocus ? 'text-status-review' : 'text-indigo-600')}>
-            {isFocus ? 'more focus' : 'more results'}
+            {isFocus ? t('more focus') : t('more results')}
           </span>
           .
         </span>

@@ -27,6 +27,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useConfirm } from '@/lib/confirm-context';
 import { getCached, setCached } from '@/lib/page-cache';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 interface Group {
   conversationId: string | null;
@@ -36,18 +37,18 @@ interface Group {
 
 function groupBySubject(taches: Tache[]): Group[] {
   const groups = new Map<string, Group>();
-  for (const t of taches) {
-    const key = t.conversation?.id ?? 'none';
-    const nom = t.conversation?.nom ?? 'No subject';
-    if (!groups.has(key)) groups.set(key, { conversationId: t.conversation?.id ?? null, nom, taches: [] });
-    groups.get(key)!.taches.push(t);
+  for (const tk of taches) {
+    const key = tk.conversation?.id ?? 'none';
+    const nom = tk.conversation?.nom ?? 'No subject';
+    if (!groups.has(key)) groups.set(key, { conversationId: tk.conversation?.id ?? null, nom, taches: [] });
+    groups.get(key)!.taches.push(tk);
   }
   return Array.from(groups.values());
 }
 
 function breakdown(taches: Tache[]) {
-  const termine = taches.filter((t) => t.statut === 'VALIDE').length;
-  const nonCommence = taches.filter((t) => t.statut === 'A_FAIRE').length;
+  const termine = taches.filter((tk) => tk.statut === 'VALIDE').length;
+  const nonCommence = taches.filter((tk) => tk.statut === 'A_FAIRE').length;
   const enCours = taches.length - termine - nonCommence;
   return { termine, enCours, nonCommence };
 }
@@ -95,17 +96,17 @@ const STATUS_GROUPS: { label: string; statuses: StatutTache[]; textClass: string
 function applyFilter(taches: Tache[], filter: StatusFilter) {
   switch (filter) {
     case 'TODO':
-      return taches.filter((t) => t.statut === 'A_FAIRE');
+      return taches.filter((tk) => tk.statut === 'A_FAIRE');
     case 'IN_PROGRESS':
-      return taches.filter((t) => IN_PROGRESS_STATUSES.includes(t.statut));
+      return taches.filter((tk) => IN_PROGRESS_STATUSES.includes(tk.statut));
     case 'UNASSIGNED':
-      return taches.filter((t) => !t.assigneAId);
+      return taches.filter((tk) => !tk.assigneAId);
     case 'DECLARE':
-      return taches.filter((t) => t.statut === 'DECLARE');
+      return taches.filter((tk) => tk.statut === 'DECLARE');
     case 'VALIDE':
-      return taches.filter((t) => t.statut === 'VALIDE');
+      return taches.filter((tk) => tk.statut === 'VALIDE');
     case 'BLOCKED':
-      return taches.filter((t) => t.sante === 'BLOQUEE');
+      return taches.filter((tk) => tk.sante === 'BLOQUEE');
     default:
       return taches;
   }
@@ -116,6 +117,7 @@ function isStatusFilter(value: string | null): value is StatusFilter {
 }
 
 function TasksPageContent() {
+  const t = useT();
   const params = useParams<{ bureauId: string }>();
   const bureauId = params.bureauId;
   const searchParams = useSearchParams();
@@ -138,15 +140,15 @@ function TasksPageContent() {
   const [showArchived, setShowArchived] = useState(false);
 
   async function load() {
-    const [t, bur, org] = await Promise.all([
+    const [tk, bur, org] = await Promise.all([
       listBureauTaches(bureauId),
       getBureau(bureauId),
       getBureauOrganizer(bureauId),
     ]);
-    setTaches(t);
+    setTaches(tk);
     setBureau(bur);
     setOrganizer(org);
-    setCached(cacheKey, { taches: t, bureau: bur, organizer: org });
+    setCached(cacheKey, { taches: tk, bureau: bur, organizer: org });
   }
 
   useEffect(() => {
@@ -169,46 +171,46 @@ function TasksPageContent() {
     if (!nom) return;
     try {
       const subject = await createOrganizerSubject(organizer.id, nom);
-      await Promise.all(g.taches.map((t) => updateTache(t.id, { conversationId: subject.id })));
+      await Promise.all(g.taches.map((tk) => updateTache(tk.id, { conversationId: subject.id })));
       await load();
-      toast('Subject created');
+      toast(t('Subject created'));
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     }
   }
 
   async function handleDeleteSubject(g: Group) {
     if (!organizer || !g.conversationId) return;
     const ok = await confirm({
-      title: `Delete "${g.nom}"?`,
-      description: `This deletes the subject and its ${g.taches.length} task${g.taches.length > 1 ? 's' : ''}. This can't be undone.`,
-      confirmLabel: 'Delete',
+      title: t('Delete "{nom}"?', { nom: g.nom }),
+      description: t('This deletes the subject and its {length} task{v}. This can\'t be undone.', { length: g.taches.length, v: g.taches.length > 1 ? 's' : '' }),
+      confirmLabel: t('Delete'),
       danger: true,
     });
     if (!ok) return;
     try {
       await deleteOrganizerSubject(organizer.id, g.conversationId);
       await load();
-      toast('Subject deleted');
+      toast(t('Subject deleted'));
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     }
   }
 
   async function handleArchiveSubject(g: Group) {
     if (!organizer || !g.conversationId) return;
     const ok = await confirm({
-      title: `Archive "${g.nom}"?`,
-      description: `This hides the subject and its ${g.taches.length} task${g.taches.length > 1 ? 's' : ''} from this list. Nothing is deleted.`,
-      confirmLabel: 'Archive',
+      title: t('Archive "{nom}"?', { nom: g.nom }),
+      description: t('This hides the subject and its {length} task{v} from this list. Nothing is deleted.', { length: g.taches.length, v: g.taches.length > 1 ? 's' : '' }),
+      confirmLabel: t('Archive'),
     });
     if (!ok) return;
     try {
       await archiveOrganizerSubject(organizer.id, g.conversationId, true);
       await load();
-      toast('Subject archived');
+      toast(t('Subject archived'));
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     }
   }
 
@@ -217,26 +219,26 @@ function TasksPageContent() {
     try {
       await archiveOrganizerSubject(organizer.id, subjectId, false);
       await load();
-      toast('Subject unarchived');
+      toast(t('Subject unarchived'));
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     }
   }
 
   async function handleDuplicateSubject(g: Group) {
     if (!organizer || !g.conversationId) return;
     const ok = await confirm({
-      title: `Duplicate "${g.nom}"?`,
-      description: `This creates a copy of the subject and its ${g.taches.length} task${g.taches.length > 1 ? 's' : ''}.`,
-      confirmLabel: 'Duplicate',
+      title: t('Duplicate "{nom}"?', { nom: g.nom }),
+      description: t('This creates a copy of the subject and its {length} task{v}.', { length: g.taches.length, v: g.taches.length > 1 ? 's' : '' }),
+      confirmLabel: t('Duplicate'),
     });
     if (!ok) return;
     try {
       await dupliquerOrganizerSubject(organizer.id, g.conversationId);
       await load();
-      toast('Subject duplicated');
+      toast(t('Subject duplicated'));
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     }
   }
 
@@ -287,7 +289,7 @@ function TasksPageContent() {
     assigneeFilter === 'ALL'
       ? byStatus
       : byStatus.filter(
-          (t) => t.assigneAId === assigneeFilter || t.coAssignes.some((c) => c.user.id === assigneeFilter),
+          (tk) => tk.assigneAId === assigneeFilter || tk.coAssignes.some((c) => c.user.id === assigneeFilter),
         );
   const groups = groupBySubject(filtered);
   const archivedSubjects = organizer.conversations.filter((c) => c.estArchive);
@@ -304,16 +306,16 @@ function TasksPageContent() {
     <div className="flex flex-col gap-6">
       <Breadcrumbs
         items={[
-          { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Spaces', href: '/spaces' },
+          { label: t('Dashboard'), href: '/dashboard' },
+          { label: t('Spaces'), href: '/spaces' },
           { label: bureau.nom, href: `/spaces/${bureauId}` },
-          { label: 'Tasks' },
+          { label: t('Tasks') },
         ]}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Tasks</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{taches.length} task(s) in this space.</p>
+          <h1 className="text-2xl font-bold text-foreground">{t('Tasks')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('{length} task(s) in this space.', { length: taches.length })}</p>
         </div>
         <div className="flex items-center gap-1.5">
           <FilterIcon className="h-4 w-4 text-muted-foreground" />
@@ -324,7 +326,7 @@ function TasksPageContent() {
           >
             {STATUS_FILTERS.map((f) => (
               <option key={f.value} value={f.value}>
-                {f.label}
+                {t(f.label)}
               </option>
             ))}
           </select>
@@ -333,7 +335,7 @@ function TasksPageContent() {
             onChange={(e) => setAssigneeFilter(e.target.value)}
             className="h-9 rounded-lg border border-border bg-surface px-3 text-sm"
           >
-            <option value="ALL">Assigned to: anyone</option>
+            <option value="ALL">{t('Assigned to: anyone')}</option>
             {bureau.membres.map((m) => (
               <option key={m.user.id} value={m.user.id}>
                 {m.user.nom}
@@ -347,11 +349,11 @@ function TasksPageContent() {
 
       {taches.length === 0 ? (
         <Card>
-          <EmptyState>Nothing yet.</EmptyState>
+          <EmptyState>{t('Nothing yet.')}</EmptyState>
         </Card>
       ) : filtered.length === 0 ? (
         <Card>
-          <EmptyState>No task matches this filter.</EmptyState>
+          <EmptyState>{t('No task matches this filter.')}</EmptyState>
         </Card>
       ) : (
         groups.map((g) => {
@@ -378,7 +380,7 @@ function TasksPageContent() {
                     className={`h-3 w-3 shrink-0 text-muted-foreground transition-transform ${open ? 'rotate-90' : ''}`}
                   />
                   <h2 className="text-sm font-semibold text-foreground">
-                    {g.nom} ({g.taches.length} task{g.taches.length > 1 ? 's' : ''})
+                    {t('{nom} ({length} task', { nom: g.nom, length: g.taches.length })}{g.taches.length > 1 ? 's' : ''})
                   </h2>
                   <button
                     type="button"
@@ -386,8 +388,8 @@ function TasksPageContent() {
                       e.stopPropagation();
                       toggleSort(key);
                     }}
-                    aria-label={sortByStatus ? 'Unsort by status' : 'Sort by status'}
-                    title={sortByStatus ? 'Sorted by status — click to turn off' : 'Sort tasks by status'}
+                    aria-label={sortByStatus ? t('Unsort by status') : t('Sort by status')}
+                    title={sortByStatus ? t('Sorted by status — click to turn off') : t('Sort tasks by status')}
                     className={`rounded p-1.5 ${sortByStatus ? 'text-brand-blue' : 'text-muted-foreground hover:text-foreground'}`}
                   >
                     <LayersIcon className="h-4 w-4" />
@@ -399,8 +401,8 @@ function TasksPageContent() {
                         e.stopPropagation();
                         handleRenameNoSubject(g);
                       }}
-                      aria-label="Name this subject"
-                      title="Name this subject"
+                      aria-label={t('Name this subject')}
+                      title={t('Name this subject')}
                       className="rounded px-1 text-muted-foreground hover:text-foreground"
                     >
                       ✎
@@ -414,8 +416,8 @@ function TasksPageContent() {
                           e.stopPropagation();
                           handleDuplicateSubject(g);
                         }}
-                        aria-label="Duplicate subject"
-                        title="Duplicate subject"
+                        aria-label={t('Duplicate subject')}
+                        title={t('Duplicate subject')}
                         className="rounded p-1.5 text-muted-foreground hover:text-foreground"
                       >
                         <CopyIcon className="h-4 w-4" />
@@ -426,8 +428,8 @@ function TasksPageContent() {
                           e.stopPropagation();
                           handleArchiveSubject(g);
                         }}
-                        aria-label="Archive subject"
-                        title="Archive subject"
+                        aria-label={t('Archive subject')}
+                        title={t('Archive subject')}
                         className="rounded p-1.5 text-indigo-600 hover:text-indigo-700"
                       >
                         <ArchiveIcon className="h-4 w-4" />
@@ -438,8 +440,8 @@ function TasksPageContent() {
                           e.stopPropagation();
                           handleDeleteSubject(g);
                         }}
-                        aria-label="Delete subject"
-                        title="Delete subject"
+                        aria-label={t('Delete subject')}
+                        title={t('Delete subject')}
                         className="rounded p-1.5 text-red-600 hover:text-red-700"
                       >
                         <TrashIcon className="h-4 w-4" />
@@ -448,15 +450,15 @@ function TasksPageContent() {
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {enCours} in progress · {termine} done · {nonCommence} not started
+                  {t('{enCours} in progress · {termine} done · {nonCommence} not started', { enCours, termine, nonCommence })}
                 </p>
               </div>
               {open && (() => {
-                const renderTask = (t: Tache) =>
+                const renderTask = (tk: Tache) =>
                   user && (
                     <TaskItem
-                      key={t.id}
-                      tache={t}
+                      key={tk.id}
+                      tache={tk}
                       currentUserId={user.id}
                       isManager={isManager}
                       isAdmin={isAdmin}
@@ -480,7 +482,7 @@ function TasksPageContent() {
                 return (
                   <div className="mt-3 flex flex-col gap-4">
                     {STATUS_GROUPS.map((grp) => {
-                      const items = g.taches.filter((t) => grp.statuses.includes(t.statut));
+                      const items = g.taches.filter((tk) => grp.statuses.includes(tk.statut));
                       if (items.length === 0) return null;
                       return (
                         <div key={grp.label}>
@@ -488,7 +490,7 @@ function TasksPageContent() {
                             className={`mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide ${grp.textClass}`}
                           >
                             <span className="whitespace-nowrap">
-                              {grp.label} ({items.length})
+                              {t(grp.label)} ({items.length})
                             </span>
                             <span className={`h-px min-w-4 flex-1 ${grp.barClass}`} />
                           </div>
@@ -513,7 +515,7 @@ function TasksPageContent() {
             onClick={() => setShowArchived((v) => !v)}
             className="self-start text-xs font-medium text-muted-foreground hover:text-foreground"
           >
-            {showArchived ? 'Hide' : 'Show'} archived ({archivedSubjects.length})
+            {showArchived ? t('Hide') : t('Show')}{' '}{t('archived ({length}', { length: archivedSubjects.length })})
           </button>
           {showArchived &&
             archivedSubjects.map((s) => (
@@ -524,7 +526,7 @@ function TasksPageContent() {
                   onClick={() => handleUnarchiveSubject(s.id)}
                   className="rounded px-2 py-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
                 >
-                  Unarchive
+                  {t('Unarchive')}
                 </button>
               </Card>
             ))}

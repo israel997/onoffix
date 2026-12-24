@@ -1,6 +1,7 @@
 'use client';
 
 import { LIST_ITEM_MAX_LENGTH, LIST_MAX_ITEMS } from './report-content';
+import { useT } from '@/lib/i18n';
 
 type Tone = 'positive' | 'negative' | 'neutral';
 
@@ -45,6 +46,7 @@ export function BulletListEditor({
   tone: Tone;
   placeholder?: string;
 }) {
+  const t = useT();
   if (!editing) {
     if (items.length === 0) return <p className="text-xs text-muted-foreground">—</p>;
     return (
@@ -84,7 +86,7 @@ export function BulletListEditor({
           <button
             type="button"
             onClick={() => remove(i)}
-            aria-label="Remove"
+            aria-label={t('Remove')}
             className="shrink-0 text-xs text-muted-foreground hover:text-status-review"
           >
             ✕
@@ -97,7 +99,7 @@ export function BulletListEditor({
           onClick={() => onChange([...items, ''])}
           className="self-start text-xs font-medium text-brand-blue hover:underline"
         >
-          + Add
+          {t('+ Add')}
         </button>
       )}
     </div>

@@ -4,17 +4,19 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { KeyIcon } from '@/components/icons/office-icons';
 import { cn } from '@/lib/cn';
+import { useT } from '@/lib/i18n';
 
 export function OfficeNav({ bureauId, showSettings }: { bureauId: string; showSettings: boolean }) {
+  const t = useT();
   const pathname = usePathname();
 
   const overviewHref = `/spaces/${bureauId}`;
   const items = [
-    { label: 'Overview', href: overviewHref },
-    { label: 'Organizer', href: `/spaces/${bureauId}/organizer` },
-    { label: 'Tasks', href: `/spaces/${bureauId}/tasks` },
-    ...(showSettings ? [{ label: 'Check-In', href: `/spaces/${bureauId}/check-in` }] : []),
-    ...(showSettings ? [{ label: 'Settings', href: `/spaces/${bureauId}/settings`, icon: KeyIcon }] : []),
+    { label: t('Overview'), href: overviewHref },
+    { label: t('Organizer'), href: `/spaces/${bureauId}/organizer` },
+    { label: t('Tasks'), href: `/spaces/${bureauId}/tasks` },
+    ...(showSettings ? [{ label: t('Check-In'), href: `/spaces/${bureauId}/check-in` }] : []),
+    ...(showSettings ? [{ label: t('Settings'), href: `/spaces/${bureauId}/settings`, icon: KeyIcon }] : []),
   ];
 
   return (

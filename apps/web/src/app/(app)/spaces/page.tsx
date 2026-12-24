@@ -26,10 +26,12 @@ import { BUREAU_COLORS } from '@/lib/bureau-colors';
 import { useAuth } from '@/lib/auth-context';
 import { getCached, setCached } from '@/lib/page-cache';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 const OFFICES_CACHE_KEY = 'offices-list';
 
 export default function OfficesPage() {
+  const t = useT();
   const { user } = useAuth();
   const toast = useToast();
   const cached = getCached<{ bureaux: Bureau[]; invitations: MyBureauInvitation[] }>(OFFICES_CACHE_KEY);
@@ -56,14 +58,14 @@ export default function OfficesPage() {
     setRespondingId(invitation.id);
     try {
       await acceptBureauInvitation(invitation.id);
-      toast(`You joined ${invitation.bureau.nom}`);
+      toast(t('You joined {nom}', { nom: invitation.bureau.nom }));
       await load();
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Something went wrong';
       // Déjà traitée (double clic, coupure réseau...) : la liste va se remettre à
       // jour toute seule ci-dessous, pas la peine d'afficher une erreur alarmante.
       if (message === 'Invitation introuvable') {
-        toast('This invitation was already handled.');
+        toast(t('This invitation was already handled.'));
       } else {
         toast(message, 'error');
       }
@@ -80,12 +82,12 @@ export default function OfficesPage() {
     setRespondingId(invitation.id);
     try {
       await declineBureauInvitation(invitation.id);
-      toast(`Invitation to ${invitation.bureau.nom} declined`);
+      toast(t('Invitation to {nom} declined', { nom: invitation.bureau.nom }));
       await load();
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Something went wrong';
       if (message === 'Invitation introuvable') {
-        toast('This invitation was already handled.');
+        toast(t('This invitation was already handled.'));
       } else {
         toast(message, 'error');
       }
@@ -115,7 +117,7 @@ export default function OfficesPage() {
       setShowForm(false);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setCreating(false);
     }
@@ -141,17 +143,17 @@ export default function OfficesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Spaces' }]} />
+      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Spaces') }]} />
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Spaces</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Teams and departments in your organisation.</p>
+          <h1 className="text-2xl font-bold text-foreground">{t('Spaces')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('Teams and departments in your organisation.')}</p>
         </div>
         {isAdmin && (
           <Button
             onClick={() => setShowForm((v) => !v)}
-            aria-label={showForm ? 'Cancel' : 'New space'}
-            title={showForm ? 'Cancel' : 'New space'}
+            aria-label={showForm ? t('Cancel') : t('New space')}
+            title={showForm ? t('Cancel') : t('New space')}
           >
             {showForm ? '✕' : <BuildingIcon className="h-5 w-5" />}
           </Button>
@@ -160,7 +162,7 @@ export default function OfficesPage() {
 
       {invitations && invitations.length > 0 && (
         <Card>
-          <CardTitle>Pending space invitations</CardTitle>
+          <CardTitle>{t('Pending space invitations')}</CardTitle>
           <div className="mt-3 flex flex-col divide-y divide-border">
             {invitations.map((inv) => (
               <div
@@ -176,7 +178,7 @@ export default function OfficesPage() {
                     disabled={respondingId === inv.id}
                     onClick={() => handleAcceptInvitation(inv)}
                   >
-                    Accept
+                    {t('Accept')}
                   </Button>
                   <Button
                     variant="danger"
@@ -184,7 +186,7 @@ export default function OfficesPage() {
                     disabled={respondingId === inv.id}
                     onClick={() => handleDeclineInvitation(inv)}
                   >
-                    Decline
+                    {t('Decline')}
                   </Button>
                 </div>
               </div>
@@ -197,11 +199,11 @@ export default function OfficesPage() {
         <Card>
           <form onSubmit={handleCreate} className="flex items-end gap-3">
             <Label className="flex-1">
-              Space name
-              <Input required value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Dev Team" />
+              {t('Space name')}
+              <Input required value={nom} onChange={(e) => setNom(e.target.value)} placeholder={t('Dev Team')} />
             </Label>
             <Button type="submit" disabled={creating}>
-              {creating ? 'Creating…' : 'Create'}
+              {creating ? t('Creating…') : t('Create')}
             </Button>
           </form>
           {error && <p className="mt-2 text-sm text-status-review">{error}</p>}
@@ -219,7 +221,7 @@ export default function OfficesPage() {
         </div>
       ) : bureaux.length === 0 ? (
         <Card>
-          <EmptyState>No space yet.</EmptyState>
+          <EmptyState>{t('No space yet.')}</EmptyState>
         </Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -256,19 +258,19 @@ export default function OfficesPage() {
                   <div>
                     <p className={`text-sm font-semibold ${isDanger ? 'text-white' : 'text-foreground'}`}>{bureau.nom}</p>
                     <p className={`text-xs ${isDanger ? 'text-white/80' : 'text-muted-foreground'}`}>
-                      {bureau.tachesCount} task{bureau.tachesCount === 1 ? '' : 's'} · Daily check-in at {bureau.heureDeclaration}
+                      {t('{tachesCount} task', { tachesCount: bureau.tachesCount })}{bureau.tachesCount === 1 ? '' : 's'}{' '}{t('· Daily check-in at {heureDeclaration}', { heureDeclaration: bureau.heureDeclaration })}
                     </p>
                   </div>
                   {isDanger && (
                     <p className="text-sm font-semibold">
-                      {bureau.niveauAlerte === 'ROUGE' ? 'This space is on fire' : 'This space is on alert!'}
+                      {bureau.niveauAlerte === 'ROUGE' ? t('This space is on fire') : t('This space is on alert!')}
                     </p>
                   )}
                   <div className={`flex items-center gap-3 text-xs ${isDanger ? 'text-white/80' : 'text-muted-foreground'}`}>
                     <span>
-                      {bureau._count.membres} member{bureau._count.membres === 1 ? '' : 's'}
+                      {t('{membres} member', { membres: bureau._count.membres })}{bureau._count.membres === 1 ? '' : 's'}
                     </span>
-                    <span>· created {new Date(bureau.createdAt).toLocaleDateString()}</span>
+                    <span>{t('· created {v}', { v: new Date(bureau.createdAt).toLocaleDateString() })}</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between">
@@ -279,7 +281,7 @@ export default function OfficesPage() {
                     className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium ${isDanger ? 'text-white hover:bg-white/10' : 'text-brand-blue hover:bg-brand-blue-light'}`}
                   >
                     <DoorIcon className="h-5 w-5" />
-                    Enter
+                    {t('Enter')}
                   </Link>
                   {isAdmin && (
                     <div className="flex gap-1">
@@ -288,7 +290,7 @@ export default function OfficesPage() {
                         size="sm"
                         disabled={reordering || index === 0}
                         onClick={() => move(index, -1)}
-                        aria-label="Move up"
+                        aria-label={t('Move up')}
                       >
                         ↑
                       </Button>
@@ -297,7 +299,7 @@ export default function OfficesPage() {
                         size="sm"
                         disabled={reordering || index === bureaux.length - 1}
                         onClick={() => move(index, 1)}
-                        aria-label="Move down"
+                        aria-label={t('Move down')}
                       >
                         ↓
                       </Button>

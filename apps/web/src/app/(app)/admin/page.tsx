@@ -24,6 +24,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useConfirm } from '@/lib/confirm-context';
 import { getCached, setCached } from '@/lib/page-cache';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 const SUPER_ADMIN_EMAIL = 'israellawani.pro@gmail.com';
 const ADMIN_CACHE_KEY = 'admin-page';
@@ -50,6 +51,7 @@ function StopIcon() {
 }
 
 export default function AdminPage() {
+  const t = useT();
   const { user, loading } = useAuth();
   const toast = useToast();
   const confirmDialog = useConfirm();
@@ -81,7 +83,7 @@ export default function AdminPage() {
       await load();
       toast(successMessage);
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     } finally {
       setBusyId(null);
     }
@@ -93,9 +95,9 @@ export default function AdminPage() {
 
   async function handleDeleteAccount(m: AdminMembre) {
     const ok = await confirmDialog({
-      title: `Delete ${m.nom}'s account?`,
-      description: 'This permanently deletes their account and every membership, across all organisations.',
-      confirmLabel: 'Delete',
+      title: t('Delete {nom}\'s account?', { nom: m.nom }),
+      description: t('This permanently deletes their account and every membership, across all organisations.'),
+      confirmLabel: t('Delete'),
       danger: true,
     });
     if (!ok) return;
@@ -120,10 +122,10 @@ export default function AdminPage() {
 
   async function handleDeleteOrganisation(org: AdminOrganisation) {
     const ok = await confirmDialog({
-      title: `Delete ${org.nom}?`,
+      title: t('Delete {nom}?', { nom: org.nom }),
       description:
-        'This permanently deletes the organisation and all its data (bureaux, projects, tasks, messages). Any member account left with no other organisation is deleted too.',
-      confirmLabel: 'Delete',
+        t('This permanently deletes the organisation and all its data (bureaux, projects, tasks, messages). Any member account left with no other organisation is deleted too.'),
+      confirmLabel: t('Delete'),
       danger: true,
     });
     if (!ok) return;
@@ -137,10 +139,10 @@ export default function AdminPage() {
   if (!authorized) {
     return (
       <div className="flex flex-col gap-6">
-        <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin' }]} />
+        <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Admin') }]} />
         <Card>
-          <CardTitle>Access denied</CardTitle>
-          <CardDescription>This page is reserved for the OOffix platform administrator.</CardDescription>
+          <CardTitle>{t('Access denied')}</CardTitle>
+          <CardDescription>{t('This page is reserved for the OOffix platform administrator.')}</CardDescription>
         </Card>
       </div>
     );
@@ -148,17 +150,17 @@ export default function AdminPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin' }]} />
+      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Admin') }]} />
       <div>
         <h1 className="flex items-center gap-2.5 text-2xl font-bold text-foreground">
           <GearIcon className="h-6 w-6 text-brand-blue" />
-          Platform admin
+          {t('Platform admin')}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">All organisations and members across OOffix.</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t('All organisations and members across OOffix.')}</p>
       </div>
 
       <Card>
-        <CardTitle>Organisations</CardTitle>
+        <CardTitle>{t('Organisations')}</CardTitle>
         {organisations === null ? (
           <ListSkeleton rows={2} />
         ) : (
@@ -168,18 +170,18 @@ export default function AdminPage() {
                 <div>
                   <p className="text-sm font-medium text-foreground">{org.nom}</p>
                   <p className="text-xs text-muted-foreground">
-                    Owner: {org.proprietaire ? `${org.proprietaire.nom} (${org.proprietaire.email})` : '-'}
+                    {t('Owner:')}{' '}{org.proprietaire ? `${org.proprietaire.nom} (${org.proprietaire.email})` : '-'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge tone="neutral">{org.membresCount} member{org.membresCount === 1 ? '' : 's'}</Badge>
-                  <Badge tone="neutral">Created {formatDate(org.dateCreation)}</Badge>
+                  <Badge tone="neutral">{t('{membresCount} member', { membresCount: org.membresCount })}{org.membresCount === 1 ? '' : 's'}</Badge>
+                  <Badge tone="neutral">{t('Created {date}', { date: formatDate(org.dateCreation) })}</Badge>
                   <Button
                     variant="ghost"
                     size="sm"
                     className="px-2 text-status-review hover:bg-status-review/10"
-                    aria-label="Delete organisation"
-                    title="Delete organisation"
+                    aria-label={t('Delete organisation')}
+                    title={t('Delete organisation')}
                     disabled={busyId === org.id}
                     onClick={() => handleDeleteOrganisation(org)}
                   >
@@ -188,30 +190,30 @@ export default function AdminPage() {
                 </div>
               </div>
             ))}
-            {organisations.length === 0 && <EmptyState>No organisation yet.</EmptyState>}
+            {organisations.length === 0 && <EmptyState>{t('No organisation yet.')}</EmptyState>}
           </div>
         )}
       </Card>
 
       <Card>
-        <CardTitle>Members</CardTitle>
+        <CardTitle>{t('Members')}</CardTitle>
         {membres === null ? (
           <ListSkeleton rows={3} />
         ) : membres.length === 0 ? (
-          <EmptyState className="mt-3">No member yet.</EmptyState>
+          <EmptyState className="mt-3">{t('No member yet.')}</EmptyState>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[960px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="py-2 pr-4 font-medium">Name</th>
-                  <th className="py-2 pr-4 font-medium">Email</th>
-                  <th className="py-2 pr-4 font-medium">Organisation</th>
-                  <th className="py-2 pr-4 font-medium">Role</th>
-                  <th className="py-2 pr-4 font-medium">Registered</th>
-                  <th className="py-2 pr-4 font-medium">Country</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 pr-4 font-medium">Actions</th>
+                  <th className="py-2 pr-4 font-medium">{t('Name')}</th>
+                  <th className="py-2 pr-4 font-medium">{t('Email')}</th>
+                  <th className="py-2 pr-4 font-medium">{t('Organisation')}</th>
+                  <th className="py-2 pr-4 font-medium">{t('Role')}</th>
+                  <th className="py-2 pr-4 font-medium">{t('Registered')}</th>
+                  <th className="py-2 pr-4 font-medium">{t('Country')}</th>
+                  <th className="py-2 pr-4 font-medium">{t('Status')}</th>
+                  <th className="py-2 pr-4 font-medium">{t('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -222,7 +224,7 @@ export default function AdminPage() {
                     <td className="py-3 pr-4 text-muted-foreground">{m.organisationNom}</td>
                     <td className="py-3 pr-4">
                       <Badge tone={m.roleGlobal === 'ADMIN' ? 'brand' : 'neutral'}>
-                        {m.roleGlobal === 'ADMIN' ? 'Authority' : m.roleGlobal === 'MANAGER' ? 'Manager' : 'Collaborator'}
+                        {m.roleGlobal === 'ADMIN' ? t('Authority') : m.roleGlobal === 'MANAGER' ? t('Manager') : t('Collaborator')}
                       </Badge>
                     </td>
                     <td className="py-3 pr-4 whitespace-nowrap text-muted-foreground">
@@ -231,9 +233,9 @@ export default function AdminPage() {
                     <td className="py-3 pr-4 text-muted-foreground">{m.pays ?? '-'}</td>
                     <td className="py-3 pr-4">
                       <div className="flex flex-wrap gap-1">
-                        {m.banned && <Badge tone="review">Banned</Badge>}
-                        {m.restricted && <Badge tone="declared">Restricted</Badge>}
-                        {!m.banned && !m.restricted && <Badge tone="validated">Active</Badge>}
+                        {m.banned && <Badge tone="review">{t('Banned')}</Badge>}
+                        {m.restricted && <Badge tone="declared">{t('Restricted')}</Badge>}
+                        {!m.banned && !m.restricted && <Badge tone="validated">{t('Active')}</Badge>}
                       </div>
                     </td>
                     <td className="py-3 pr-4">
@@ -245,7 +247,7 @@ export default function AdminPage() {
                             disabled={busyId === m.userId}
                             onClick={() => handlePromote(m)}
                           >
-                            Make Authority
+                            {t('Make Authority')}
                           </Button>
                         )}
                         {m.restricted ? (
@@ -255,15 +257,15 @@ export default function AdminPage() {
                             disabled={busyId === m.accountId}
                             onClick={() => handleUnrestrict(m)}
                           >
-                            Unrestrict
+                            {t('Unrestrict')}
                           </Button>
                         ) : (
                           <Button
                             variant="ghost"
                             size="sm"
                             className="px-2 text-status-declared hover:bg-status-declared/10"
-                            aria-label="Restrict account"
-                            title="Restrict account"
+                            aria-label={t('Restrict account')}
+                            title={t('Restrict account')}
                             disabled={busyId === m.accountId}
                             onClick={() => handleRestrict(m)}
                           >
@@ -277,15 +279,15 @@ export default function AdminPage() {
                             disabled={busyId === m.accountId}
                             onClick={() => handleUnban(m)}
                           >
-                            Unban
+                            {t('Unban')}
                           </Button>
                         ) : (
                           <Button
                             variant="ghost"
                             size="sm"
                             className="px-2 text-status-review hover:bg-status-review/10"
-                            aria-label="Delete account"
-                            title="Delete account"
+                            aria-label={t('Delete account')}
+                            title={t('Delete account')}
                             disabled={busyId === m.accountId}
                             onClick={() => handleDeleteAccount(m)}
                           >

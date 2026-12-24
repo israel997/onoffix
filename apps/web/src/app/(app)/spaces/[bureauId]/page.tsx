@@ -32,6 +32,7 @@ import {
 import { useAuth } from '@/lib/auth-context';
 import { getCached, setCached } from '@/lib/page-cache';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 function roleLabel(roleGlobal: 'ADMIN' | 'MANAGER' | 'MEMBRE' | undefined) {
   if (roleGlobal === 'ADMIN') return 'Authority';
@@ -40,6 +41,7 @@ function roleLabel(roleGlobal: 'ADMIN' | 'MANAGER' | 'MEMBRE' | undefined) {
 }
 
 export default function OfficeDetailPage() {
+  const t = useT();
   const params = useParams<{ bureauId: string }>();
   const bureauId = params.bureauId;
   const { user } = useAuth();
@@ -110,10 +112,10 @@ export default function OfficeDetailPage() {
     setCancellingId(invitationId);
     try {
       await cancelBureauInvitation(bureauId, invitationId);
-      toast('Invitation cancelled');
+      toast(t('Invitation cancelled'));
       await load();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     } finally {
       setCancellingId(null);
     }
@@ -123,7 +125,7 @@ export default function OfficeDetailPage() {
     event.preventDefault();
     setError(null);
     if (!selectedEmail) {
-      setError('Pick a collaborator to add.');
+      setError(t('Pick a collaborator to add.'));
       return;
     }
     setSubmitting(true);
@@ -132,13 +134,13 @@ export default function OfficeDetailPage() {
         email: selectedEmail,
         roleInterne: roleInterne || undefined,
       });
-      toast('Invitation sent: they need to accept before joining.');
+      toast(t('Invitation sent: they need to accept before joining.'));
       setSelectedEmail('');
       setRoleInterne('');
       setShowForm(false);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setSubmitting(false);
     }
@@ -156,15 +158,15 @@ export default function OfficeDetailPage() {
     <div className="flex flex-col gap-6">
       <Breadcrumbs
         items={[
-          { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Spaces', href: '/spaces' },
+          { label: t('Dashboard'), href: '/dashboard' },
+          { label: t('Spaces'), href: '/spaces' },
           { label: bureau.nom },
         ]}
       />
       <div>
         <h1 className="text-2xl font-bold text-foreground">{bureau.nom}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Daily check-in at {bureau.heureDeclaration} ({bureau.fuseauHoraire})
+          {t('Daily check-in at {heureDeclaration} ({fuseauHoraire}', { heureDeclaration: bureau.heureDeclaration, fuseauHoraire: bureau.fuseauHoraire })})
         </p>
       </div>
 
@@ -172,7 +174,7 @@ export default function OfficeDetailPage() {
         <div
           className={`rounded-xl px-4 py-3 text-center text-sm font-semibold text-white ${bureau.niveauAlerte === 'ROUGE' ? 'bg-status-review' : 'bg-status-declared'}`}
         >
-          {bureau.niveauAlerte === 'ROUGE' ? 'This Space is on fire' : 'This space is on alert!'}
+          {bureau.niveauAlerte === 'ROUGE' ? t('This Space is on fire') : t('This space is on alert!')}
         </div>
       )}
 
@@ -182,36 +184,36 @@ export default function OfficeDetailPage() {
         <Card>
           <CardTitle className="flex items-center gap-2">
             <ChartIcon className="h-5 w-5 text-brand-blue" />
-            Team stats
+            {t('Team stats')}
           </CardTitle>
           <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-6">
             <Link href={`/spaces/${bureauId}/tasks`} className="hover:underline">
               <p className="text-lg font-bold text-foreground">{stats.totalTaches}</p>
-              <p className="text-xs text-muted-foreground">Tasks</p>
+              <p className="text-xs text-muted-foreground">{t('Tasks')}</p>
             </Link>
             <div>
               <p className="text-lg font-bold text-foreground">
                 {stats.progression === null ? '-' : `${stats.progression}%`}
               </p>
-              <p className="text-xs text-muted-foreground">Progress</p>
+              <p className="text-xs text-muted-foreground">{t('Progress')}</p>
             </div>
             <Link href={`/spaces/${bureauId}/tasks?status=IN_PROGRESS`} className="hover:underline">
               <p className="text-lg font-bold text-status-declared">{stats.tachesEnCours}</p>
-              <p className="text-xs text-muted-foreground">In progress</p>
+              <p className="text-xs text-muted-foreground">{t('In progress')}</p>
             </Link>
             <Link href={`/spaces/${bureauId}/tasks?status=VALIDE`} className="hover:underline">
               <p className="text-lg font-bold text-status-validated">{stats.tachesTerminees}</p>
-              <p className="text-xs text-muted-foreground">Done</p>
+              <p className="text-xs text-muted-foreground">{t('Done')}</p>
             </Link>
             <Link href={`/spaces/${bureauId}/tasks?status=BLOCKED`} className="hover:underline">
               <p className="text-lg font-bold text-status-review">{stats.tachesBloquees}</p>
-              <p className="text-xs text-muted-foreground">Blocked</p>
+              <p className="text-xs text-muted-foreground">{t('Blocked')}</p>
             </Link>
             <div>
               <p className="text-lg font-bold text-foreground">
                 {stats.respectDeadlines === null ? '-' : `${stats.respectDeadlines}%`}
               </p>
-              <p className="text-xs text-muted-foreground">Deadlines met</p>
+              <p className="text-xs text-muted-foreground">{t('Deadlines met')}</p>
             </div>
           </div>
         </Card>
@@ -222,16 +224,16 @@ export default function OfficeDetailPage() {
           <div>
             <CardTitle className="flex items-center gap-2">
               <GroupIcon className="h-5 w-5 text-brand-blue" />
-              Members
+              {t('Members')}
             </CardTitle>
-            <CardDescription>{bureau.membres.length} people in this space.</CardDescription>
+            <CardDescription>{t('{length} people in this space.', { length: bureau.membres.length })}</CardDescription>
           </div>
           {isManager && (
             <Button
               size="sm"
               onClick={() => setShowForm((v) => !v)}
-              aria-label={showForm ? 'Cancel' : 'Add member'}
-              title={showForm ? 'Cancel' : 'Add member'}
+              aria-label={showForm ? t('Cancel') : t('Add member')}
+              title={showForm ? t('Cancel') : t('Add member')}
             >
               {showForm ? '✕' : <ChairIcon className="h-4 w-4" />}
             </Button>
@@ -242,22 +244,22 @@ export default function OfficeDetailPage() {
           <form onSubmit={handleAdd} className="mb-6 flex flex-col gap-3 rounded-xl bg-surface-muted p-4">
             {availableMembres.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Every organisation member is already in this space. Add new people from the{' '}
+                {t('Every organisation member is already in this space. Add new people from the')}{' '}
                 <a href="/members" className="font-medium text-brand-blue hover:underline">
-                  Members
+                  {t('Members')}
                 </a>{' '}
-                page first.
+                {t('page first.')}
               </p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 <Label>
-                  Collaborator
+                  {t('Collaborator')}
                   <select
                     value={selectedEmail}
                     onChange={(e) => setSelectedEmail(e.target.value)}
                     className="h-10 rounded-lg border border-border bg-surface px-3 text-sm"
                   >
-                    <option value="">Select someone…</option>
+                    <option value="">{t('Select someone…')}</option>
                     {availableMembres.map((m) => (
                       <option key={m.id} value={m.email}>
                         {m.nom} ({m.email})
@@ -266,27 +268,26 @@ export default function OfficeDetailPage() {
                   </select>
                 </Label>
                 <Label>
-                  Internal role
+                  {t('Internal role')}
                   <Input
                     value={roleInterne}
                     onChange={(e) => setRoleInterne(e.target.value)}
-                    placeholder="Developer, Designer…"
+                    placeholder={t('Developer, Designer…')}
                   />
                 </Label>
               </div>
             )}
             <p className="text-xs text-muted-foreground">
-              Their Authority/Manager/Collaborator level is set once for the whole organisation on
-              the{' '}
+              {t('Their Authority/Manager/Collaborator level is set once for the whole organisation on the')}{' '}
               <a href="/members" className="font-medium text-brand-blue hover:underline">
-                Members
+                {t('Members')}
               </a>{' '}
-              page.
+              {t('page.')}
             </p>
             {error && <p className="text-sm text-status-review">{error}</p>}
             {availableMembres.length > 0 && (
               <Button type="submit" disabled={submitting} className="w-fit">
-                {submitting ? 'Adding…' : 'Add to space'}
+                {submitting ? t('Adding…') : t('Add to space')}
               </Button>
             )}
           </form>
@@ -309,7 +310,7 @@ export default function OfficeDetailPage() {
                 <button
                   onClick={() => setStatsMember({ id: m.user.id, nom: m.user.nom })}
                   aria-label={`View ${m.user.nom}'s task stats`}
-                  title="Task stats"
+                  title={t('Task stats')}
                   className="rounded p-1 text-muted-foreground hover:text-brand-blue"
                 >
                   <ChartIcon className="h-4 w-4" />
@@ -342,20 +343,20 @@ export default function OfficeDetailPage() {
                   <p className="text-xs text-muted-foreground">{inv.user.email}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="declared">Pending</Badge>
+                  <Badge tone="declared">{t('Pending')}</Badge>
                   <Button
                     variant="ghost"
                     size="sm"
                     disabled={cancellingId === inv.id}
                     onClick={() => handleCancelInvitation(inv.id)}
                   >
-                    Cancel
+                    {t('Cancel')}
                   </Button>
                 </div>
               </div>
             ))}
           {bureau.membres.length === 0 && invitations.length === 0 && (
-            <p className="py-3 text-sm text-muted-foreground">No member yet.</p>
+            <p className="py-3 text-sm text-muted-foreground">{t('No member yet.')}</p>
           )}
         </div>
       </Card>

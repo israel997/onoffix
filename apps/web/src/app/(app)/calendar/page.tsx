@@ -22,6 +22,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useConfirm } from '@/lib/confirm-context';
 import { getCached, setCached } from '@/lib/page-cache';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MONTH_LABEL = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
@@ -70,6 +71,7 @@ function buildWeeks(monthStart: Date): Date[][] {
 }
 
 export default function CalendarPage() {
+  const t = useT();
   const { user } = useAuth();
   const toast = useToast();
   const confirmDialog = useConfirm();
@@ -91,13 +93,13 @@ export default function CalendarPage() {
   const [detailTask, setDetailTask] = useState<MyTache | null>(null);
 
   async function load() {
-    const [t, organizer] = await Promise.all([
+    const [tk, organizer] = await Promise.all([
       scope === 'organisation' ? getOrganisationTasks() : getMyTasks(),
       getMyOrganizer(),
     ]);
-    setTasks(t);
+    setTasks(tk);
     setPersonalOrganizerId(organizer.id);
-    setCached(calendarCacheKey, { tasks: t, personalOrganizerId: organizer.id });
+    setCached(calendarCacheKey, { tasks: tk, personalOrganizerId: organizer.id });
   }
 
   useEffect(() => {
@@ -115,9 +117,9 @@ export default function CalendarPage() {
       if (!map.has(key)) map.set(key, { assigned: [], due: [] });
       return map.get(key)!;
     }
-    for (const t of tasks ?? []) {
-      if (t.dateCible) bucket(dateKeyFromIso(t.dateCible)).assigned.push(t);
-      if (t.dateEcheance) bucket(dateKeyFromIso(t.dateEcheance)).due.push(t);
+    for (const tk of tasks ?? []) {
+      if (tk.dateCible) bucket(dateKeyFromIso(tk.dateCible)).assigned.push(tk);
+      if (tk.dateEcheance) bucket(dateKeyFromIso(tk.dateEcheance)).due.push(tk);
     }
     return map;
   }, [tasks]);
@@ -134,8 +136,8 @@ export default function CalendarPage() {
     const key = futureKeys[0];
     const day = tasksByDay.get(key)!;
     const entries: { task: MyTache; date: string; kind: 'assigned' | 'due' }[] = [
-      ...day.assigned.map((t) => ({ task: t, date: t.dateCible!, kind: 'assigned' as const })),
-      ...day.due.map((t) => ({ task: t, date: t.dateEcheance!, kind: 'due' as const })),
+      ...day.assigned.map((tk) => ({ task: tk, date: tk.dateCible!, kind: 'assigned' as const })),
+      ...day.due.map((tk) => ({ task: tk, date: tk.dateEcheance!, kind: 'due' as const })),
     ];
     return { key, entries };
   }, [tasksByDay]);
@@ -148,18 +150,18 @@ export default function CalendarPage() {
 
   async function handleDelete(task: MyTache) {
     const ok = await confirmDialog({
-      title: `Delete "${task.titre}"?`,
-      description: 'This cannot be undone.',
-      confirmLabel: 'Delete',
+      title: t('Delete "{titre}"?', { titre: task.titre }),
+      description: t('This cannot be undone.'),
+      confirmLabel: t('Delete'),
       danger: true,
     });
     if (!ok) return;
     try {
       await deleteTache(task.id);
-      toast('Task deleted');
+      toast(t('Task deleted'));
       await load();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     }
   }
 
@@ -171,13 +173,13 @@ export default function CalendarPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Calendar' }]} />
+      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Calendar') }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Calendar</h1>
+          <h1 className="text-2xl font-bold text-foreground">{t('Calendar')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your tasks by assigned date (<span className="text-green-600">green</span>) and due date (
-            <span className="text-status-review">red</span>), at a glance.
+            {t('Your tasks by assigned date (')}<span className="text-green-600">{t('green')}</span>{t(') and due date (')}
+            <span className="text-status-review">{t('red')}</span>{t('), at a glance.')}
           </p>
         </div>
         {isAdmin && (
@@ -186,8 +188,8 @@ export default function CalendarPage() {
             onChange={(e) => setScope(e.target.value as 'mine' | 'organisation')}
             className="h-9 rounded-lg border border-border bg-surface px-3 text-sm"
           >
-            <option value="mine">My tasks</option>
-            <option value="organisation">Whole organisation</option>
+            <option value="mine">{t('My tasks')}</option>
+            <option value="organisation">{t('Whole organisation')}</option>
           </select>
         )}
       </div>
@@ -205,7 +207,7 @@ export default function CalendarPage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => setMonthStart(new Date(monthStart.getFullYear(), monthStart.getMonth() - 1, 1))}
-                  aria-label="Previous month"
+                  aria-label={t('Previous month')}
                 >
                   ←
                 </Button>
@@ -214,7 +216,7 @@ export default function CalendarPage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => setMonthStart(new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 1))}
-                  aria-label="Next month"
+                  aria-label={t('Next month')}
                 >
                   →
                 </Button>
@@ -269,31 +271,31 @@ export default function CalendarPage() {
               <div className="mb-3 flex items-center justify-between">
                 <CardTitle>{selectedDate}</CardTitle>
                 <Button size="sm" onClick={() => setModalState({})}>
-                  + Add
+                  {t('+ Add')}
                 </Button>
               </div>
 
               {selectedAssigned.length === 0 && selectedDue.length === 0 ? (
-                <CardDescription>Nothing scheduled this day.</CardDescription>
+                <CardDescription>{t('Nothing scheduled this day.')}</CardDescription>
               ) : (
                 <div className="flex max-h-96 flex-col gap-3 overflow-y-auto pr-1">
                   {selectedAssigned.length > 0 && (
                     <div className="flex flex-col gap-2">
-                      <p className="text-xs font-semibold text-green-600">Assigned</p>
-                      {selectedAssigned.map((t) => (
+                      <p className="text-xs font-semibold text-green-600">{t('Assigned')}</p>
+                      {selectedAssigned.map((tk) => (
                         <button
-                          key={t.id}
-                          onClick={() => setDetailTask(t)}
+                          key={tk.id}
+                          onClick={() => setDetailTask(tk)}
                           className="rounded-lg border border-border p-2.5 text-left text-sm hover:bg-surface-muted"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="font-medium text-foreground">{t.titre}</p>
+                              <p className="font-medium text-foreground">{tk.titre}</p>
                               <p className="text-xs text-muted-foreground">
-                                {t.assigneA?.nom ?? 'Unassigned'} · {t.projet.bureau?.nom ?? 'Personal'}
+                                {tk.assigneA?.nom ?? t('Unassigned')} · {tk.projet.bureau?.nom ?? t('Personal')}
                               </p>
                             </div>
-                            <Badge tone={PRIORITE_BADGE_TONE[t.priorite]}>{t.priorite}</Badge>
+                            <Badge tone={PRIORITE_BADGE_TONE[tk.priorite]}>{tk.priorite}</Badge>
                           </div>
                         </button>
                       ))}
@@ -301,36 +303,36 @@ export default function CalendarPage() {
                   )}
                   {selectedDue.length > 0 && (
                     <div className="flex flex-col gap-2">
-                      <p className="text-xs font-semibold text-status-review">Due</p>
-                      {selectedDue.map((t) => (
+                      <p className="text-xs font-semibold text-status-review">{t('Due')}</p>
+                      {selectedDue.map((tk) => (
                         <div
-                          key={t.id}
+                          key={tk.id}
                           role="button"
                           tabIndex={0}
-                          onClick={() => setDetailTask(t)}
+                          onClick={() => setDetailTask(tk)}
                           onKeyDown={(e) => {
-                            if (e.key === 'Enter') setDetailTask(t);
+                            if (e.key === 'Enter') setDetailTask(tk);
                           }}
                           className="cursor-pointer rounded-lg border border-border p-2.5 text-sm hover:bg-surface-muted"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="font-medium text-foreground">{t.titre}</p>
+                              <p className="font-medium text-foreground">{tk.titre}</p>
                               <p className="text-xs text-muted-foreground">
-                                {timeFromIso(t.dateEcheance!)} · {t.assigneA?.nom ?? 'Unassigned'} ·{' '}
-                                {t.projet.bureau?.nom ?? 'Personal'}
+                                {timeFromIso(tk.dateEcheance!)} · {tk.assigneA?.nom ?? t('Unassigned')} ·{' '}
+                                {tk.projet.bureau?.nom ?? t('Personal')}
                               </p>
-                              {t.description && <p className="mt-1 text-xs text-muted-foreground">{t.description}</p>}
+                              {tk.description && <p className="mt-1 text-xs text-muted-foreground">{tk.description}</p>}
                             </div>
-                            <Badge tone={PRIORITE_BADGE_TONE[t.priorite]}>{t.priorite}</Badge>
+                            <Badge tone={PRIORITE_BADGE_TONE[tk.priorite]}>{tk.priorite}</Badge>
                           </div>
                           <div className="mt-2 flex gap-2">
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setModalState({ task: t });
+                                setModalState({ task: tk });
                               }}
-                              aria-label="Edit"
+                              aria-label={t('Edit')}
                               className="rounded px-1 text-xs text-muted-foreground hover:text-foreground"
                             >
                               ✎
@@ -338,9 +340,9 @@ export default function CalendarPage() {
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleDelete(t);
+                                handleDelete(tk);
                               }}
-                              aria-label="Delete"
+                              aria-label={t('Delete')}
                               className="rounded px-1 text-xs text-muted-foreground hover:text-status-review"
                             >
                               🗑
@@ -359,7 +361,7 @@ export default function CalendarPage() {
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <AlarmIcon className="h-5 w-5 text-brand-blue" />
-                Upcoming
+                {t('Upcoming')}
               </CardTitle>
               {nextUpcomingDay && (
                 <button
@@ -371,21 +373,21 @@ export default function CalendarPage() {
               )}
             </div>
             {!nextUpcomingDay ? (
-              <CardDescription className="mt-2">Nothing scheduled for the coming days.</CardDescription>
+              <CardDescription className="mt-2">{t('Nothing scheduled for the coming days.')}</CardDescription>
             ) : (
               <div className="mt-3 flex max-h-80 flex-col divide-y divide-border overflow-y-auto">
-                {nextUpcomingDay.entries.map(({ task: t, date, kind }) => (
+                {nextUpcomingDay.entries.map(({ task: tk, date, kind }) => (
                   <button
-                    key={`${kind}-${t.id}`}
-                    onClick={() => setDetailTask(t)}
+                    key={`${kind}-${tk.id}`}
+                    onClick={() => setDetailTask(tk)}
                     className="flex items-center justify-between gap-2 py-2.5 text-left text-sm hover:bg-surface-muted"
                   >
                     <div className="flex items-center gap-2">
                       <span className={`h-1.5 w-1.5 rounded-full ${kind === 'assigned' ? 'bg-green-500' : 'bg-status-review'}`} />
-                      <span className="font-medium text-foreground">{t.titre}</span>
+                      <span className="font-medium text-foreground">{tk.titre}</span>
                       <span className="text-xs text-muted-foreground">
-                        {kind === 'assigned' ? 'Assigned' : 'Due'} · {t.assigneA?.nom ?? 'Unassigned'} ·{' '}
-                        {t.projet.bureau?.nom ?? 'Personal'}
+                        {kind === 'assigned' ? t('Assigned') : t('Due')} · {tk.assigneA?.nom ?? t('Unassigned')} ·{' '}
+                        {tk.projet.bureau?.nom ?? t('Personal')}
                       </span>
                     </div>
                     {kind === 'due' && <span className="text-xs text-muted-foreground">{timeFromIso(date)}</span>}

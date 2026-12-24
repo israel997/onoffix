@@ -11,10 +11,12 @@ import { Card } from '@/components/ui/card';
 import { listDirectConversations, listDirectMessages, sendDirectFile, type DirectConversation } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { getCached, setCached } from '@/lib/page-cache';
+import { useT } from '@/lib/i18n';
 
 const DM_CONVERSATIONS_CACHE_KEY = 'dm-conversations';
 
 export default function DirectConversationPage() {
+  const t = useT();
   const params = useParams<{ conversationId: string }>();
   const conversationId = params.conversationId;
   const { user } = useAuth();
@@ -46,8 +48,8 @@ export default function DirectConversationPage() {
     <div className="flex flex-col gap-6">
       <Breadcrumbs
         items={[
-          { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Chat', href: '/chat' },
+          { label: t('Dashboard'), href: '/dashboard' },
+          { label: t('Chat'), href: '/chat' },
           { label: conversation?.otherUser.nom ?? '…' },
         ]}
       />
@@ -77,8 +79,8 @@ export default function DirectConversationPage() {
             messageEvent="dm:message"
             fetchHistory={listDirectMessages}
             uploadFile={sendDirectFile}
-            title={conversation?.otherUser.nom ?? 'Conversation'}
-            description="Direct message."
+            title={conversation?.otherUser.nom ?? t('Conversation')}
+            description={t('Direct message.')}
             otherLastReadAt={conversation?.otherLastReadAt ?? null}
           />
         </div>

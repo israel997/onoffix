@@ -14,6 +14,7 @@ import {
 } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 const POLL_INTERVAL_MS = 20_000;
 
@@ -27,6 +28,7 @@ function formatWhen(iso: string) {
 }
 
 export function NotificationsBell() {
+  const t = useT();
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[] | null>(null);
@@ -103,7 +105,7 @@ export function NotificationsBell() {
       <button
         onClick={handleToggle}
         className="relative flex h-9 w-9 items-center justify-center rounded-full hover:bg-surface-muted"
-        aria-label="Notifications"
+        aria-label={t('Notifications')}
       >
         <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5 text-foreground">
           <path
@@ -125,13 +127,13 @@ export function NotificationsBell() {
       {open && (
         <div className="absolute right-0 z-10 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-surface p-1 shadow-lg">
           <div className="flex items-center justify-between border-b border-border px-3 py-2">
-            <p className="text-sm font-medium text-foreground">Notifications</p>
+            <p className="text-sm font-medium text-foreground">{t('Notifications')}</p>
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllAsRead}
                 className="text-xs font-medium text-brand-blue hover:underline"
               >
-                Mark all as read
+                {t('Mark all as read')}
               </button>
             )}
           </div>
@@ -140,7 +142,7 @@ export function NotificationsBell() {
             {preview === null ? (
               <Loading className="px-3 py-4 text-sm" />
             ) : preview.length === 0 ? (
-              <p className="px-3 py-4 text-sm text-muted-foreground">No notifications yet.</p>
+              <p className="px-3 py-4 text-sm text-muted-foreground">{t('No notifications yet.')}</p>
             ) : (
               preview.map((n) => (
                 <div
@@ -166,7 +168,7 @@ export function NotificationsBell() {
                         }}
                         className="whitespace-nowrap text-xs font-medium text-brand-blue hover:underline"
                       >
-                        View →
+                        {t('View →')}
                       </Link>
                     )}
                     <button
@@ -174,8 +176,8 @@ export function NotificationsBell() {
                         e.stopPropagation();
                         handleToggleRead(n);
                       }}
-                      aria-label={n.lue ? 'Mark as unread' : 'Mark as read'}
-                      title={n.lue ? 'Mark as unread' : 'Mark as read'}
+                      aria-label={n.lue ? t('Mark as unread') : t('Mark as read')}
+                      title={n.lue ? t('Mark as unread') : t('Mark as read')}
                       className={cn(n.lue ? 'text-muted-foreground hover:text-foreground' : 'text-brand-blue')}
                     >
                       {n.lue ? <MailOpenIcon className="h-4 w-4" /> : <MailIcon className="h-4 w-4" />}
@@ -192,7 +194,7 @@ export function NotificationsBell() {
               onClick={() => setOpen(false)}
               className="text-xs font-medium text-brand-blue hover:underline"
             >
-              View all
+              {t('View all')}
             </Link>
           </div>
         </div>

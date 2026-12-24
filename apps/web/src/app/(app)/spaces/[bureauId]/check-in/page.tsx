@@ -23,37 +23,39 @@ import {
 import { useAuth } from '@/lib/auth-context';
 import { getCached, setCached } from '@/lib/page-cache';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 function DailyBriefCard({ brief }: { brief: DailyBrief }) {
+  const t = useT();
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-foreground">Daily Team Brief: {brief.date}</h2>
+        <h2 className="text-sm font-semibold text-foreground">{t('Daily Team Brief: {date}', { date: brief.date })}</h2>
         {brief.pourcentageRituel !== null && (
           <Badge tone={brief.pourcentageRituel === 100 ? 'validated' : 'brand'}>
-            {brief.pourcentageRituel}% of today&apos;s tasks done
+            {t('{pourcentageRituel}% of today\'s tasks done', { pourcentageRituel: brief.pourcentageRituel })}
           </Badge>
         )}
       </div>
       <div className="mt-3 flex flex-wrap gap-4 text-sm text-muted-foreground">
         <span>
-          <span className="font-semibold text-foreground">{brief.termine}</span> done
+          <span className="font-semibold text-foreground">{brief.termine}</span>{' '}{t('done')}
         </span>
         <span>
-          <span className="font-semibold text-foreground">{brief.enCours}</span> in progress
+          <span className="font-semibold text-foreground">{brief.enCours}</span>{' '}{t('in progress')}
         </span>
         <span>
-          <span className="font-semibold text-foreground">{brief.bloque}</span> blocked
+          <span className="font-semibold text-foreground">{brief.bloque}</span>{' '}{t('blocked')}
         </span>
       </div>
 
       {brief.blocagesActifs.length > 0 && (
         <div className="mt-4 flex flex-col gap-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-status-review">Active blockers</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-status-review">{t('Active blockers')}</p>
           {brief.blocagesActifs.map((b) => (
             <p key={b.id} className="text-sm text-foreground">
               {b.tache.titre}
-              {b.responsable && <>: waiting on {b.responsable.nom}</>}
+              {b.responsable && <>{t(': waiting on {nom}', { nom: b.responsable.nom })}</>}
               {b.cause && <span className="text-muted-foreground"> ({b.cause})</span>}
             </p>
           ))}
@@ -62,10 +64,10 @@ function DailyBriefCard({ brief }: { brief: DailyBrief }) {
 
       {brief.aRisque.length > 0 && (
         <div className="mt-4 flex flex-col gap-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-status-declared">At risk</p>
-          {brief.aRisque.map((t) => (
-            <p key={t.id} className="text-sm text-foreground">
-              {t.titre}
+          <p className="text-xs font-semibold uppercase tracking-wide text-status-declared">{t('At risk')}</p>
+          {brief.aRisque.map((tk) => (
+            <p key={tk.id} className="text-sm text-foreground">
+              {tk.titre}
             </p>
           ))}
         </div>
@@ -79,6 +81,7 @@ function formatWhen(iso: string) {
 }
 
 function PendingRow({ tache, onChange }: { tache: Tache; onChange: () => void }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [comment, setComment] = useState('');
   const toast = useToast();
@@ -88,9 +91,9 @@ function PendingRow({ tache, onChange }: { tache: Tache; onChange: () => void })
     try {
       await validerTache(tache.id, decision, comment.trim() || undefined);
       onChange();
-      toast(decision === 'ok' ? 'Task approved' : 'Sent back for rework');
+      toast(decision === 'ok' ? t('Task approved') : t('Sent back for rework'));
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     } finally {
       setBusy(false);
     }
@@ -102,26 +105,26 @@ function PendingRow({ tache, onChange }: { tache: Tache; onChange: () => void })
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-foreground">{tache.titre}</p>
           <p className="text-xs text-muted-foreground">
-            {tache.assigneA?.nom ?? 'Unassigned'}
-            {tache.dateDeclaration && ` · marked done ${formatWhen(tache.dateDeclaration)}`}
+            {tache.assigneA?.nom ?? t('Unassigned')}
+            {tache.dateDeclaration && t(' · marked done {when}', { when: formatWhen(tache.dateDeclaration) })}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button size="sm" disabled={busy} onClick={() => decide('ok')}>
-            Approve
+            {t('Approve')}
           </Button>
           <Button size="sm" variant="secondary" disabled={busy} onClick={() => decide('litige')}>
-            Send back
+            {t('Send back')}
           </Button>
         </div>
       </div>
       <p className="text-xs italic text-muted-foreground">
-        {tache.commentaireDeclaration ? `"${tache.commentaireDeclaration}"` : 'No comment'}
+        {tache.commentaireDeclaration ? `"${tache.commentaireDeclaration}"` : t('No comment')}
       </p>
       <input
         value={comment}
         onChange={(e) => setComment(e.target.value.slice(0, 500))}
-        placeholder="Add a comment (optional)…"
+        placeholder={t('Add a comment (optional)…')}
         className="mt-1 h-8 w-full rounded-lg border border-border bg-surface px-2 text-xs outline-none focus:border-brand-blue"
       />
     </div>
@@ -129,6 +132,7 @@ function PendingRow({ tache, onChange }: { tache: Tache; onChange: () => void })
 }
 
 export default function CheckInPage() {
+  const t = useT();
   const params = useParams<{ bureauId: string }>();
   const bureauId = params.bureauId;
   const { user } = useAuth();
@@ -144,11 +148,11 @@ export default function CheckInPage() {
   const [historyTo, setHistoryTo] = useState(today);
 
   async function load() {
-    const [bur, br, t] = await Promise.all([getBureau(bureauId), getDailyBrief(bureauId), listBureauTaches(bureauId)]);
+    const [bur, br, tk] = await Promise.all([getBureau(bureauId), getDailyBrief(bureauId), listBureauTaches(bureauId)]);
     setBureau(bur);
     setBrief(br);
-    setTaches(t);
-    setCached(cacheKey, { bureau: bur, brief: br, taches: t });
+    setTaches(tk);
+    setCached(cacheKey, { bureau: bur, brief: br, taches: tk });
   }
 
   useEffect(() => {
@@ -165,16 +169,16 @@ export default function CheckInPage() {
     (user?.roleGlobal === 'MANAGER' && bureau?.membres.some((m) => m.user.id === user?.id)) ||
     false;
 
-  const pending = useMemo(() => taches?.filter((t) => t.statut === 'DECLARE') ?? [], [taches]);
+  const pending = useMemo(() => taches?.filter((tk) => tk.statut === 'DECLARE') ?? [], [taches]);
   const approved = useMemo(() => {
     if (!taches) return [];
     const from = new Date(historyFrom);
     const to = new Date(historyTo);
     to.setUTCHours(23, 59, 59, 999);
     return taches
-      .filter((t) => t.statut === 'VALIDE' && t.dateValidation)
-      .filter((t) => {
-        const d = new Date(t.dateValidation!);
+      .filter((tk) => tk.statut === 'VALIDE' && tk.dateValidation)
+      .filter((tk) => {
+        const d = new Date(tk.dateValidation!);
         return d >= from && d <= to;
       })
       .sort((a, b) => new Date(b.dateValidation!).getTime() - new Date(a.dateValidation!).getTime());
@@ -186,16 +190,16 @@ export default function CheckInPage() {
     <div className="flex flex-col gap-6">
       <Breadcrumbs
         items={[
-          { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Spaces', href: '/spaces' },
+          { label: t('Dashboard'), href: '/dashboard' },
+          { label: t('Spaces'), href: '/spaces' },
           { label: bureau.nom, href: `/spaces/${bureauId}` },
-          { label: 'Check-In' },
+          { label: t('Check-In') },
         ]}
       />
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Check-In</h1>
+        <h1 className="text-2xl font-bold text-foreground">{t('Check-In')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {isManager ? 'Review and approve what got marked done.' : "See how today's work is going."}
+          {isManager ? t('Review and approve what got marked done.') : t('See how today\'s work is going.')}
         </p>
       </div>
 
@@ -205,15 +209,15 @@ export default function CheckInPage() {
 
       {isManager && (
         <Card>
-          <h2 className="text-sm font-semibold text-foreground">Waiting for your approval</h2>
+          <h2 className="text-sm font-semibold text-foreground">{t('Waiting for your approval')}</h2>
           {taches === null ? (
             <ListSkeleton rows={2} />
           ) : pending.length === 0 ? (
-            <EmptyState>Nothing waiting for approval right now.</EmptyState>
+            <EmptyState>{t('Nothing waiting for approval right now.')}</EmptyState>
           ) : (
             <div className="mt-2 flex flex-col">
-              {pending.map((t) => (
-                <PendingRow key={t.id} tache={t} onChange={load} />
+              {pending.map((tk) => (
+                <PendingRow key={tk.id} tache={tk} onChange={load} />
               ))}
             </div>
           )}
@@ -227,15 +231,15 @@ export default function CheckInPage() {
         >
           <span className="flex items-center gap-2">
             <ChevronIcon className={`h-3 w-3 shrink-0 text-muted-foreground transition-transform ${historyOpen ? 'rotate-90' : ''}`} />
-            <span className="text-sm font-semibold text-foreground">Approved tasks</span>
+            <span className="text-sm font-semibold text-foreground">{t('Approved tasks')}</span>
           </span>
-          <span className="text-xs text-muted-foreground">{approved.length} in range</span>
+          <span className="text-xs text-muted-foreground">{t('{length} in range', { length: approved.length })}</span>
         </button>
         {historyOpen && (
           <div className="mt-3 flex flex-col gap-3">
             <div className="flex flex-wrap items-end gap-3">
               <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-                From
+                {t('From')}
                 <input
                   type="date"
                   value={historyFrom}
@@ -245,7 +249,7 @@ export default function CheckInPage() {
                 />
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-                To
+                {t('To')}
                 <input
                   type="date"
                   value={historyTo}
@@ -256,15 +260,15 @@ export default function CheckInPage() {
               </label>
             </div>
             {approved.length === 0 ? (
-              <EmptyState>No task validated in this range.</EmptyState>
+              <EmptyState>{t('No task validated in this range.')}</EmptyState>
             ) : (
               <div className="flex flex-col divide-y divide-border">
-                {approved.map((t) => (
-                  <div key={t.id} className="py-2.5 text-sm">
-                    <p className="text-foreground">{t.titre}</p>
+                {approved.map((tk) => (
+                  <div key={tk.id} className="py-2.5 text-sm">
+                    <p className="text-foreground">{tk.titre}</p>
                     <p className="text-xs text-muted-foreground">
-                      {t.assigneA?.nom ?? 'Unassigned'} · approved by {t.valideur?.nom ?? '—'} ·{' '}
-                      {t.dateValidation && formatWhen(t.dateValidation)}
+                      {tk.assigneA?.nom ?? t('Unassigned')}{' '}{t('· approved by')}{' '}{tk.valideur?.nom ?? '—'} ·{' '}
+                      {tk.dateValidation && formatWhen(tk.dateValidation)}
                     </p>
                   </div>
                 ))}

@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getMyTasks, type MyTache } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useT } from '@/lib/i18n';
 
 interface Group {
   key: string;
@@ -17,11 +18,11 @@ interface Group {
 
 function groupByOffice(taches: MyTache[]): Group[] {
   const groups = new Map<string, Group>();
-  for (const t of taches) {
-    const key = t.projet.bureau?.id ?? 'personal';
-    const nom = t.projet.bureau?.nom ?? 'Personal';
+  for (const tk of taches) {
+    const key = tk.projet.bureau?.id ?? 'personal';
+    const nom = tk.projet.bureau?.nom ?? 'Personal';
     if (!groups.has(key)) groups.set(key, { key, nom, taches: [] });
-    groups.get(key)!.taches.push(t);
+    groups.get(key)!.taches.push(tk);
   }
   // Une tâche cochée (validée) descend en bas de sa liste plutôt que de rester à sa place.
   for (const group of groups.values()) {
@@ -36,6 +37,7 @@ function groupByOffice(taches: MyTache[]): Group[] {
  * `scope="all"` (par défaut) garde le comportement historique : tout, partout.
  */
 export function TasksTab({ scope = 'all' }: { scope?: 'all' | 'personal' }) {
+  const t = useT();
   const { user } = useAuth();
   const [taches, setTaches] = useState<MyTache[] | null>(null);
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
@@ -74,12 +76,12 @@ export function TasksTab({ scope = 'all' }: { scope?: 'all' | 'personal' }) {
     );
   }
 
-  const scoped = scope === 'personal' ? taches.filter((t) => t.projet.bureau === null) : taches;
+  const scoped = scope === 'personal' ? taches.filter((tk) => tk.projet.bureau === null) : taches;
 
   if (scoped.length === 0) {
     return (
       <Card>
-        <EmptyState>Nothing assigned to you yet.</EmptyState>
+        <EmptyState>{t('Nothing assigned to you yet.')}</EmptyState>
       </Card>
     );
   }
@@ -106,16 +108,16 @@ export function TasksTab({ scope = 'all' }: { scope?: 'all' | 'personal' }) {
               </button>
               {open && (
                 <div className="mt-3 grid grid-cols-1 gap-2 lg:grid-cols-2">
-                  {g.taches.map((t) => (
+                  {g.taches.map((tk) => (
                     <TaskItem
-                      key={t.id}
-                      tache={t}
+                      key={tk.id}
+                      tache={tk}
                       currentUserId={user.id}
                       // Une tâche personnelle (hors bureau) est intégralement gérée par son
                       // propriétaire — sinon impossible d'éditer/prioriser ce qu'on a soi-même créé.
-                      isManager={t.projet.bureau === null || user.roleGlobal === 'ADMIN'}
+                      isManager={tk.projet.bureau === null || user.roleGlobal === 'ADMIN'}
                       isAdmin={user.roleGlobal === 'ADMIN'}
-                      isPersonal={t.projet.bureau === null}
+                      isPersonal={tk.projet.bureau === null}
                       assignableMembres={[]}
                       onChange={load}
                     />

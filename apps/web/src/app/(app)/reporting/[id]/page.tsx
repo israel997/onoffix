@@ -38,6 +38,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useConfirm } from '@/lib/confirm-context';
 import { getCached, setCached } from '@/lib/page-cache';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 const JOURS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -62,6 +63,7 @@ function ImageGallery({
   /** null = pas d'upload en cours ; 0-100 = progression. */
   progress: number | null;
 }) {
+  const t = useT();
   if (images.length === 0 && !editing) return null;
   return (
     <div className="mt-2 flex flex-wrap gap-2">
@@ -72,7 +74,7 @@ function ImageGallery({
             <button
               type="button"
               onClick={() => onRemove(img.id)}
-              aria-label="Remove image"
+              aria-label={t('Remove image')}
               className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-status-review text-xs text-white shadow"
             >
               ✕
@@ -113,6 +115,7 @@ function ImageGallery({
 }
 
 export default function ReportDetailPage() {
+  const t = useT();
   const params = useParams<{ id: string }>();
   const rapportId = params.id;
   const router = useRouter();
@@ -220,9 +223,9 @@ export default function ReportDetailPage() {
       });
       await load();
       setEditing(false);
-      toast('Report saved');
+      toast(t('Report saved'));
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     } finally {
       setBusy(false);
     }
@@ -230,18 +233,18 @@ export default function ReportDetailPage() {
 
   async function handleDelete() {
     const ok = await confirmDialog({
-      title: `Delete "${rapport!.nom}"?`,
-      description: 'This cannot be undone.',
-      confirmLabel: 'Delete',
+      title: t('Delete "{nom}"?', { nom: rapport!.nom }),
+      description: t('This cannot be undone.'),
+      confirmLabel: t('Delete'),
       danger: true,
     });
     if (!ok) return;
     try {
       await deleteRapport(rapportId);
-      toast('Report deleted');
+      toast(t('Report deleted'));
       router.push('/reporting');
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     }
   }
 
@@ -249,9 +252,9 @@ export default function ReportDetailPage() {
     try {
       await archiveRapport(rapportId, !rapport!.estArchive);
       await load();
-      toast(rapport!.estArchive ? 'Report unarchived' : 'Report archived');
+      toast(rapport!.estArchive ? t('Report unarchived') : t('Report archived'));
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     }
   }
 
@@ -259,9 +262,9 @@ export default function ReportDetailPage() {
     try {
       await setRapportVisibilite(rapportId, !rapport!.estPrive);
       await load();
-      toast(rapport!.estPrive ? 'Report made public' : 'Report made private');
+      toast(rapport!.estPrive ? t('Report made public') : t('Report made private'));
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     }
   }
 
@@ -269,7 +272,7 @@ export default function ReportDetailPage() {
     try {
       await downloadRapportPdf(rapportId, `${rapport!.nom}.pdf`);
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'PDF export failed', 'error');
+      toast(err instanceof Error ? err.message : t('PDF export failed'), 'error');
     }
   }
 
@@ -281,7 +284,7 @@ export default function ReportDetailPage() {
       );
       await load();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Image upload failed', 'error');
+      toast(err instanceof Error ? err.message : t('Image upload failed'), 'error');
     } finally {
       setUploadProgress((prev) => {
         const next = { ...prev };
@@ -296,7 +299,7 @@ export default function ReportDetailPage() {
       await deleteRapportImage(rapportId, imageId);
       await load();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     }
   }
 
@@ -312,8 +315,8 @@ export default function ReportDetailPage() {
       />
       <Breadcrumbs
         items={[
-          { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Reporting', href: '/reporting' },
+          { label: t('Dashboard'), href: '/dashboard' },
+          { label: t('Reporting'), href: '/reporting' },
           { label: rapport.nom },
         ]}
       />
@@ -327,20 +330,20 @@ export default function ReportDetailPage() {
               <h1 className="text-2xl font-bold text-foreground">{rapport.nom}</h1>
             )}
             <p className="mt-1 text-sm text-muted-foreground">
-              {rapport.createur.nom} · Last edited {lastModified.toLocaleDateString()} at{' '}
+              {t('{nom} · Last edited {v} at', { nom: rapport.createur.nom, v: lastModified.toLocaleDateString() })}{' '}
               {lastModified.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </p>
           </div>
           <div className="flex items-center gap-1.5">
             <Badge tone={rapport.type === 'WEEKLY' ? 'brand' : 'neutral'}>
-              {rapport.type === 'WEEKLY' ? 'Weekly' : 'General'}
+              {rapport.type === 'WEEKLY' ? t('Weekly') : t('General')}
             </Badge>
             {isAdmin && (
               <button
                 type="button"
                 onClick={handleToggleVisibilite}
-                aria-label={rapport.estPrive ? 'Make public' : 'Make private'}
-                title={rapport.estPrive ? 'Private — click to make public' : 'Public — click to make private'}
+                aria-label={rapport.estPrive ? t('Make public') : t('Make private')}
+                title={rapport.estPrive ? t('Private — click to make public') : t('Public — click to make private')}
                 className={`rounded p-1.5 ${rapport.estPrive ? 'text-status-review' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 {rapport.estPrive ? <LockIcon className="h-4 w-4" /> : <LockOpenIcon className="h-4 w-4" />}
@@ -352,13 +355,13 @@ export default function ReportDetailPage() {
         <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
           {canEdit && !editing && (
             <Button size="sm" variant="primary" onClick={() => setEditing(true)}>
-              Edit
+              {t('Edit')}
             </Button>
           )}
           {editing && (
             <>
               <Button size="sm" variant="primary" disabled={busy} onClick={handleSave}>
-                {busy ? 'Saving…' : 'Save'}
+                {busy ? t('Saving…') : t('Save')}
               </Button>
               <Button
                 size="sm"
@@ -369,21 +372,21 @@ export default function ReportDetailPage() {
                   load();
                 }}
               >
-                Cancel
+                {t('Cancel')}
               </Button>
             </>
           )}
           <Button size="sm" variant="secondary" onClick={handleExportPdf}>
-            Export PDF
+            {t('Export PDF')}
           </Button>
           {canEdit && (
             <Button size="sm" variant="warning" onClick={handleArchive}>
-              {rapport.estArchive ? 'Unarchive' : 'Archive'}
+              {rapport.estArchive ? t('Unarchive') : t('Archive')}
             </Button>
           )}
           {canEdit && (
             <Button size="sm" variant="danger" onClick={handleDelete}>
-              Delete
+              {t('Delete')}
             </Button>
           )}
         </div>
@@ -391,7 +394,7 @@ export default function ReportDetailPage() {
 
       {rapport.type === 'GENERAL' ? (
         <Card>
-          <CardTitle>Content</CardTitle>
+          <CardTitle>{t('Content')}</CardTitle>
           <div className="mt-3">
             <BlockEditor blocks={blocks} onChange={setBlocks} editing={editing} />
           </div>
@@ -418,7 +421,7 @@ export default function ReportDetailPage() {
               <CardTitle>{JOURS[j.jour]}</CardTitle>
               <div className="mt-3 flex flex-col gap-3">
                 <Label>
-                  Notes
+                  {t('Notes')}
                   <div className="mt-1">
                     <BlockEditor
                       blocks={draft?.contenu ?? parseBlocks(j.contenu)}
@@ -429,33 +432,33 @@ export default function ReportDetailPage() {
                 </Label>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Label>
-                    Objectives
+                    {t('Objectives')}
                     <BulletListEditor
                       items={draft?.objectifs ?? parseList(j.objectifs)}
                       onChange={(items) => updateJour(j.jour, { objectifs: items })}
                       editing={editing}
                       tone="neutral"
-                      placeholder="An objective…"
+                      placeholder={t('An objective…')}
                     />
                   </Label>
                   <Label>
-                    Good points
+                    {t('Good points')}
                     <BulletListEditor
                       items={draft?.bonsPoints ?? parseList(j.bonsPoints)}
                       onChange={(items) => updateJour(j.jour, { bonsPoints: items })}
                       editing={editing}
                       tone="positive"
-                      placeholder="A good point…"
+                      placeholder={t('A good point…')}
                     />
                   </Label>
                   <Label>
-                    Negative points
+                    {t('Negative points')}
                     <BulletListEditor
                       items={draft?.pointsNegatifs ?? parseList(j.pointsNegatifs)}
                       onChange={(items) => updateJour(j.jour, { pointsNegatifs: items })}
                       editing={editing}
                       tone="negative"
-                      placeholder="A negative point…"
+                      placeholder={t('A negative point…')}
                     />
                   </Label>
                 </div>
@@ -473,10 +476,10 @@ export default function ReportDetailPage() {
       )}
 
       <Card>
-        <CardTitle>Mentioned</CardTitle>
+        <CardTitle>{t('Mentioned')}</CardTitle>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {mentionedUsers.length === 0 && !editing && (
-            <p className="text-sm text-muted-foreground">No one mentioned.</p>
+            <p className="text-sm text-muted-foreground">{t('No one mentioned.')}</p>
           )}
           {mentionedUsers.map((m) => (
             <span
@@ -506,7 +509,7 @@ export default function ReportDetailPage() {
         {editing && (
           <div className="mt-2">
             <SearchableSelect
-              placeholder="Mention someone…"
+              placeholder={t('Mention someone…')}
               options={mentionOptions.map((m) => ({ value: m.id, label: m.nom }))}
               onSelect={(id) => setMentionedIds((prev) => new Set(prev).add(id))}
             />

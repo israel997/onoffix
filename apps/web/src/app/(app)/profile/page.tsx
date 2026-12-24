@@ -12,6 +12,7 @@ import { UploadProgress } from '@/components/ui/upload-progress';
 import { removeProfilePhoto, resolveAssetUrl, updateProfile, uploadProfilePhoto } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 function initials(name: string) {
   return name
@@ -23,6 +24,7 @@ function initials(name: string) {
 }
 
 export default function ProfilePage() {
+  const t = useT();
   const { user, refresh } = useAuth();
   const toast = useToast();
   const [nom, setNom] = useState(user?.nom ?? '');
@@ -48,9 +50,9 @@ export default function ProfilePage() {
     try {
       await uploadProfilePhoto(file);
       await refresh();
-      toast('Profile photo updated');
+      toast(t('Profile photo updated'));
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Upload failed', 'error');
+      toast(err instanceof Error ? err.message : t('Upload failed'), 'error');
     } finally {
       setUploadingPhoto(false);
       if (photoInputRef.current) photoInputRef.current.value = '';
@@ -62,7 +64,7 @@ export default function ProfilePage() {
     try {
       await removeProfilePhoto();
       await refresh();
-      toast('Profile photo removed');
+      toast(t('Profile photo removed'));
     } finally {
       setUploadingPhoto(false);
     }
@@ -86,7 +88,7 @@ export default function ProfilePage() {
       await refresh();
       setSaved(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setSaving(false);
     }
@@ -94,17 +96,17 @@ export default function ProfilePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Profile' }]} />
+      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Profile') }]} />
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Profile</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Manage your personal information.</p>
+        <h1 className="text-2xl font-bold text-foreground">{t('Profile')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t('Manage your personal information.')}</p>
       </div>
 
       <Card className="max-w-lg">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <IdBadgeIcon className="h-5 w-5 text-brand-blue" />
-            Personal information
+            {t('Personal information')}
           </CardTitle>
           <CardDescription>{user.email}</CardDescription>
         </CardHeader>
@@ -138,30 +140,30 @@ export default function ProfilePage() {
                 disabled={uploadingPhoto}
                 onClick={() => photoInputRef.current?.click()}
               >
-                {uploadingPhoto ? 'Uploading…' : 'Change photo'}
+                {uploadingPhoto ? t('Uploading…') : t('Change photo')}
               </Button>
               {user.photoUrl && (
                 <Button type="button" size="sm" variant="ghost" disabled={uploadingPhoto} onClick={handleRemovePhoto}>
-                  Remove
+                  {t('Remove')}
                 </Button>
               )}
             </div>
-            <p className="text-xs text-muted-foreground">PNG, JPEG or WebP, up to 2MB.</p>
+            <p className="text-xs text-muted-foreground">{t('PNG, JPEG or WebP, up to 2MB.')}</p>
             <UploadProgress active={uploadingPhoto} />
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <Label>
-            Full name
+            {t('Full name')}
             <Input required value={nom} onChange={(e) => setNom(e.target.value)} />
           </Label>
           <Label>
-            Role / title
-            <Input value={poste} onChange={(e) => setPoste(e.target.value)} placeholder="Developer, Designer…" />
+            {t('Role / title')}
+            <Input value={poste} onChange={(e) => setPoste(e.target.value)} placeholder={t('Developer, Designer…')} />
           </Label>
           <Label>
-            Short bio
+            {t('Short bio')}
             <textarea
               value={bio}
               onChange={(e) => setBio(e.target.value)}
@@ -171,25 +173,25 @@ export default function ProfilePage() {
           </Label>
 
           <div className="mt-2 border-t border-border pt-4">
-            <p className="text-sm font-semibold text-foreground">Team profile</p>
+            <p className="text-sm font-semibold text-foreground">{t('Team profile')}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Visible to everyone in your organisation, on your Members card.
+              {t('Visible to everyone in your organisation, on your Members card.')}
             </p>
           </div>
           <Label>
-            Hierarchy / reports to
+            {t('Hierarchy / reports to')}
             <Input
               value={hierarchie}
               onChange={(e) => setHierarchie(e.target.value)}
-              placeholder="e.g. Reports to the CTO"
+              placeholder={t('e.g. Reports to the CTO')}
             />
           </Label>
           <Label>
-            Birthday
+            {t('Birthday')}
             <Input type="date" value={dateAnniversaire} onChange={(e) => setDateAnniversaire(e.target.value)} />
           </Label>
           <Label>
-            What I like
+            {t('What I like')}
             <textarea
               value={aime}
               onChange={(e) => setAime(e.target.value)}
@@ -198,7 +200,7 @@ export default function ProfilePage() {
             />
           </Label>
           <Label>
-            What I don&apos;t like
+            {t('What I don\'t like')}
             <textarea
               value={naimePas}
               onChange={(e) => setNaimePas(e.target.value)}
@@ -208,20 +210,20 @@ export default function ProfilePage() {
           </Label>
 
           {error && <p className="text-sm text-status-review">{error}</p>}
-          {saved && <p className="text-sm text-status-validated">Profile updated.</p>}
+          {saved && <p className="text-sm text-status-validated">{t('Profile updated.')}</p>}
           <Button type="submit" disabled={saving} className="w-fit">
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? t('Saving…') : t('Save changes')}
           </Button>
         </form>
       </Card>
 
       <Card className="max-w-lg border-status-review/30">
-        <CardTitle className="text-status-review">Delete account</CardTitle>
+        <CardTitle className="text-status-review">{t('Delete account')}</CardTitle>
         <CardDescription className="mt-1">
-          Permanently deletes your account and your data. Organisations you own are deleted with it.
+          {t('Permanently deletes your account and your data. Organisations you own are deleted with it.')}
         </CardDescription>
         <Button variant="danger" className="mt-4 w-fit" onClick={() => setDeleteOpen(true)}>
-          Delete my account
+          {t('Delete my account')}
         </Button>
       </Card>
 

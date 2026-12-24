@@ -27,8 +27,10 @@ import { BUREAU_COLOR_KEYS, BUREAU_COLORS } from '@/lib/bureau-colors';
 import { useAuth } from '@/lib/auth-context';
 import { cn } from '@/lib/cn';
 import { getCached, setCached } from '@/lib/page-cache';
+import { useT } from '@/lib/i18n';
 
 export default function OfficeSettingsPage() {
+  const t = useT();
   const params = useParams<{ bureauId: string }>();
   const bureauId = params.bureauId;
   const router = useRouter();
@@ -96,7 +98,7 @@ export default function OfficeSettingsPage() {
       await load();
       setSaved(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setSaving(false);
     }
@@ -111,7 +113,7 @@ export default function OfficeSettingsPage() {
       await uploadBureauPhoto(bureauId, file);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed');
+      setError(err instanceof Error ? err.message : t('Upload failed'));
     } finally {
       setUploadingPhoto(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -148,7 +150,7 @@ export default function OfficeSettingsPage() {
       await deleteBureau(bureauId);
       router.push('/spaces');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
       setDeleting(false);
     }
   }
@@ -156,7 +158,7 @@ export default function OfficeSettingsPage() {
   if (!bureau) return <PageSkeleton />;
 
   if (!isManager) {
-    return <p className="text-sm text-muted-foreground">You don&apos;t have access to this page.</p>;
+    return <p className="text-sm text-muted-foreground">{t('You don\'t have access to this page.')}</p>;
   }
 
   const photoSrc = resolveAssetUrl(bureau.photoUrl);
@@ -165,29 +167,29 @@ export default function OfficeSettingsPage() {
     <div className="flex max-w-2xl flex-col gap-6">
       <Breadcrumbs
         items={[
-          { label: 'Dashboard', href: '/dashboard' },
-          { label: 'Spaces', href: '/spaces' },
+          { label: t('Dashboard'), href: '/dashboard' },
+          { label: t('Spaces'), href: '/spaces' },
           { label: bureau.nom, href: `/spaces/${bureauId}` },
-          { label: 'Settings' },
+          { label: t('Settings') },
         ]}
       />
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Space settings</h1>
+        <h1 className="text-2xl font-bold text-foreground">{t('Space settings')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{bureau.nom}</p>
       </div>
 
       <OfficeNav bureauId={bureauId} showSettings />
 
       <Card>
-        <CardTitle>Photo</CardTitle>
-        <CardDescription className="mt-1">Shown on the spaces list.</CardDescription>
+        <CardTitle>{t('Photo')}</CardTitle>
+        <CardDescription className="mt-1">{t('Shown on the spaces list.')}</CardDescription>
         <div className="mt-4 flex items-center gap-4">
           {photoSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={photoSrc} alt={bureau.nom} className="h-16 w-16 rounded-xl object-cover" />
           ) : (
             <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-surface-muted text-xs text-muted-foreground">
-              No photo
+              {t('No photo')}
             </div>
           )}
           <div className="flex gap-2">
@@ -198,11 +200,11 @@ export default function OfficeSettingsPage() {
               disabled={uploadingPhoto}
               onClick={() => fileInputRef.current?.click()}
             >
-              {uploadingPhoto ? 'Uploading…' : 'Upload photo'}
+              {uploadingPhoto ? t('Uploading…') : t('Upload photo')}
             </Button>
             {photoSrc && (
               <Button type="button" variant="ghost" size="sm" disabled={uploadingPhoto} onClick={handleRemovePhoto}>
-                Remove
+                {t('Remove')}
               </Button>
             )}
           </div>
@@ -214,20 +216,20 @@ export default function OfficeSettingsPage() {
             onChange={handlePhotoChange}
           />
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">PNG, JPEG or WebP, up to 2MB.</p>
+        <p className="mt-2 text-xs text-muted-foreground">{t('PNG, JPEG or WebP, up to 2MB.')}</p>
         <UploadProgress active={uploadingPhoto} />
       </Card>
 
       <Card>
         <form onSubmit={handleSave} className="flex flex-col gap-4">
           <Label>
-            Space name
+            {t('Space name')}
             <Input required value={nom} onChange={(e) => setNom(e.target.value)} />
           </Label>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Label>
-              Daily check-in time
+              {t('Daily check-in time')}
               <Input
                 type="time"
                 required
@@ -236,11 +238,11 @@ export default function OfficeSettingsPage() {
               />
             </Label>
             <Label>
-              Timezone
+              {t('Timezone')}
               <Input value={fuseauHoraire} onChange={(e) => setFuseauHoraire(e.target.value)} placeholder="UTC" />
             </Label>
             <Label>
-              Reminder delay (minutes)
+              {t('Reminder delay (minutes)')}
               <Input
                 type="number"
                 min={0}
@@ -256,12 +258,12 @@ export default function OfficeSettingsPage() {
                 onChange={(e) => setClassementFiabiliteVisible(e.target.checked)}
                 className="h-4 w-4 rounded border-border"
               />
-              Show reliability leaderboard to the team
+              {t('Show reliability leaderboard to the team')}
             </Label>
           </div>
 
           <div>
-            <p className="mb-2 text-sm font-medium text-foreground">Color</p>
+            <p className="mb-2 text-sm font-medium text-foreground">{t('Color')}</p>
             <div className="flex gap-2">
               {BUREAU_COLOR_KEYS.map((key) => (
                 <button
@@ -280,33 +282,32 @@ export default function OfficeSettingsPage() {
           </div>
 
           {error && <p className="text-sm text-status-review">{error}</p>}
-          {saved && <p className="text-sm text-status-validated">Settings saved.</p>}
+          {saved && <p className="text-sm text-status-validated">{t('Settings saved.')}</p>}
           <Button type="submit" disabled={saving} className="w-fit">
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? t('Saving…') : t('Save changes')}
           </Button>
         </form>
       </Card>
 
       {user?.roleGlobal === 'ADMIN' && (
         <Card className="border-status-review/30">
-          <CardTitle className="text-status-review">Alert status</CardTitle>
+          <CardTitle className="text-status-review">{t('Alert status')}</CardTitle>
           <CardDescription className="mt-1">
-            Flag this space as on alert or on fire: the card turns colored on the Spaces page and a
-            banner shows up when entering the space, for a set duration.
+            {t('Flag this space as on alert or on fire: the card turns colored on the Spaces page and a banner shows up when entering the space, for a set duration.')}
           </CardDescription>
 
           {bureau.niveauAlerte !== 'AUCUNE' && (
             <div
               className={`mt-4 rounded-lg px-3 py-2 text-sm font-medium text-white ${bureau.niveauAlerte === 'ROUGE' ? 'bg-status-review' : 'bg-status-declared'}`}
             >
-              {bureau.niveauAlerte === 'ROUGE' ? 'This space is on fire' : 'This space is on alert!'}
-              {bureau.alerteJusqua && ` (until ${new Date(bureau.alerteJusqua).toLocaleString()})`}
+              {bureau.niveauAlerte === 'ROUGE' ? t('This space is on fire') : t('This space is on alert!')}
+              {bureau.alerteJusqua && t(' (until {v})', { v: new Date(bureau.alerteJusqua).toLocaleString() })}
             </div>
           )}
 
           <div className="mt-4 flex flex-wrap items-end gap-3">
             <Label>
-              Days
+              {t('Days')}
               <Input
                 type="number"
                 min={0}
@@ -316,7 +317,7 @@ export default function OfficeSettingsPage() {
               />
             </Label>
             <Label>
-              Hours
+              {t('Hours')}
               <Input
                 type="number"
                 min={0}
@@ -326,14 +327,14 @@ export default function OfficeSettingsPage() {
               />
             </Label>
             <Button type="button" variant="warning" disabled={settingAlerte} onClick={() => handleSetAlerte('ORANGE')}>
-              Set to Orange
+              {t('Set to Orange')}
             </Button>
             <Button type="button" variant="danger" disabled={settingAlerte} onClick={() => handleSetAlerte('ROUGE')}>
-              Set to Red
+              {t('Set to Red')}
             </Button>
             {bureau.niveauAlerte !== 'AUCUNE' && (
               <Button type="button" variant="ghost" disabled={settingAlerte} onClick={() => handleSetAlerte('AUCUNE')}>
-                Clear alert
+                {t('Clear alert')}
               </Button>
             )}
           </div>
@@ -343,12 +344,12 @@ export default function OfficeSettingsPage() {
 
       {user?.roleGlobal === 'ADMIN' && (
         <Card className="border-status-review/30">
-          <CardTitle className="text-status-review">Danger zone</CardTitle>
+          <CardTitle className="text-status-review">{t('Danger zone')}</CardTitle>
           <CardDescription className="mt-1">
-            Deleting a space removes its projects, tasks and chat history permanently.
+            {t('Deleting a space removes its projects, tasks and chat history permanently.')}
           </CardDescription>
           <Button variant="danger" className="mt-4 w-fit" disabled={deleting} onClick={handleDelete}>
-            {deleting ? 'Deleting…' : 'Delete this space'}
+            {deleting ? t('Deleting…') : t('Delete this space')}
           </Button>
         </Card>
       )}

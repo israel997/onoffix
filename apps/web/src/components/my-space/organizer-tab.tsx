@@ -10,10 +10,12 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { createTache, getMyOrganizer, type OrganizerDetail, type PrioriteTache } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 
 const PRIORITES: PrioriteTache[] = ['BASSE', 'NORMALE', 'HAUTE', 'URGENTE'];
 
 export function OrganizerTab() {
+  const t = useT();
   const [organizer, setOrganizer] = useState<OrganizerDetail | null>(null);
   const [titre, setTitre] = useState('');
   const [description, setDescription] = useState('');
@@ -42,7 +44,7 @@ export function OrganizerTab() {
       setPriorite('NORMALE');
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setCreating(false);
     }
@@ -70,20 +72,20 @@ export function OrganizerTab() {
       <Card>
         <CardTitle className="flex items-center gap-2">
           <StickyNoteIcon className="h-5 w-5 text-brand-blue" />
-          Add a task manually
+          {t('Add a task manually')}
         </CardTitle>
-        <CardDescription className="mt-1">Skip the AI - add a task directly.</CardDescription>
+        <CardDescription className="mt-1">{t('Skip the AI - add a task directly.')}</CardDescription>
         <form onSubmit={handleCreateTache} className="mt-4 flex flex-col gap-3">
           <Label>
-            Title
+            {t('Title')}
             <Input required value={titre} onChange={(e) => setTitre(e.target.value)} />
           </Label>
           <Label>
-            Description (optional)
+            {t('Description (optional)')}
             <Input value={description} onChange={(e) => setDescription(e.target.value)} />
           </Label>
           <Label>
-            Priority
+            {t('Priority')}
             <select
               value={priorite}
               onChange={(e) => setPriorite(e.target.value as PrioriteTache)}
@@ -98,7 +100,7 @@ export function OrganizerTab() {
           </Label>
           {error && <p className="text-xs text-status-review">{error}</p>}
           <Button type="submit" size="sm" disabled={creating} className="w-fit">
-            {creating ? 'Adding…' : 'Add task'}
+            {creating ? t('Adding…') : t('Add task')}
           </Button>
         </form>
       </Card>

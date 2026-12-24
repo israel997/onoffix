@@ -20,10 +20,12 @@ import {
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { getCached, setCached } from '@/lib/page-cache';
+import { useT } from '@/lib/i18n';
 
 const DM_CONVERSATIONS_CACHE_KEY = 'dm-conversations';
 
 export default function ChatListPage() {
+  const t = useT();
   const router = useRouter();
   const { user } = useAuth();
   const [conversations, setConversations] = useState<DirectConversation[] | null>(
@@ -64,24 +66,24 @@ export default function ChatListPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Chat' }]} />
+      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Chat') }]} />
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Chat</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Your one-on-one conversations.</p>
+          <h1 className="text-2xl font-bold text-foreground">{t('Chat')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('Your one-on-one conversations.')}</p>
         </div>
-        <Button onClick={openPicker} aria-label={showPicker ? 'Cancel' : 'New message'} title={showPicker ? 'Cancel' : 'New message'}>
+        <Button onClick={openPicker} aria-label={showPicker ? t('Cancel') : t('New message')} title={showPicker ? t('Cancel') : t('New message')}>
           {showPicker ? '✕' : <PersonPlusIcon className="h-5 w-5" />}
         </Button>
       </div>
 
       {showPicker && (
         <Card>
-          <p className="mb-3 text-sm font-medium text-foreground">Start a conversation with…</p>
+          <p className="mb-3 text-sm font-medium text-foreground">{t('Start a conversation with…')}</p>
           {!members ? (
             <ListSkeleton rows={3} />
           ) : pickable.length === 0 ? (
-            <EmptyState>No other member in your organisation yet.</EmptyState>
+            <EmptyState>{t('No other member in your organisation yet.')}</EmptyState>
           ) : (
             <div className="flex flex-col divide-y divide-border">
               {pickable.map((m) => (
@@ -97,7 +99,7 @@ export default function ChatListPage() {
                     <p className="truncate text-xs text-muted-foreground">{m.email}</p>
                   </div>
                   {existingOtherIds.has(m.id) && (
-                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">Open existing →</span>
+                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">{t('Open existing →')}</span>
                   )}
                 </button>
               ))}
@@ -112,7 +114,7 @@ export default function ChatListPage() {
         </Card>
       ) : conversations.length === 0 ? (
         <Card>
-          <EmptyState>No conversation yet - start one above.</EmptyState>
+          <EmptyState>{t('No conversation yet - start one above.')}</EmptyState>
         </Card>
       ) : (
         <Card className="overflow-hidden !p-0">

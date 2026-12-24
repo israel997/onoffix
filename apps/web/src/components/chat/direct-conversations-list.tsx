@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Avatar } from '@/components/ui/avatar';
 import type { DirectConversation } from '@/lib/api';
 import { cn } from '@/lib/cn';
+import { useT } from '@/lib/i18n';
 
 export function formatConversationWhen(iso: string) {
   return new Date(iso).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -19,6 +20,7 @@ export function DirectConversationsList({
   activeId?: string;
   currentUserId?: string;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-col divide-y divide-border">
       {conversations.map((c) => (
@@ -38,7 +40,7 @@ export function DirectConversationsList({
             <p className={cn('truncate text-xs', c.unread ? 'font-medium text-foreground' : 'text-muted-foreground')}>
               {c.lastMessage
                 ? `${c.lastMessage.auteurId === currentUserId ? 'You: ' : ''}${c.lastMessage.contenu ?? (c.lastMessage.fichierNom ? `📎 ${c.lastMessage.fichierNom}` : '')}`
-                : 'No messages yet'}
+                : t('No messages yet')}
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1">

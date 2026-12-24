@@ -27,10 +27,12 @@ import {
   getPushSubscriptionState,
 } from '@/lib/push-notifications';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 const NOTIFICATIONS_CACHE_KEY = 'notifications-list';
 
 function PushToggle() {
+  const t = useT();
   const toast = useToast();
   const [state, setState] = useState<'unsupported' | 'subscribed' | 'not-subscribed' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,14 +49,14 @@ function PushToggle() {
       if (state === 'subscribed') {
         await disablePushNotifications();
         setState('not-subscribed');
-        toast('Push notifications disabled');
+        toast(t('Push notifications disabled'));
       } else {
         await enablePushNotifications();
         setState('subscribed');
-        toast('Push notifications enabled');
+        toast(t('Push notifications enabled'));
       }
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     } finally {
       setBusy(false);
     }
@@ -63,15 +65,15 @@ function PushToggle() {
   return (
     <Card className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p className="text-sm font-medium text-foreground">Push notifications</p>
+        <p className="text-sm font-medium text-foreground">{t('Push notifications')}</p>
         <CardDescription>
           {state === 'subscribed'
-            ? 'Enabled on this device - you get notified even when OOffix is closed.'
-            : 'Get notified on this device even when OOffix is closed.'}
+            ? t('Enabled on this device - you get notified even when OOffix is closed.')
+            : t('Get notified on this device even when OOffix is closed.')}
         </CardDescription>
       </div>
       <Button size="sm" variant={state === 'subscribed' ? 'secondary' : 'primary'} disabled={busy} onClick={toggle}>
-        {state === 'subscribed' ? 'Disable' : 'Enable'}
+        {state === 'subscribed' ? t('Disable') : t('Enable')}
       </Button>
     </Card>
   );
@@ -111,6 +113,7 @@ function formatWhen(iso: string) {
 }
 
 export default function NotificationsPage() {
+  const t = useT();
   const toast = useToast();
   const confirmDialog = useConfirm();
   const cached = getCached<AppNotification[]>(NOTIFICATIONS_CACHE_KEY);
@@ -161,26 +164,26 @@ export default function NotificationsPage() {
 
   async function handleDeleteAll() {
     const ok = await confirmDialog({
-      title: 'Delete all notifications?',
-      description: 'This cannot be undone.',
-      confirmLabel: 'Delete all',
+      title: t('Delete all notifications?'),
+      description: t('This cannot be undone.'),
+      confirmLabel: t('Delete all'),
       danger: true,
     });
     if (!ok) return;
     updateNotifications(() => []);
     await deleteAllNotifications();
-    toast('All notifications deleted');
+    toast(t('All notifications deleted'));
   }
 
   const unreadCount = notifications?.filter((n) => !n.lue).length ?? 0;
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Notifications' }]} />
+      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Notifications') }]} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Notifications</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Everything that happened, all in one place.</p>
+          <h1 className="text-2xl font-bold text-foreground">{t('Notifications')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('Everything that happened, all in one place.')}</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
@@ -192,19 +195,19 @@ export default function NotificationsPage() {
             >
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
-                  {c.label}
+                  {t(c.label)}
                 </option>
               ))}
             </select>
           </div>
           {unreadCount > 0 && (
             <Button variant="secondary" size="sm" onClick={handleMarkAllAsRead}>
-              Mark all as read
+              {t('Mark all as read')}
             </Button>
           )}
           {notifications && notifications.length > 0 && (
             <Button variant="danger" size="sm" onClick={handleDeleteAll}>
-              Delete all
+              {t('Delete all')}
             </Button>
           )}
         </div>
@@ -218,11 +221,11 @@ export default function NotificationsPage() {
         </Card>
       ) : notifications.length === 0 ? (
         <Card>
-          <CardDescription>No notifications yet.</CardDescription>
+          <CardDescription>{t('No notifications yet.')}</CardDescription>
         </Card>
       ) : notifications.filter((n) => matchesCategory(n, category)).length === 0 ? (
         <Card>
-          <CardDescription>No notification matches this filter.</CardDescription>
+          <CardDescription>{t('No notification matches this filter.')}</CardDescription>
         </Card>
       ) : (
         <Card className="overflow-hidden !p-0">
@@ -257,7 +260,7 @@ export default function NotificationsPage() {
                       }}
                       className="whitespace-nowrap text-xs font-medium text-brand-blue hover:underline"
                     >
-                      View →
+                      {t('View →')}
                     </Link>
                   )}
                   <button
@@ -265,8 +268,8 @@ export default function NotificationsPage() {
                       e.stopPropagation();
                       handleToggleRead(n);
                     }}
-                    aria-label={n.lue ? 'Mark as unread' : 'Mark as read'}
-                    title={n.lue ? 'Mark as unread' : 'Mark as read'}
+                    aria-label={n.lue ? t('Mark as unread') : t('Mark as read')}
+                    title={n.lue ? t('Mark as unread') : t('Mark as read')}
                     className={cn(n.lue ? 'text-muted-foreground hover:text-foreground' : 'text-brand-blue')}
                   >
                     {n.lue ? <MailOpenIcon className="h-4 w-4" /> : <MailIcon className="h-4 w-4" />}
@@ -276,8 +279,8 @@ export default function NotificationsPage() {
                       e.stopPropagation();
                       handleDelete(n);
                     }}
-                    aria-label="Delete notification"
-                    title="Delete notification"
+                    aria-label={t('Delete notification')}
+                    title={t('Delete notification')}
                     className="text-muted-foreground hover:text-status-review"
                   >
                     🗑

@@ -50,6 +50,7 @@ import {
   STATUT_TONE,
 } from '@/lib/tache-labels';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 const TITLE_MAX_CHARS = 28;
 
@@ -114,6 +115,7 @@ export function TaskItem({
   moveTargets?: { conversationId: string | null; nom: string }[];
   onChange: () => void;
 }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -219,9 +221,9 @@ export function TaskItem({
 
   async function handleDoneClick() {
     const ok = await confirmDialog({
-      title: 'Submit this task as done?',
-      description: 'This action is irreversible - your manager will be notified to review it.',
-      confirmLabel: 'Submit',
+      title: t('Submit this task as done?'),
+      description: t('This action is irreversible - your manager will be notified to review it.'),
+      confirmLabel: t('Submit'),
     });
     if (!ok) return;
     setShowCommentModal(true);
@@ -258,14 +260,14 @@ export function TaskItem({
               if (isChecked) run(() => reouvrirTache(tache.id), 'Task reopened');
               else completePersonalTask();
             }}
-            aria-label="Mark task as done"
+            aria-label={t('Mark task as done')}
             className="mt-0.5 h-4 w-4 shrink-0 rounded accent-brand-blue"
           />
         )}
         {!isPersonal && (
           <button
             onClick={() => setOpen((o) => !o)}
-            aria-label={open ? 'Collapse task' : 'Expand task'}
+            aria-label={open ? t('Collapse task') : t('Expand task')}
             className="mt-1 shrink-0 text-muted-foreground hover:text-foreground"
           >
             <ChevronIcon className={`h-3 w-3 transition-transform ${open ? 'rotate-90' : ''}`} />
@@ -299,7 +301,7 @@ export function TaskItem({
                 </span>
               </Link>
             ) : (
-              <Badge tone="neutral">Unassigned</Badge>
+              <Badge tone="neutral">{t('Unassigned')}</Badge>
             ))}
           {!isPersonal &&
             tache.coAssignes.map((c) => (
@@ -317,16 +319,16 @@ export function TaskItem({
                 )}
               </span>
             ))}
-          <Badge tone={STATUT_TONE[tache.statut]}>{STATUT_LABEL[tache.statut]}</Badge>
-          {tache.viaAssistant && <Badge tone="neutral">via {tache.viaAssistant}</Badge>}
+          <Badge tone={STATUT_TONE[tache.statut]}>{t(STATUT_LABEL[tache.statut])}</Badge>
+          {tache.viaAssistant && <Badge tone="neutral">{t('via {viaAssistant}', { viaAssistant: tache.viaAssistant })}</Badge>}
           {tache.sante !== 'NORMAL' && (
-            <Badge tone={SANTE_TONE[tache.sante]}>{SANTE_LABEL[tache.sante]}</Badge>
+            <Badge tone={SANTE_TONE[tache.sante]}>{t(SANTE_LABEL[tache.sante])}</Badge>
           )}
           {expanded && !isPersonal && (
             <button
               onClick={() => setShowDetail(true)}
-              aria-label="View task details"
-              title="View task details"
+              aria-label={t('View task details')}
+              title={t('View task details')}
               className="rounded px-1 text-status-review hover:opacity-75"
             >
               <InfoIcon className="h-4 w-4" />
@@ -336,13 +338,13 @@ export function TaskItem({
             <button
               onClick={async () => {
                 const ok = await confirmDialog({
-                  title: `Duplicate "${tache.titre}"?`,
-                  confirmLabel: 'Duplicate',
+                  title: t('Duplicate "{titre}"?', { titre: tache.titre }),
+                  confirmLabel: t('Duplicate'),
                 });
                 if (ok) run(() => dupliquerTache(tache.id), 'Task duplicated');
               }}
-              aria-label="Duplicate task"
-              title="Duplicate task"
+              aria-label={t('Duplicate task')}
+              title={t('Duplicate task')}
               className="rounded px-1 text-muted-foreground hover:text-foreground"
             >
               <CopyIcon className="h-4 w-4" />
@@ -351,8 +353,8 @@ export function TaskItem({
           {expanded && isManager && (
             <button
               onClick={() => setEditing(true)}
-              aria-label="Edit task"
-              title="Edit task"
+              aria-label={t('Edit task')}
+              title={t('Edit task')}
               className="rounded px-1 text-muted-foreground hover:text-foreground"
             >
               <PencilIcon className="h-4 w-4" />
@@ -362,15 +364,15 @@ export function TaskItem({
             <button
               onClick={async () => {
                 const ok = await confirmDialog({
-                  title: `Delete "${tache.titre}"?`,
-                  description: 'This cannot be undone.',
-                  confirmLabel: 'Delete',
+                  title: t('Delete "{titre}"?', { titre: tache.titre }),
+                  description: t('This cannot be undone.'),
+                  confirmLabel: t('Delete'),
                   danger: true,
                 });
                 if (ok) run(() => deleteTache(tache.id), 'Task deleted');
               }}
-              aria-label="Delete task"
-              title="Delete task"
+              aria-label={t('Delete task')}
+              title={t('Delete task')}
               className="rounded px-1 text-muted-foreground hover:text-status-review"
             >
               🗑
@@ -390,21 +392,21 @@ export function TaskItem({
               dessous remontent d'une carte à l'autre selon ce qu'il y a à montrer ici. */}
           <div className="flex min-h-4 flex-wrap items-center gap-x-2 gap-y-1 pl-6 text-xs text-muted-foreground">
             {isPersonal && (
-              <span className="truncate">{tache.assigneA ? tache.assigneA.nom : 'Unassigned'}</span>
+              <span className="truncate">{tache.assigneA ? tache.assigneA.nom : t('Unassigned')}</span>
             )}
             {tache.priorite !== 'NORMALE' && (
               <Badge tone={PRIORITE_TONE[tache.priorite]}>{tache.priorite}</Badge>
             )}
             {tache.statut === 'EN_COURS' && activeSession && (
               <span>
-                running <LiveTimer since={activeSession.debut} />
+                {t('running')}{' '}<LiveTimer since={activeSession.debut} />
               </span>
             )}
             {tache.statut === 'EN_COURS' && !activeSession && (
-              <span className="font-medium text-status-declared">paused</span>
+              <span className="font-medium text-status-declared">{t('paused')}</span>
             )}
             {tache.commentaireDeclaration && (
-              <span className="truncate italic">&quot;{tache.commentaireDeclaration}&quot;</span>
+              <span className="truncate italic">{t('"{commentaireDeclaration}"', { commentaireDeclaration: tache.commentaireDeclaration })}</span>
             )}
           </div>
 
@@ -420,8 +422,8 @@ export function TaskItem({
                   variant="plain"
                   className="text-brand-blue"
                   disabled={busy}
-                  aria-label="Accept task"
-                  title="Accept - take on this task"
+                  aria-label={t('Accept task')}
+                  title={t('Accept - take on this task')}
                   onClick={() => run(() => accepterTache(tache.id), 'Task accepted')}
                 >
                   <DoubleCheckIcon className="h-4 w-4" />
@@ -433,8 +435,8 @@ export function TaskItem({
                   variant="plain"
                   className="text-status-validated"
                   disabled={busy}
-                  aria-label="Start task"
-                  title="Start - begin working and start the timer"
+                  aria-label={t('Start task')}
+                  title={t('Start - begin working and start the timer')}
                   onClick={() => run(() => demarrerTache(tache.id), 'Task started')}
                 >
                   <RocketIcon className="h-4 w-4" />
@@ -446,8 +448,8 @@ export function TaskItem({
                   variant="plain"
                   className="text-status-validated"
                   disabled={busy}
-                  aria-label="Resubmit task"
-                  title="Resubmit - start working on it again"
+                  aria-label={t('Resubmit task')}
+                  title={t('Resubmit - start working on it again')}
                   onClick={() => run(() => demarrerTache(tache.id), 'Task restarted')}
                 >
                   <RocketIcon className="h-4 w-4" />
@@ -459,8 +461,8 @@ export function TaskItem({
                   variant="plain"
                   className="text-status-declared"
                   disabled={busy}
-                  aria-label="Take a break"
-                  title="Break - pause the timer"
+                  aria-label={t('Take a break')}
+                  title={t('Break - pause the timer')}
                   onClick={() => run(() => pauserTache(tache.id), 'Task paused')}
                 >
                   <HandStopIcon className="h-4 w-4" />
@@ -472,8 +474,8 @@ export function TaskItem({
                   variant="plain"
                   className="text-indigo-600"
                   disabled={busy}
-                  aria-label="Resume task"
-                  title="Resume - restart the timer"
+                  aria-label={t('Resume task')}
+                  title={t('Resume - restart the timer')}
                   onClick={() => run(() => reprendreTache(tache.id), 'Task resumed')}
                 >
                   <HandStopIcon className="h-4 w-4" />
@@ -485,8 +487,8 @@ export function TaskItem({
                   variant="plain"
                   className="text-status-validated"
                   disabled={busy}
-                  aria-label="Mark as done"
-                  title="Done - mark as complete"
+                  aria-label={t('Mark as done')}
+                  title={t('Done - mark as complete')}
                   onClick={handleDoneClick}
                 >
                   <FlagIcon className="h-4 w-4" />
@@ -497,8 +499,8 @@ export function TaskItem({
                   size="icon"
                   variant="plain"
                   className="text-status-review"
-                  aria-label="Report a problem"
-                  title="Report a problem - flag what's blocking this task"
+                  aria-label={t('Report a problem')}
+                  title={t('Report a problem - flag what\'s blocking this task')}
                   onClick={() => {
                     setFocusReport(true);
                     setShowDetail(true);
@@ -514,7 +516,7 @@ export function TaskItem({
                   disabled={busy}
                   onClick={() => run(() => accepterTache(tache.id), 'Task accepted')}
                 >
-                  Accept
+                  {t('Accept')}
                 </Button>
               )}
               {isAnyAssignee && tache.assigneAId && tache.statut !== 'VALIDE' && (
@@ -523,8 +525,8 @@ export function TaskItem({
                   variant="plain"
                   className="text-status-declared"
                   disabled={busy}
-                  aria-label="Return task"
-                  title="Return - send it back to whoever assigned it"
+                  aria-label={t('Return task')}
+                  title={t('Return - send it back to whoever assigned it')}
                   onClick={() => run(() => retournerTache(tache.id), 'Task returned')}
                 >
                   <ReturnIcon className="h-4 w-4" />
@@ -532,7 +534,7 @@ export function TaskItem({
               )}
               {!tache.assigneAId && isManager && (
                 <SearchableSelect
-                  placeholder="Assign to…"
+                  placeholder={t('Assign to…')}
                   disabled={busy}
                   options={assignableMembres.map((m) => ({ value: m.user.id, label: m.user.nom }))}
                   onSelect={(userId) => run(() => assignerTache(tache.id, userId), 'Task assigned')}
@@ -540,7 +542,7 @@ export function TaskItem({
               )}
               {isManager && moveTargets && moveTargets.length > 0 && (
                 <SearchableSelect
-                  placeholder="Move to…"
+                  placeholder={t('Move to…')}
                   disabled={busy}
                   options={moveTargets.map((g) => ({
                     value: g.conversationId ?? '__none__',
@@ -569,19 +571,19 @@ export function TaskItem({
             setEditing(false);
           }}
         >
-          <h2 className="text-lg font-bold text-foreground">Edit task</h2>
+          <h2 className="text-lg font-bold text-foreground">{t('Edit task')}</h2>
           <div className="mt-4 flex flex-col gap-3">
             <Label>
-              Title
+              {t('Title')}
               <Input value={titre} onChange={(e) => setTitre(e.target.value)} />
             </Label>
             <Label>
-              Description
+              {t('Description')}
               <Input value={description} onChange={(e) => setDescription(e.target.value)} />
             </Label>
             <div className="grid grid-cols-2 gap-3">
               <Label>
-                Priority
+                {t('Priority')}
                 <select
                   value={priorite}
                   onChange={(e) => setPriorite(e.target.value as PrioriteTache)}
@@ -595,7 +597,7 @@ export function TaskItem({
                 </select>
               </Label>
               <Label>
-                Estimated time (hours)
+                {t('Estimated time (hours)')}
                 <Input
                   type="number"
                   min="0"
@@ -608,11 +610,11 @@ export function TaskItem({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Label>
-                Assigned date
+                {t('Assigned date')}
                 <Input type="date" value={dateCible} onChange={(e) => setDateCible(e.target.value)} />
               </Label>
               <Label>
-                Due date
+                {t('Due date')}
                 <Input
                   type="datetime-local"
                   value={dateEcheance}
@@ -622,14 +624,14 @@ export function TaskItem({
             </div>
             {!isPersonal && (
               <Label>
-                Assigned to
+                {t('Assigned to')}
                 <select
                   value={assigneeId}
                   onChange={(e) => setAssigneeId(e.target.value)}
                   className={selectClass}
                 >
                   <option value="" disabled>
-                    Unassigned
+                    {t('Unassigned')}
                   </option>
                   {assignableMembres.map((m) => (
                     <option key={m.user.id} value={m.user.id}>
@@ -641,7 +643,7 @@ export function TaskItem({
             )}
             {!isPersonal && (
               <div className="flex flex-col gap-1.5">
-                <Label>Co-assigned</Label>
+                <Label>{t('Co-assigned')}</Label>
                 {tache.coAssignes.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {tache.coAssignes.map((c) => (
@@ -665,7 +667,7 @@ export function TaskItem({
                   </div>
                 )}
                 <SearchableSelect
-                  placeholder="Add co-assignee…"
+                  placeholder={t('Add co-assignee…')}
                   disabled={busy}
                   options={assignableMembres
                     .filter(
@@ -679,16 +681,16 @@ export function TaskItem({
               </div>
             )}
             <Label>
-              Alert (independent of status)
+              {t('Alert (independent of status)')}
               {tache.alerteA ? (
                 <div className="flex items-center justify-between rounded-lg border border-status-review px-3 py-2 text-sm">
-                  <span className="text-muted-foreground">Alert armed</span>
+                  <span className="text-muted-foreground">{t('Alert armed')}</span>
                   <button
                     type="button"
                     onClick={() => run(() => cancelTacheAlerte(tache.id), 'Alert cancelled')}
                     className="text-xs font-medium text-status-review hover:opacity-75"
                   >
-                    Cancel
+                    {t('Cancel')}
                   </button>
                 </div>
               ) : (
@@ -697,7 +699,7 @@ export function TaskItem({
                   min="1"
                   value={alerteMinutes}
                   onChange={(e) => setAlerteMinutes(e.target.value)}
-                  placeholder="Minutes, e.g. 20"
+                  placeholder={t('Minutes, e.g. 20')}
                   className="!border-status-review"
                 />
               )}
@@ -705,7 +707,7 @@ export function TaskItem({
             {error && <p className="text-xs text-status-review">{error}</p>}
             <div className="flex gap-2">
               <Button size="sm" disabled={busy} onClick={handleSaveEdit}>
-                Save
+                {t('Save')}
               </Button>
               <Button
                 size="sm"
@@ -716,7 +718,7 @@ export function TaskItem({
                   setEditing(false);
                 }}
               >
-                Cancel
+                {t('Cancel')}
               </Button>
             </div>
           </div>
@@ -739,9 +741,9 @@ export function TaskItem({
 
       {showCommentModal && (
         <Modal onClose={() => submitDone(undefined)}>
-          <h2 className="text-lg font-bold text-foreground">Add a comment?</h2>
+          <h2 className="text-lg font-bold text-foreground">{t('Add a comment?')}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Would you like to add a comment to this task before submitting it?
+            {t('Would you like to add a comment to this task before submitting it?')}
           </p>
           <textarea
             autoFocus
@@ -749,20 +751,20 @@ export function TaskItem({
             onChange={(e) => setCommentDraft(e.target.value.slice(0, 150))}
             maxLength={150}
             rows={3}
-            placeholder="Optional comment…"
+            placeholder={t('Optional comment…')}
             className="mt-3 w-full resize-none rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-brand-blue"
           />
           <p className="mt-1 text-right text-xs text-muted-foreground">{commentDraft.length}/150</p>
           <div className="mt-3 flex justify-end gap-2">
             <Button variant="secondary" disabled={busy} onClick={() => submitDone(undefined)}>
-              No
+              {t('No')}
             </Button>
             <Button
               variant="success"
               disabled={busy || !commentDraft.trim()}
               onClick={() => submitDone(commentDraft.trim())}
             >
-              Add Comment
+              {t('Add Comment')}
             </Button>
           </div>
         </Modal>

@@ -33,16 +33,18 @@ import {
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { getCached, setCached } from '@/lib/page-cache';
+import { useT } from '@/lib/i18n';
 
 function EvolutionCharts({ data }: { data: EvolutionPoint[] }) {
-  if (data.length === 0) return <EmptyState>No data for this range.</EmptyState>;
+  const t = useT();
+  if (data.length === 0) return <EmptyState>{t('No data for this range.')}</EmptyState>;
   const rows = data.map((p) => ({ ...p, label: formatDay(p.date) }));
   return (
     <div className="grid gap-6 sm:grid-cols-2">
       {(
         [
-          { key: 'tachesValidees', title: 'Tasks completed', color: '#16a34a' },
-          { key: 'heures', title: 'Hours worked', color: '#0b63f6' },
+          { key: 'tachesValidees', title: t('Tasks completed'), color: '#16a34a' },
+          { key: 'heures', title: t('Hours worked'), color: '#0b63f6' },
         ] as const
       ).map(({ key, title, color }) => (
         <div key={key}>
@@ -77,6 +79,7 @@ function daysAgo(n: number) {
 }
 
 export default function PerformancePage() {
+  const t = useT();
   const { user } = useAuth();
   const isAdmin = user?.roleGlobal === 'ADMIN';
 
@@ -203,19 +206,19 @@ export default function PerformancePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Performance' }]} />
+      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Performance') }]} />
       <div>
         <h1 className="flex items-center gap-2.5 text-2xl font-bold text-foreground">
           <ChartIcon className="h-6 w-6 text-brand-blue" />
-          Performance
+          {t('Performance')}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">Track progress over any period.</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t('Track progress over any period.')}</p>
       </div>
 
       <Card>
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-            From
+            {t('From')}
             <input
               type="date"
               value={from}
@@ -225,7 +228,7 @@ export default function PerformancePage() {
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-            To
+            {t('To')}
             <input
               type="date"
               value={to}
@@ -236,18 +239,18 @@ export default function PerformancePage() {
           </label>
           <div className="flex gap-1.5">
             <Button type="button" size="sm" variant="secondary" onClick={() => setRange(0)}>
-              Today
+              {t('Today')}
             </Button>
             <Button type="button" size="sm" variant="secondary" onClick={() => setRange(6)}>
-              7 days
+              {t('7 days')}
             </Button>
             <Button type="button" size="sm" variant="secondary" onClick={() => setRange(29)}>
-              30 days
+              {t('30 days')}
             </Button>
           </div>
           {isAdmin && members && (
             <label className="ml-auto flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-              Member
+              {t('Member')}
               <select
                 value={targetUserId ?? ''}
                 onChange={(e) => setTargetUserId(e.target.value)}
@@ -278,41 +281,41 @@ export default function PerformancePage() {
         </Card>
       ) : (
         <Card>
-          <CardTitle>Stats</CardTitle>
+          <CardTitle>{t('Stats')}</CardTitle>
           <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-4">
             <div>
               <p className="text-lg font-bold text-foreground">{stats.tachesAssignees}</p>
-              <p className="text-xs text-muted-foreground">Tasks assigned</p>
+              <p className="text-xs text-muted-foreground">{t('Tasks assigned')}</p>
             </div>
             <div>
               <p className="text-lg font-bold text-status-validated">{stats.tachesValidees}</p>
-              <p className="text-xs text-muted-foreground">Completed</p>
+              <p className="text-xs text-muted-foreground">{t('Completed')}</p>
             </div>
             <div>
               <p className="text-lg font-bold text-status-declared">{stats.tachesARevoir}</p>
-              <p className="text-xs text-muted-foreground">Needs rework</p>
+              <p className="text-xs text-muted-foreground">{t('Needs rework')}</p>
             </div>
             <div>
               <p className="text-lg font-bold text-foreground">{stats.heuresTravaillees}h</p>
-              <p className="text-xs text-muted-foreground">Hours worked</p>
+              <p className="text-xs text-muted-foreground">{t('Hours worked')}</p>
             </div>
             <div>
               <p className="text-lg font-bold text-foreground">
                 {stats.respectDeadlines === null ? '-' : `${stats.respectDeadlines}%`}
               </p>
-              <p className="text-xs text-muted-foreground">Deadlines met</p>
+              <p className="text-xs text-muted-foreground">{t('Deadlines met')}</p>
             </div>
             <div>
               <p className="text-lg font-bold text-status-review">{stats.blocagesRencontres}</p>
-              <p className="text-xs text-muted-foreground">Blockers</p>
+              <p className="text-xs text-muted-foreground">{t('Blockers')}</p>
             </div>
           </div>
         </Card>
       )}
 
       <Card>
-        <CardTitle>Evolution</CardTitle>
-        <p className="mb-3 mt-1 text-xs text-muted-foreground">Day-by-day, over the selected range.</p>
+        <CardTitle>{t('Evolution')}</CardTitle>
+        <p className="mb-3 mt-1 text-xs text-muted-foreground">{t('Day-by-day, over the selected range.')}</p>
         {evolution === null ? (
           <Skeleton className="h-44 w-full" />
         ) : (
@@ -322,9 +325,9 @@ export default function PerformancePage() {
 
       {isAdmin && bureauId && (
         <Card>
-          <CardTitle>Space evolution</CardTitle>
+          <CardTitle>{t('Space evolution')}</CardTitle>
           <p className="mb-3 mt-1 text-xs text-muted-foreground">
-            Selected space, day-by-day over the range.
+            {t('Selected space, day-by-day over the range.')}
           </p>
           {bureauEvolution === null ? (
             <Skeleton className="h-44 w-full" />
@@ -335,7 +338,7 @@ export default function PerformancePage() {
       )}
 
       <Card>
-        <CardTitle>Daily activity</CardTitle>
+        <CardTitle>{t('Daily activity')}</CardTitle>
         {journal === null ? (
           <div className="mt-3 flex flex-col gap-3">
             {[0, 1, 2].map((i) => (
@@ -364,17 +367,17 @@ export default function PerformancePage() {
                     <span
                       className={jour.taches.length > 0 ? 'font-semibold text-status-validated' : 'text-muted-foreground'}
                     >
-                      {jour.taches.length} task{jour.taches.length === 1 ? '' : 's'}
+                      {t('{length} task', { length: jour.taches.length })}{jour.taches.length === 1 ? '' : 's'}
                     </span>
                   </button>
                   {open && (
                     <div className="flex flex-col gap-1 pb-3 pl-5">
                       {jour.taches.length === 0 ? (
-                        <p className="text-xs text-muted-foreground">Nothing completed this day.</p>
+                        <p className="text-xs text-muted-foreground">{t('Nothing completed this day.')}</p>
                       ) : (
-                        jour.taches.map((t) => (
-                          <p key={t.id} className="text-sm text-foreground">
-                            {t.titre}
+                        jour.taches.map((tk) => (
+                          <p key={tk.id} className="text-sm text-foreground">
+                            {tk.titre}
                           </p>
                         ))
                       )}
@@ -390,7 +393,7 @@ export default function PerformancePage() {
       {officeOptions && officeOptions.length > 0 && (
         <Card>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle>Reliability leaderboard</CardTitle>
+            <CardTitle>{t('Reliability leaderboard')}</CardTitle>
             {officeOptions.length > 1 && (
               <select
                 value={bureauId ?? ''}
@@ -418,7 +421,7 @@ export default function PerformancePage() {
               ))}
             </div>
           ) : classement.length === 0 ? (
-            <EmptyState>No data for this period.</EmptyState>
+            <EmptyState>{t('No data for this period.')}</EmptyState>
           ) : (
             <div className="mt-3 flex flex-col divide-y divide-border">
               {classement.map((entry, index) => (
@@ -431,10 +434,10 @@ export default function PerformancePage() {
                   </span>
                   <span className="flex items-center gap-4 text-xs text-muted-foreground">
                     <span className="font-semibold text-foreground">
-                      {entry.tachesValidees} completed
+                      {t('{tachesValidees} completed', { tachesValidees: entry.tachesValidees })}
                     </span>
                     <span>
-                      {entry.respectDeadlines === null ? '-' : `${entry.respectDeadlines}% on time`}
+                      {entry.respectDeadlines === null ? '-' : t('{respectDeadlines}% on time', { respectDeadlines: entry.respectDeadlines })}
                     </span>
                   </span>
                 </div>

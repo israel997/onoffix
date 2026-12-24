@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { assignerTache, getBureau, type AlerteTache, type Membre } from '@/lib/api';
 import { useToast } from '@/lib/toast-context';
+import { useT } from '@/lib/i18n';
 
 const RAISON_LABEL: Record<AlerteTache['raisons'][number], string> = {
   A_RISQUE: 'At risk',
@@ -47,6 +48,7 @@ export function AlertTaskRow({
   currentUserId: string;
   onReassigned: () => void;
 }) {
+  const t = useT();
   const toast = useToast();
   const [reassigning, setReassigning] = useState(false);
   const [bureauMembres, setBureauMembres] = useState<Membre[] | null>(null);
@@ -65,11 +67,11 @@ export function AlertTaskRow({
     setSubmitting(true);
     try {
       await assignerTache(tache.id, userId);
-      toast(`Reassigned "${tache.titre}"`);
+      toast(t('Reassigned "{titre}"', { titre: tache.titre }));
       setReassigning(false);
       onReassigned();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -83,9 +85,9 @@ export function AlertTaskRow({
         <div>
           <p className="text-sm font-medium text-foreground">{tache.titre}</p>
           <p className="text-xs text-muted-foreground">
-            {tache.projet.bureau ? tache.projet.bureau.nom : 'Personal'}
+            {tache.projet.bureau ? tache.projet.bureau.nom : t('Personal')}
             {tache.assigneA && ` · ${tache.assigneA.nom}`}
-            {tache.dateEcheance && ` · Due ${formatDate(tache.dateEcheance)}`}
+            {tache.dateEcheance && t(' · Due {date}', { date: formatDate(tache.dateEcheance) })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -98,45 +100,45 @@ export function AlertTaskRow({
                   : 'declared'
               }
             >
-              {RAISON_LABEL[raison]}
+              {t(RAISON_LABEL[raison])}
             </Badge>
           ))}
         </div>
       </div>
 
       {tache.blocages.length > 0 && tache.blocages[0].cause && (
-        <p className="text-xs text-status-review">Blocked: {tache.blocages[0].cause}</p>
+        <p className="text-xs text-status-review">{t('Blocked: {cause}', { cause: tache.blocages[0].cause })}</p>
       )}
 
       {tache.raisons.includes('TEMPS_DEPASSE') &&
         tache.dureeEstimeeMinutes != null &&
         tache.tempsReelMinutesActuel != null && (
           <p className="text-xs font-medium text-status-review">
-            Over the estimated time by{' '}
+            {t('Over the estimated time by')}{' '}
             <OvershootCounter
               baseMinutes={tache.tempsReelMinutesActuel - tache.dureeEstimeeMinutes}
               live={tache.sessionActive}
             />{' '}
-            and counting.
+            {t('and counting.')}
           </p>
         )}
 
       <div className="flex flex-wrap items-center gap-2">
         <Link href={tache.lien}>
           <Button variant="ghost" size="sm">
-            View
+            {t('View')}
           </Button>
         </Link>
         {canContact && (
           <a href={`mailto:${tache.assigneA?.email}`}>
             <Button variant="ghost" size="sm">
-              Contact
+              {t('Contact')}
             </Button>
           </a>
         )}
         {tache.peutReassigner && !reassigning && (
           <Button variant="ghost" size="sm" onClick={openReassign}>
-            Reassign
+            {t('Reassign')}
           </Button>
         )}
         {reassigning && (
@@ -148,7 +150,7 @@ export function AlertTaskRow({
             className="h-8 rounded-lg border border-border bg-surface px-2 text-xs"
           >
             <option value="" disabled>
-              {bureauMembres ? 'Assign to…' : 'Loading…'}
+              {bureauMembres ? t('Assign to…') : t('Loading…')}
             </option>
             {bureauMembres?.map((m) => (
               <option key={m.user.id} value={m.user.id}>
