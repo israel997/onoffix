@@ -32,7 +32,10 @@ export async function enablePushNotifications() {
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') throw new Error('Permission refused');
 
-  const registration = await navigator.serviceWorker.register('/sw.js');
+  await navigator.serviceWorker.register('/sw.js');
+  // S'abonner seulement une fois le service worker actif : juste après register(),
+  // il peut encore être en installation (« no active Service Worker », surtout Android).
+  const registration = await navigator.serviceWorker.ready;
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
