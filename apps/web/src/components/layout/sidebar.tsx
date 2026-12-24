@@ -17,7 +17,7 @@ import {
   IdBadgeIcon,
   MailIcon,
   MasterKeyIcon,
-  SatelliteIcon,
+  PlugIcon,
   WallCalendarIcon,
 } from '@/components/icons/office-icons';
 import { getUnreadDirectMessagesCount, getUnreadNotificationsCount } from '@/lib/api';
@@ -47,7 +47,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Calendar', href: '/calendar', available: true, icon: WallCalendarIcon },
   { label: 'Reporting', href: '/reporting', available: true, icon: ChartIcon },
   { label: 'Personal', href: '/personal', available: true, icon: BriefcaseIcon },
-  { label: 'Connect to Claude', href: '/claude', available: true, icon: SatelliteIcon },
+  { label: 'Connect to Claude', href: '/claude', available: true, icon: PlugIcon },
   { label: 'Organisation settings', href: '/settings', available: true, adminOnly: true, icon: MasterKeyIcon },
   { label: 'Profile', href: '/profile', available: true, icon: IdBadgeIcon },
   { label: 'Platform admin', href: '/admin', available: true, superAdminOnly: true, icon: DeskLampIcon },

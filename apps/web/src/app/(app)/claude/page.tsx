@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircleIcon, CheckIcon, CopyIcon, SatelliteIcon } from '@/components/icons/office-icons';
+import { CheckCircleIcon, CheckIcon, CopyIcon, PlugIcon } from '@/components/icons/office-icons';
 import { Badge } from '@/components/ui/badge';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Button } from '@/components/ui/button';
@@ -103,7 +103,7 @@ export default function ConnectClaudePage() {
       <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Connect to Claude' }]} />
       <div>
         <h1 className="flex items-center gap-2.5 text-2xl font-bold text-foreground">
-          <SatelliteIcon className="h-6 w-6 text-brand-blue" />
+          <PlugIcon className="h-6 w-6 text-brand-blue" />
           Connect to Claude
           {connected && <Badge tone="validated">Connected</Badge>}
         </h1>

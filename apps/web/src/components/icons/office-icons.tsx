@@ -756,3 +756,14 @@ export function BookIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/** Fiche électrique : « connecter » (connecteur Claude). */
+export function PlugIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <path d="M9 2.5v4.5M15 2.5v4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M6 7h12v3.5a6 6 0 0 1-12 0z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M12 16.5v5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}

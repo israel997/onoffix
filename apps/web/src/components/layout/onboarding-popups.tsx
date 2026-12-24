@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { BellIcon, BookIcon, SatelliteIcon } from '@/components/icons/office-icons';
+import { BellIcon, BookIcon, PlugIcon } from '@/components/icons/office-icons';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { getClaudeConnections } from '@/lib/api';
@@ -113,19 +113,31 @@ export function OnboardingPopups() {
   if (step === 'claude') {
     return (
       <Modal onClose={snoozeClaude}>
-        <div className="flex flex-col items-center gap-4 text-center">
-          <SatelliteIcon className="h-9 w-9 text-brand-blue" />
+        <div className="flex flex-col items-center gap-5 text-center">
+          <div className="relative mt-2 flex h-20 w-20 items-center justify-center">
+            <span className="animate-halo-pulse absolute inset-0 rounded-full bg-brand-blue/25" />
+            <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-brand-blue-light">
+              <BellIcon className="animate-bell-ring h-10 w-10 text-brand-blue" />
+            </span>
+            <span className="animate-badge-breathe absolute -right-3 -top-1 rounded-full bg-status-review px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
+              New
+            </span>
+          </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-blue">New</p>
-            <h2 className="mt-1 text-lg font-bold text-foreground">Connect OOffix to Claude</h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Create, assign and move your tasks forward just by asking Claude. It takes one
-              minute to set up.
+            <h2 className="text-xl font-bold text-foreground">Connect OOffix to Claude</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Just ask, and Claude creates, assigns and moves your tasks forward in OOffix. Set up
+              in one minute.
             </p>
+          </div>
+          <div className="w-full rounded-lg border border-border bg-surface-muted px-4 py-3 text-left text-sm text-foreground">
+            <span className="text-muted-foreground">Try: </span>
+            &ldquo;Create an urgent task for Marc in the Sales space, due Friday&rdquo;
           </div>
           <div className="flex w-full flex-col gap-2 sm:flex-row">
             <Button className="flex-1" onClick={connectClaude}>
-              Connect
+              <PlugIcon className="h-4 w-4" />
+              Connect now
             </Button>
             <Button variant="secondary" className="flex-1" onClick={snoozeClaude}>
               Later
