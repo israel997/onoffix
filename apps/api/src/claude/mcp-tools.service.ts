@@ -35,7 +35,6 @@ type Task = Record<string, unknown> & {
   dateEcheance?: Date | null;
   assigneA?: { id: string; nom: string } | null;
   projet?: { nom?: string; bureau?: { id: string; nom: string } | null } | null;
-  viaClaude?: boolean;
 };
 
 /** Forme compacte d'une tâche, pour ne pas noyer Claude sous les champs internes. */
@@ -470,7 +469,7 @@ export class McpToolsService {
           }
           const task = await this.prisma.tache.update({
             where: { id: created.id },
-            data: { viaClaude: true },
+            data: { viaAssistant: principal.assistant },
             include: {
               assigneA: { select: { id: true, nom: true } },
               projet: { select: { nom: true, bureau: { select: { id: true, nom: true } } } },

@@ -8,13 +8,29 @@ const ACCESS_TTL_S = 60 * 60;
 const REFRESH_TTL_MS = 60 * 24 * 60 * 60 * 1000;
 const LAST_USED_THROTTLE_MS = 5 * 60 * 1000;
 
-// Seuls les clients Claude peuvent recevoir un code : claude.ai / claude.com (web,
-// desktop, mobile) et les callbacks en boucle locale (Claude Code). Une autre URL de
-// retour est refusée dès l'enregistrement du client.
+// Seuls les assistants IA connus peuvent recevoir un code : Claude (claude.ai /
+// claude.com), ChatGPT (chatgpt.com) et les callbacks en boucle locale (Claude Code,
+// Codex). Une autre URL de retour est refusée dès l'enregistrement du client.
 const ALLOWED_REDIRECTS = new Set([
   'https://claude.ai/api/mcp/auth_callback',
   'https://claude.com/api/mcp/auth_callback',
+  'https://chatgpt.com/connector_platform_oauth_redirect',
 ]);
+// ChatGPT retombe sur une URL propre à chaque connecteur si l'émetteur (iss) n'est
+// pas vérifiable ; on l'accepte aussi, préfixe exact.
+const ALLOWED_REDIRECT_PREFIXES = ['https://chatgpt.com/connector/oauth/'];
+
+/** Nom lisible de l'assistant, d'après son URL de retour puis son nom déclaré. */
+export function assistantName(client: { clientName: string | null; redirectUris: string[] }) {
+  const uris = client.redirectUris.join(' ');
+  const name = (client.clientName ?? '').toLowerCase();
+  if (uris.includes('chatgpt.com')) return 'ChatGPT';
+  if (uris.includes('claude.ai') || uris.includes('claude.com')) return 'Claude';
+  if (name.includes('codex')) return 'Codex';
+  if (name.includes('claude')) return 'Claude Code';
+  if (name.includes('chatgpt') || name.includes('openai')) return 'ChatGPT';
+  return client.clientName?.slice(0, 40) || 'AI assistant';
+}
 
 export const SCOPE = 'ooffix';
 
@@ -33,6 +49,9 @@ export function oauthError(error: string, description: string): BadRequestExcept
 
 export function isAllowedRedirectUri(uri: string): boolean {
   if (ALLOWED_REDIRECTS.has(uri)) return true;
+  if (ALLOWED_REDIRECT_PREFIXES.some((p) => uri.startsWith(p) && uri.length > p.length)) {
+    return true;
+  }
   const extra = (process.env.CLAUDE_EXTRA_REDIRECT_URIS ?? '')
     .split(',')
     .map((u) => u.trim())
@@ -51,6 +70,8 @@ export function isAllowedRedirectUri(uri: string): boolean {
 export interface McpPrincipal {
   user: AuthenticatedUser;
   connectionId: string;
+  /** « Claude », « ChatGPT », « Codex »… : affiché sur les tâches créées. */
+  assistant: string;
 }
 
 @Injectable()
@@ -92,13 +113,14 @@ export class ClaudeOAuthService {
     if (!client || !client.redirectUris.includes(redirectUri)) {
       throw new BadRequestException('Unknown application or redirect URL');
     }
-    return { clientName: client.clientName ?? 'Claude' };
+    return { clientName: assistantName(client) };
   }
 
   // --- Autorisation -----------------------------------------------------------------
 
   async decide(
     currentUser: AuthenticatedUser,
+    issuer: string,
     input: {
       clientId: string;
       redirectUri: string;
@@ -114,6 +136,8 @@ export class ClaudeOAuthService {
     await this.describeClient(input.clientId, input.redirectUri);
     const target = new URL(input.redirectUri);
     if (input.state) target.searchParams.set('state', input.state);
+    // RFC 9207 : l'émetteur dans la réponse (ChatGPT le vérifie, Claude l'ignore).
+    target.searchParams.set('iss', issuer);
 
     if (!input.approve) {
       target.searchParams.set('error', 'access_denied');
@@ -271,6 +295,7 @@ export class ClaudeOAuthService {
     const connection = await this.prisma.claudeConnection.findUnique({
       where: { accessTokenHash: sha256(accessToken) },
       include: {
+        client: { select: { clientName: true, redirectUris: true } },
         user: {
           select: {
             id: true,
@@ -300,6 +325,7 @@ export class ClaudeOAuthService {
 
     return {
       connectionId: connection.id,
+      assistant: assistantName(connection.client),
       user: {
         userId: connection.user.id,
         accountId: connection.user.accountId,
@@ -324,7 +350,7 @@ export class ClaudeOAuthService {
         id: true,
         createdAt: true,
         lastUsedAt: true,
-        client: { select: { clientName: true } },
+        client: { select: { clientName: true, redirectUris: true } },
       },
     });
     const actions = await this.prisma.claudeActionLog.findMany({
@@ -336,7 +362,7 @@ export class ClaudeOAuthService {
     return {
       connections: connections.map((c) => ({
         id: c.id,
-        clientName: c.client.clientName ?? 'Claude',
+        clientName: assistantName(c.client),
         createdAt: c.createdAt,
         lastUsedAt: c.lastUsedAt,
       })),

@@ -31,6 +31,8 @@ interface NavItem {
   adminOnly?: boolean;
   superAdminOnly?: boolean;
   hideIfNoOffices?: boolean;
+  /** Fonctionnalité récente : badge « New » rouge à côté du nom. */
+  isNew?: boolean;
   /** Rouge tant qu'il reste du non-lu ; redevient normal une fois tout lu. */
   unreadSource?: 'notifications' | 'chat';
   icon: ComponentType<SVGProps<SVGSVGElement>>;
@@ -47,7 +49,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Calendar', href: '/calendar', available: true, icon: WallCalendarIcon },
   { label: 'Reporting', href: '/reporting', available: true, icon: ChartIcon },
   { label: 'Personal', href: '/personal', available: true, icon: BriefcaseIcon },
-  { label: 'Connect to Claude', href: '/claude', available: true, icon: PlugIcon },
+  { label: 'Connect to AI', href: '/ai', available: true, isNew: true, icon: PlugIcon },
   { label: 'Organisation settings', href: '/settings', available: true, adminOnly: true, icon: MasterKeyIcon },
   { label: 'Profile', href: '/profile', available: true, icon: IdBadgeIcon },
   { label: 'Platform admin', href: '/admin', available: true, superAdminOnly: true, icon: DeskLampIcon },
@@ -147,6 +149,15 @@ function SidebarNav({
                 {item.label}
               </span>
             )}
+            {item.isNew && !red && (
+              compact ? (
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-status-review" />
+              ) : (
+                <span className="animate-badge-breathe rounded-full bg-status-review px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                  New
+                </span>
+              )
+            )}
             {red && (
               <span
                 className={cn(
@@ -158,6 +169,7 @@ function SidebarNav({
             {compact && (
               <span className="pointer-events-none absolute left-full ml-2 z-20 hidden whitespace-nowrap rounded-md bg-brand-navy px-2 py-1 text-xs font-medium text-white shadow-lg group-hover:block">
                 {item.label}
+                {item.isNew && ' · New'}
               </span>
             )}
           </Link>

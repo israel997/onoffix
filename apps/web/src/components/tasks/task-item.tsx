@@ -318,7 +318,7 @@ export function TaskItem({
               </span>
             ))}
           <Badge tone={STATUT_TONE[tache.statut]}>{STATUT_LABEL[tache.statut]}</Badge>
-          {tache.viaClaude && <Badge tone="neutral">via Claude</Badge>}
+          {tache.viaAssistant && <Badge tone="neutral">via {tache.viaAssistant}</Badge>}
           {tache.sante !== 'NORMAL' && (
             <Badge tone={SANTE_TONE[tache.sante]}>{SANTE_LABEL[tache.sante]}</Badge>
           )}

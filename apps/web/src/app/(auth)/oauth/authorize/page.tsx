@@ -24,7 +24,7 @@ const CAN_DO = [
 ];
 
 const CANNOT_DO =
-  'Claude cannot delete anything, manage members, change settings or read your chats.';
+  'It cannot delete anything, manage members, change settings or read your chats.';
 
 function AuthorizeContent() {
   const params = useSearchParams();
@@ -46,7 +46,7 @@ function AuthorizeContent() {
     }
     if (!clientId || !redirectUri || params.get('response_type') !== 'code') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setError('This connection link is incomplete. Start again from Claude.');
+      setError('This connection link is incomplete. Start again from your AI assistant.');
       return;
     }
     Promise.all([describeOAuthClient(clientId, redirectUri), getMyOrganisations()])
@@ -101,9 +101,9 @@ function AuthorizeContent() {
       <Card className="w-full max-w-md text-center">
         <div className="flex flex-col items-center gap-3 py-2">
           <CheckCircleIcon className="h-12 w-12 text-status-validated" />
-          <CardTitle>OOffix is connected to Claude</CardTitle>
+          <CardTitle>OOffix is connected to {clientName}</CardTitle>
           <CardDescription>
-            Taking you back to Claude. You can start asking right away.
+            Taking you back to {clientName}. You can start asking right away.
           </CardDescription>
         </div>
       </Card>
@@ -117,7 +117,7 @@ function AuthorizeContent() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Connect OOffix to Claude</CardTitle>
+        <CardTitle>Connect OOffix to {clientName}</CardTitle>
         <CardDescription>
           {clientName} is asking to work in OOffix on your behalf. It acts with your role, never
           more.
@@ -131,7 +131,7 @@ function AuthorizeContent() {
         </p>
       )}
 
-      <p className="mb-2 text-sm font-medium">Claude will be able to:</p>
+      <p className="mb-2 text-sm font-medium">{clientName} will be able to:</p>
       <ul className="mb-4 flex flex-col gap-2">
         {CAN_DO.map((item) => (
           <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -151,7 +151,7 @@ function AuthorizeContent() {
         </Button>
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
-        You can disconnect Claude at any time from &quot;Connect to Claude&quot; in the sidebar.
+        You can disconnect {clientName} at any time from &quot;Connect to AI&quot; in the sidebar.
       </p>
     </Card>
   );

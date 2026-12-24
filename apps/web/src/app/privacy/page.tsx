@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   return (
     <LegalShell>
       <h1>Privacy policy</h1>
-      <p className="legal-updated">Last updated: December 22, 2026</p>
+      <p className="legal-updated">Last updated: December 24, 2026</p>
       <p>
         This page explains what data OOffix collects, why, who it is shared with, and what you can do about it. We
         keep it short and specific to how the product actually works. Questions:{' '}
@@ -91,30 +91,35 @@ export default function PrivacyPage() {
       </ul>
       <p>These providers may process data outside your country, including in the United States and the European Union.</p>
 
-      <h2>OOffix and Claude</h2>
+      <h2>OOffix and AI assistants (Claude, ChatGPT, Codex)</h2>
       <p>
-        OOffix is preparing a connector for Claude, the AI assistant made by Anthropic. If you choose to connect your
-        account:
+        You can connect OOffix to Claude (made by Anthropic) or to ChatGPT and Codex (made by OpenAI). If you choose to
+        connect your account:
       </p>
       <ul>
         <li>You sign in to OOffix and approve the connection yourself. Nothing is connected without your approval.</li>
         <li>
-          When you ask Claude something about your work, Claude can read what you can see in OOffix (your spaces, tasks,
-          members and stats) and act within your own permissions (create or update tasks, report progress). It can never
-          see another organisation, and it cannot delete data or manage members.
+          When you ask your assistant something about your work, it can read what you can see in OOffix (your spaces,
+          tasks, members and alerts) in the organisations you belong to, and act within your own permissions in each of
+          them (create or update tasks, report progress). It can never see an organisation you are not a member of, and
+          it cannot delete data or manage members.
         </li>
         <li>
-          What Claude reads is sent to Anthropic to answer you, and is handled under{' '}
+          What the assistant reads is sent to its maker to answer you, and is handled under{' '}
           <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">
             Anthropic&apos;s privacy policy
           </a>{' '}
-          and your Claude settings.
+          or{' '}
+          <a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener noreferrer">
+            OpenAI&apos;s privacy policy
+          </a>
+          , and your settings in that assistant.
         </li>
-        <li>OOffix does not receive your conversations with Claude, only the requests Claude makes to OOffix.</li>
-        <li>We keep a log of actions done through Claude, so you can see what happened and when.</li>
-        <li>You can disconnect at any time, from OOffix or from Claude.</li>
+        <li>OOffix does not receive your conversations with the assistant, only the requests it makes to OOffix.</li>
+        <li>We keep a log of actions done through an assistant, so you can see what happened and when.</li>
+        <li>You can disconnect at any time, from &quot;Connect to AI&quot; in OOffix or from the assistant.</li>
       </ul>
-      <p>OOffix is an independent product. It is not affiliated with or endorsed by Anthropic.</p>
+      <p>OOffix is an independent product. It is not affiliated with or endorsed by Anthropic or OpenAI.</p>
 
       <h2>How long we keep it</h2>
       <p>

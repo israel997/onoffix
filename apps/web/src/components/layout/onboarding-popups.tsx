@@ -52,7 +52,7 @@ export function OnboardingPopups() {
     let active = true;
     (async () => {
       // Un seul pop-up par visite : l'annonce Claude passe avant les autres.
-      if (pathname !== '/claude' && (await shouldAnnounceClaude(user.id))) {
+      if (pathname !== '/ai' && (await shouldAnnounceClaude(user.id))) {
         if (active) setStep('claude');
         return;
       }
@@ -107,7 +107,7 @@ export function OnboardingPopups() {
 
   function connectClaude() {
     setStep(null);
-    router.push('/claude');
+    router.push('/ai');
   }
 
   if (step === 'claude') {
@@ -124,10 +124,10 @@ export function OnboardingPopups() {
             </span>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-foreground">Connect OOffix to Claude</h2>
+            <h2 className="text-xl font-bold text-foreground">Connect OOffix to your AI</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Just ask, and Claude creates, assigns and moves your tasks forward in OOffix. Set up
-              in one minute.
+              Just ask Claude, ChatGPT or Codex, and it creates, assigns and moves your tasks
+              forward in OOffix. Set up in one minute.
             </p>
           </div>
           <div className="w-full rounded-lg border border-border bg-surface-muted px-4 py-3 text-left text-sm text-foreground">

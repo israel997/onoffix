@@ -328,6 +328,7 @@ Ordre : 1.1 et 1.2 d'abord, puis parties 2, 3 et 4 ensemble, puis 5 et 6, puis 7
 - [x] **5.2 Pop-up à la connexion** : « New: Connect OOffix to Claude », Connect (vers `/claude`) ou Later (reproposé après 7 jours). Jamais une fois connecté. Activé dès maintenant, avant la bêta (décision du 2026-12-24).
 - [x] **5.3 Ordre des pop-ups** : l'annonce Claude passe en premier et seule ; sinon notifications, puis docs.
 - [x] **5.4 Mention « via Claude »** sur les tâches créées ainsi (badge dans la liste).
+- [x] **5.6 ChatGPT et Codex** (2026-12-24) : même serveur MCP. Adresses de retour acceptées : `chatgpt.com/connector_platform_oauth_redirect`, `chatgpt.com/connector/oauth/…` et localhost (Codex). Paramètre `iss` renvoyé (RFC 9207, exigé par ChatGPT). Page `/ai` « Connect to AI » avec onglets Claude / ChatGPT / Codex et badge New rouge dans la sidebar ; `/claude` redirige vers `/ai`. Mention « via Claude / ChatGPT / Codex » sur les tâches (`taches.via_assistant`). Politique de confidentialité mise à jour (OpenAI). À tester en vrai sur ChatGPT et Codex.
 - [ ] **5.5 App en français** : bouton EN/FR à côté de la cloche (desktop et mobile), choix mémorisé, langue du navigateur par défaut. Toute l'app est en anglais aujourd'hui : traduire chaque écran (gros chantier, à faire en un lot dédié).
 
 ### 7.6 Démo et branding

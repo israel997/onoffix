@@ -9,7 +9,7 @@ export default function PrivacyPageFr() {
   return (
     <LegalShell>
       <h1>Politique de confidentialité</h1>
-      <p className="legal-updated">Dernière mise à jour : 22 décembre 2026</p>
+      <p className="legal-updated">Dernière mise à jour : 24 décembre 2026</p>
       <p>
         Cette page explique quelles données OOffix collecte, pourquoi, avec qui elles sont partagées et ce que vous
         pouvez faire. Elle est courte et décrit le fonctionnement réel du produit. Une question :{' '}
@@ -99,33 +99,44 @@ export default function PrivacyPageFr() {
         européenne.
       </p>
 
-      <h2>OOffix et Claude</h2>
+      <h2>OOffix et les assistants IA (Claude, ChatGPT, Codex)</h2>
       <p>
-        OOffix prépare un connecteur pour Claude, l&apos;assistant IA créé par Anthropic. Si vous choisissez de connecter
-        votre compte :
+        Vous pouvez connecter OOffix à Claude (créé par Anthropic) ou à ChatGPT et Codex (créés par OpenAI). Si vous
+        choisissez de connecter votre compte :
       </p>
       <ul>
         <li>
           Vous vous connectez à OOffix et approuvez vous-même la connexion. Rien n&apos;est connecté sans votre accord.
         </li>
         <li>
-          Quand vous demandez quelque chose à Claude sur votre travail, Claude peut lire ce que vous voyez dans OOffix
-          (vos espaces, tâches, membres et statistiques) et agir dans la limite de vos propres droits (créer ou modifier
-          des tâches, déclarer un avancement). Il ne peut jamais voir une autre organisation, et il ne peut ni supprimer
-          de données ni gérer les membres.
+          Quand vous demandez quelque chose à votre assistant sur votre travail, il peut lire ce que vous voyez dans
+          OOffix (vos espaces, tâches, membres et alertes) dans les organisations dont vous êtes membre, et agir dans la
+          limite de vos droits dans chacune (créer ou modifier des tâches, déclarer un avancement). Il ne peut jamais voir
+          une organisation dont vous n&apos;êtes pas membre, et il ne peut ni supprimer de données ni gérer les membres.
         </li>
         <li>
-          Ce que Claude lit est envoyé à Anthropic pour vous répondre, et relève de la{' '}
+          Ce que l&apos;assistant lit est envoyé à son éditeur pour vous répondre, et relève de la{' '}
           <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">
             politique de confidentialité d&apos;Anthropic
           </a>{' '}
-          et de vos réglages Claude.
+          ou de{' '}
+          <a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noopener noreferrer">
+            celle d&apos;OpenAI
+          </a>
+          , et de vos réglages dans cet assistant.
         </li>
-        <li>OOffix ne reçoit pas vos conversations avec Claude, seulement les demandes que Claude envoie à OOffix.</li>
-        <li>Nous gardons un journal des actions faites via Claude, pour que vous sachiez ce qui s&apos;est passé et quand.</li>
-        <li>Vous pouvez vous déconnecter à tout moment, depuis OOffix ou depuis Claude.</li>
+        <li>
+          OOffix ne reçoit pas vos conversations avec l&apos;assistant, seulement les demandes qu&apos;il envoie à OOffix.
+        </li>
+        <li>
+          Nous gardons un journal des actions faites via un assistant, pour que vous sachiez ce qui s&apos;est passé et
+          quand.
+        </li>
+        <li>Vous pouvez vous déconnecter à tout moment, depuis « Connect to AI » dans OOffix ou depuis l&apos;assistant.</li>
       </ul>
-      <p>OOffix est un produit indépendant, sans lien d&apos;affiliation avec Anthropic ni soutien de sa part.</p>
+      <p>
+        OOffix est un produit indépendant, sans lien d&apos;affiliation avec Anthropic ou OpenAI ni soutien de leur part.
+      </p>
 
       <h2>Durée de conservation</h2>
       <p>

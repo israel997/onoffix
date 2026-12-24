@@ -375,8 +375,9 @@ model Tache {
   // distincte de createdAt.
   dateRenvoiRework    DateTime?     @map("date_renvoi_rework")
 
-  // Créée depuis Claude (connecteur MCP) : affiche la mention « via Claude ».
-  viaClaude Boolean @default(false) @map("via_claude")
+  // Créée depuis un assistant IA (connecteur MCP) : « Claude », « ChatGPT », « Codex »…
+  // affiché en mention « via … » sur la tâche.
+  viaAssistant String? @map("via_assistant")
 
   createdAt DateTime @default(now()) @map("created_at")
 

@@ -116,10 +116,10 @@ export default function LoginPage() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>{forClaude ? 'Log in to connect Claude' : 'Log in'}</CardTitle>
+        <CardTitle>{forClaude ? 'Log in to connect your AI' : 'Log in'}</CardTitle>
         <CardDescription>
           {forClaude
-            ? 'Step 2 of 3: sign in to OOffix, then allow Claude. You will go straight back to Claude.'
+            ? 'Sign in to OOffix, then allow your assistant. You will go straight back to it.'
             : 'Welcome back to your office.'}
         </CardDescription>
       </CardHeader>

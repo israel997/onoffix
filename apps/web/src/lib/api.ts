@@ -829,8 +829,8 @@ export type TypeBlocage = 'TACHE' | 'PERSONNE' | 'DECISION' | 'CLIENT' | 'RESSOU
 export interface Tache {
   id: string;
   titre: string;
-  /** Créée depuis Claude (connecteur). */
-  viaClaude?: boolean;
+  /** Créée depuis un assistant IA : « Claude », « ChatGPT », « Codex »… */
+  viaAssistant?: string | null;
   description: string | null;
   statut: StatutTache;
   sante: SanteTache;

@@ -67,6 +67,7 @@ export class WellKnownController {
       response_types_supported: ['code'],
       grant_types_supported: ['authorization_code', 'refresh_token'],
       code_challenge_methods_supported: ['S256'],
+      authorization_response_iss_parameter_supported: true,
       token_endpoint_auth_methods_supported: ['none'],
     };
   }
@@ -100,8 +101,12 @@ export class ClaudeOAuthController {
 
   @Post('authorize/decision')
   @HttpCode(200)
-  decide(@CurrentUser() user: AuthenticatedUser, @Body() dto: AuthorizeDecisionDto) {
-    return this.oauth.decide(user, dto);
+  decide(
+    @Req() req: Request,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: AuthorizeDecisionDto,
+  ) {
+    return this.oauth.decide(user, apiBaseUrl(req), dto);
   }
 }
 
