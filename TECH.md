@@ -324,9 +324,9 @@ Ordre : 1.1 et 1.2 d'abord, puis parties 2, 3 et 4 ensemble, puis 5 et 6, puis 7
 
 ### 7.5 Dans l'application
 
-- [x] **5.1 Profil > Claude** : étapes avec l'adresse à copier, connexions actives, dernières actions, bouton Disconnect.
-- [ ] **5.2 Pop-up à la connexion** : « Connect to Claude to work faster », avec « Connect » et « Later ». Nouveaux et anciens utilisateurs, jamais une fois connecté.
-- [ ] **5.3 Ordre des pop-ups** : un seul par visite (deux existent déjà : notifications, puis docs).
+- [x] **5.1 Page « Connect to Claude »** (`/claude`, entrée dans la sidebar) : 3 étapes (copier l'adresse, ouvrir les connecteurs Claude, Allow), statut qui passe seul à Connected, exemples de demandes, dernières actions, Disconnect.
+- [x] **5.2 Pop-up à la connexion** : « New: Connect OOffix to Claude », Connect (vers `/claude`) ou Later (reproposé après 7 jours). Jamais une fois connecté. Activé dès maintenant, avant la bêta (décision du 2026-12-24).
+- [x] **5.3 Ordre des pop-ups** : l'annonce Claude passe en premier et seule ; sinon notifications, puis docs.
 - [x] **5.4 Mention « via Claude »** sur les tâches créées ainsi (badge dans la liste).
 
 ### 7.6 Démo et branding

@@ -11,7 +11,6 @@ import { Label } from '@/components/ui/label';
 import { UploadProgress } from '@/components/ui/upload-progress';
 import { removeProfilePhoto, resolveAssetUrl, updateProfile, uploadProfilePhoto } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
-import { ClaudeConnectionCard } from '@/components/claude/claude-connection-card';
 import { useToast } from '@/lib/toast-context';
 
 function initials(name: string) {
@@ -215,8 +214,6 @@ export default function ProfilePage() {
           </Button>
         </form>
       </Card>
-
-      <ClaudeConnectionCard />
 
       <Card className="max-w-lg border-status-review/30">
         <CardTitle className="text-status-review">Delete account</CardTitle>

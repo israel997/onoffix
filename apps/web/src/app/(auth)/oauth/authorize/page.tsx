@@ -143,7 +143,7 @@ function AuthorizeContent() {
         </Button>
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
-        You can disconnect Claude at any time from your profile.
+        You can disconnect Claude at any time from &quot;Connect to Claude&quot; in the sidebar.
       </p>
     </Card>
   );

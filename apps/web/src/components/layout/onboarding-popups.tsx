@@ -1,14 +1,35 @@
 'use client';
 
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { BellIcon, BookIcon } from '@/components/icons/office-icons';
+import { BellIcon, BookIcon, SatelliteIcon } from '@/components/icons/office-icons';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import { getClaudeConnections } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { enablePushNotifications, getPushSubscriptionState } from '@/lib/push-notifications';
 import { useToast } from '@/lib/toast-context';
 
-type Step = 'push' | 'docs' | null;
+type Step = 'claude' | 'push' | 'docs' | null;
+
+// « Later » sur l'annonce Claude : on la repropose une semaine plus tard, jamais une
+// fois Claude connecté.
+const CLAUDE_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function claudeSnoozeKey(userId: string) {
+  return `ooffix_claude_popup_snoozed_${userId}`;
+}
+
+async function shouldAnnounceClaude(userId: string): Promise<boolean> {
+  const snoozedAt = Number(localStorage.getItem(claudeSnoozeKey(userId)) ?? 0);
+  if (Date.now() - snoozedAt < CLAUDE_SNOOZE_MS) return false;
+  try {
+    const { connections } = await getClaudeConnections();
+    return connections.length === 0;
+  } catch {
+    return false;
+  }
+}
 
 function docsSeenKey(userId: string) {
   return `ooffix_docs_popup_seen_${userId}`;
@@ -20,6 +41,8 @@ function docsSeenKey(userId: string) {
  * fois, mémorisé par utilisateur dans le localStorage de l'appareil). */
 export function OnboardingPopups() {
   const { user } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
   const toast = useToast();
   const [step, setStep] = useState<Step>(null);
   const [enabling, setEnabling] = useState(false);
@@ -28,6 +51,11 @@ export function OnboardingPopups() {
     if (!user) return;
     let active = true;
     (async () => {
+      // Un seul pop-up par visite : l'annonce Claude passe avant les autres.
+      if (pathname !== '/claude' && (await shouldAnnounceClaude(user.id))) {
+        if (active) setStep('claude');
+        return;
+      }
       const pushState = await getPushSubscriptionState();
       if (!active) return;
       if (pushState === 'not-subscribed') {
@@ -39,6 +67,7 @@ export function OnboardingPopups() {
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   if (!user || !step) return null;
@@ -69,6 +98,42 @@ export function OnboardingPopups() {
   function openDocs() {
     window.open('/docs/getting-started', '_blank', 'noopener,noreferrer');
     dismissDocs();
+  }
+
+  function snoozeClaude() {
+    localStorage.setItem(claudeSnoozeKey(user!.id), String(Date.now()));
+    setStep(null);
+  }
+
+  function connectClaude() {
+    setStep(null);
+    router.push('/claude');
+  }
+
+  if (step === 'claude') {
+    return (
+      <Modal onClose={snoozeClaude}>
+        <div className="flex flex-col items-center gap-4 text-center">
+          <SatelliteIcon className="h-9 w-9 text-brand-blue" />
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-blue">New</p>
+            <h2 className="mt-1 text-lg font-bold text-foreground">Connect OOffix to Claude</h2>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              Create, assign and move your tasks forward just by asking Claude. It takes one
+              minute to set up.
+            </p>
+          </div>
+          <div className="flex w-full flex-col gap-2 sm:flex-row">
+            <Button className="flex-1" onClick={connectClaude}>
+              Connect
+            </Button>
+            <Button variant="secondary" className="flex-1" onClick={snoozeClaude}>
+              Later
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    );
   }
 
   if (step === 'push') {
