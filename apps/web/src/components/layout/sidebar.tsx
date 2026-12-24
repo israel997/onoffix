@@ -22,6 +22,7 @@ import {
 } from '@/components/icons/office-icons';
 import { getUnreadDirectMessagesCount, getUnreadNotificationsCount } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n, useT } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 
 interface NavItem {
@@ -77,6 +78,7 @@ function SidebarNav({
   /** Rail d'icônes seules (desktop replié) — le nom n'apparaît qu'au survol. */
   compact: boolean;
 }) {
+  const t = useT();
   return (
     <nav className={cn('flex flex-1 flex-col gap-1', compact ? 'items-start pl-6' : 'px-3')}>
       {NAV_ITEMS.filter(
@@ -111,16 +113,16 @@ function SidebarNav({
                 <>
                   <span className="flex items-center gap-2.5">
                     <Icon className="h-[18px] w-[18px] shrink-0" />
-                    {item.label}
+                    {t(item.label)}
                   </span>
                   <span className="rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">
-                    Soon
+                    {t('Soon')}
                   </span>
                 </>
               )}
               {compact && (
                 <span className="pointer-events-none absolute left-full ml-2 z-20 hidden whitespace-nowrap rounded-md bg-brand-navy px-2 py-1 text-xs font-medium text-white shadow-lg group-hover:block">
-                  {item.label} · Soon
+                  {t(item.label)} · {t('Soon')}
                 </span>
               )}
             </div>
@@ -146,7 +148,7 @@ function SidebarNav({
             ) : (
               <span className="flex items-center gap-2.5">
                 <Icon className="h-[18px] w-[18px] shrink-0" />
-                {item.label}
+                {t(item.label)}
               </span>
             )}
             {item.isNew && !red && (
@@ -154,7 +156,7 @@ function SidebarNav({
                 <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-status-review" />
               ) : (
                 <span className="animate-badge-breathe rounded-full bg-status-review px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                  New
+                  {t('New')}
                 </span>
               )
             )}
@@ -168,8 +170,8 @@ function SidebarNav({
             )}
             {compact && (
               <span className="pointer-events-none absolute left-full ml-2 z-20 hidden whitespace-nowrap rounded-md bg-brand-navy px-2 py-1 text-xs font-medium text-white shadow-lg group-hover:block">
-                {item.label}
-                {item.isNew && ' · New'}
+                {t(item.label)}
+                {item.isNew && ` · ${t('New')}`}
               </span>
             )}
           </Link>
@@ -182,6 +184,8 @@ function SidebarNav({
 export function Sidebar({ mobileOpen = false, onMobileClose }: { mobileOpen?: boolean; onMobileClose?: () => void }) {
   const pathname = usePathname();
   const { user } = useAuth();
+  const { t, lang } = useI18n();
+  const docsHref = lang === 'fr' ? '/fr/docs/getting-started' : '/docs/getting-started';
   const isAdmin = user?.roleGlobal === 'ADMIN';
   const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
   const hasOffices = !!user && user.bureaux.length > 0;
@@ -257,11 +261,11 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: { mobileOpen?: bo
           compact={collapsed}
         />
         <a
-          href="/docs/getting-started"
+          href={docsHref}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Help & documentation"
-          title="Help & documentation"
+          aria-label={t('Help & documentation')}
+          title={t('Help & documentation')}
           className={cn(
             'flex h-9 w-9 items-center justify-center rounded-lg text-brand-blue hover:bg-surface-muted',
             !collapsed && 'ml-6',
@@ -271,8 +275,8 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: { mobileOpen?: bo
         </a>
         <button
           onClick={toggleCollapsed}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
+          title={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
           className={cn(
             'mt-1 flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted hover:text-foreground',
             !collapsed && 'ml-6',
@@ -294,7 +298,7 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: { mobileOpen?: bo
               </Link>
               <button
                 onClick={onMobileClose}
-                aria-label="Close menu"
+                aria-label={t('Close menu')}
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-muted"
               >
                 ✕
@@ -310,13 +314,13 @@ export function Sidebar({ mobileOpen = false, onMobileClose }: { mobileOpen?: bo
               compact={false}
             />
             <a
-              href="/docs/getting-started"
+              href={docsHref}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-2 flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-brand-blue hover:bg-surface-muted"
             >
               <BookIcon className="h-[18px] w-[18px] shrink-0" />
-              Help & docs
+              {t('Help & docs')}
             </a>
           </aside>
         </div>

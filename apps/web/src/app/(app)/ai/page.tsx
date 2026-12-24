@@ -17,6 +17,7 @@ import {
 import { cn } from '@/lib/cn';
 import { useConfirm } from '@/lib/confirm-context';
 import { useToast } from '@/lib/toast-context';
+import { Rich, useT } from '@/lib/i18n';
 
 type Assistant = 'claude' | 'chatgpt' | 'codex';
 
@@ -75,6 +76,7 @@ function Step({
 
 /** Ligne à copier (adresse ou commande), avec un bouton Copy qui confirme. */
 function CopyLine({ value, onCopied }: { value: string; onCopied?: () => void }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   async function copy() {
     await navigator.clipboard.writeText(value);
@@ -87,58 +89,55 @@ function CopyLine({ value, onCopied }: { value: string; onCopied?: () => void })
       <code className="min-w-0 flex-1 truncate text-xs text-foreground">{value}</code>
       <Button size="sm" onClick={copy}>
         {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
-        {copied ? 'Copied' : 'Copy'}
+        {copied ? t('Copied') : t('Copy')}
       </Button>
     </div>
   );
 }
 
-function Strong({ children }: { children: React.ReactNode }) {
-  return <span className="font-medium text-foreground">{children}</span>;
-}
-
 function Waiting({ name }: { name: string }) {
+  const t = useT();
   return (
     <p className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-brand-blue">
       <span className="relative flex h-2 w-2">
         <span className="animate-halo-pulse absolute inline-flex h-full w-full rounded-full bg-brand-blue" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-blue" />
       </span>
-      Waiting for {name}. This page updates by itself.
+      {t('Waiting for {name}. This page updates by itself.', { name })}
     </p>
   );
 }
 
 function ClaudeSteps() {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const [opened, setOpened] = useState(false);
   return (
     <ol className="flex flex-col gap-5">
-      <Step n={1} title="Copy your OOffix address" done={copied}>
+      <Step n={1} title={t('Copy your OOffix address')} done={copied}>
         <CopyLine value={CLAUDE_MCP_URL} onCopied={() => setCopied(true)} />
       </Step>
-      <Step n={2} title="Add OOffix in Claude" done={copied && opened}>
+      <Step n={2} title={t('Add OOffix in Claude')} done={copied && opened}>
         <ol className="mb-3 flex list-[lower-alpha] flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
           <li>
-            In the left menu of Claude, click <Strong>Plug-ins</Strong>
+            <Rich text={t('In the left menu of Claude, click **Plug-ins**')} />
           </li>
           <li>
-            Click <Strong>Add</Strong> (top right), then <Strong>Custom connector</Strong>
+            <Rich text={t('Click **Add** (top right), then **Custom connector**')} />
           </li>
           <li>
-            Paste the address, name it <Strong>OOffix</Strong>, leave the rest as is and click{' '}
-            <Strong>Add</Strong>
+            <Rich text={t('Paste the address, name it **OOffix**, leave the rest as is and click **Add**')} />
           </li>
         </ol>
         <a href="https://claude.ai" target="_blank" rel="noopener noreferrer" onClick={() => setOpened(true)}>
           <Button variant="secondary" size="sm">
-            Open Claude in a new tab
+            {t('Open Claude in a new tab')}
           </Button>
         </a>
       </Step>
-      <Step n={3} title='Click "Connect" in Claude, then "Allow" on OOffix'>
+      <Step n={3} title={t('Click "Connect" in Claude, then "Allow" on OOffix')}>
         <p className="text-sm text-muted-foreground">
-          Sign in to OOffix if asked. After Allow you go straight back to Claude, already connected.
+          {t('Sign in to OOffix if asked. After Allow you go straight back to Claude, already connected.')}
         </p>
         <Waiting name="Claude" />
       </Step>
@@ -147,35 +146,39 @@ function ClaudeSteps() {
 }
 
 function ChatGptSteps() {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const [opened, setOpened] = useState(false);
   return (
     <ol className="flex flex-col gap-5">
-      <Step n={1} title="Copy your OOffix address" done={copied}>
+      <Step n={1} title={t('Copy your OOffix address')} done={copied}>
         <CopyLine value={CLAUDE_MCP_URL} onCopied={() => setCopied(true)} />
       </Step>
-      <Step n={2} title="Add OOffix in ChatGPT" done={copied && opened}>
+      <Step n={2} title={t('Add OOffix in ChatGPT')} done={copied && opened}>
         <ol className="mb-3 flex list-[lower-alpha] flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
           <li>
-            In ChatGPT, open <Strong>Settings</Strong>, then <Strong>Apps</Strong>
+            <Rich text={t('In ChatGPT, open **Settings**, then **Apps**')} />
           </li>
           <li>
-            In <Strong>Advanced settings</Strong>, turn on <Strong>Developer mode</Strong>
+            <Rich text={t('In **Advanced settings**, turn on **Developer mode**')} />
           </li>
           <li>
-            Click <Strong>Create app</Strong>, name it <Strong>OOffix</Strong>, paste the address as the
-            MCP server URL, choose <Strong>OAuth</Strong> and click <Strong>Create</Strong>
+            <Rich
+              text={t(
+                'Click **Create app**, name it **OOffix**, paste the address as the MCP server URL, choose **OAuth** and click **Create**',
+              )}
+            />
           </li>
         </ol>
         <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" onClick={() => setOpened(true)}>
           <Button variant="secondary" size="sm">
-            Open ChatGPT in a new tab
+            {t('Open ChatGPT in a new tab')}
           </Button>
         </a>
       </Step>
-      <Step n={3} title='Sign in to OOffix and click "Allow"'>
+      <Step n={3} title={t('Sign in to OOffix and click "Allow"')}>
         <p className="text-sm text-muted-foreground">
-          Then, in a chat, pick OOffix from the <Strong>+</Strong> menu to use it.
+          <Rich text={t('Then, in a chat, pick OOffix from the **+** menu to use it.')} />
         </p>
         <Waiting name="ChatGPT" />
       </Step>
@@ -184,20 +187,24 @@ function ChatGptSteps() {
 }
 
 function CodexSteps() {
+  const t = useT();
   const [added, setAdded] = useState(false);
   const [logged, setLogged] = useState(false);
   return (
     <ol className="flex flex-col gap-5">
-      <Step n={1} title="Add OOffix to Codex: run this in your terminal" done={added}>
+      <Step n={1} title={t('Add OOffix to Codex: run this in your terminal')} done={added}>
         <CopyLine value={CODEX_ADD} onCopied={() => setAdded(true)} />
       </Step>
-      <Step n={2} title="Sign in: run this, then click Allow in the browser" done={logged}>
+      <Step n={2} title={t('Sign in: run this, then click Allow in the browser')} done={logged}>
         <CopyLine value={CODEX_LOGIN} onCopied={() => setLogged(true)} />
       </Step>
-      <Step n={3} title="Ask Codex">
+      <Step n={3} title={t('Ask Codex')}>
         <p className="text-sm text-muted-foreground">
-          For example: <Strong>&quot;List my OOffix tasks&quot;</Strong>. Works in the Codex CLI, the IDE
-          extension and the Codex app, which share the same settings.
+          <Rich
+            text={t(
+              'For example: **"List my OOffix tasks"**. Works in the Codex CLI, the IDE extension and the Codex app, which share the same settings.',
+            )}
+          />
         </p>
         <Waiting name="Codex" />
       </Step>
@@ -206,6 +213,7 @@ function CodexSteps() {
 }
 
 export default function ConnectAiPage() {
+  const t = useT();
   const confirm = useConfirm();
   const toast = useToast();
   const [connections, setConnections] = useState<ClaudeConnection[] | null>(null);
@@ -218,10 +226,10 @@ export default function ConnectAiPage() {
     setConnections(data.connections);
     setActions(data.recentActions);
     if (previousCount.current !== null && data.connections.length > previousCount.current) {
-      toast(`${data.connections[0]?.clientName ?? 'Your assistant'} is connected`);
+      toast(t('{name} is connected', { name: data.connections[0]?.clientName ?? t('Your assistant') }));
     }
     previousCount.current = data.connections.length;
-  }, [toast]);
+  }, [toast, t]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -234,18 +242,20 @@ export default function ConnectAiPage() {
 
   async function disconnect(connection: ClaudeConnection) {
     const ok = await confirm({
-      title: `Disconnect ${connection.clientName}?`,
-      description: `${connection.clientName} will lose access to OOffix right away. You can connect again later.`,
-      confirmLabel: 'Disconnect',
+      title: t('Disconnect {name}?', { name: connection.clientName }),
+      description: t('{name} will lose access to OOffix right away. You can connect again later.', {
+        name: connection.clientName,
+      }),
+      confirmLabel: t('Disconnect'),
       danger: true,
     });
     if (!ok) return;
     try {
       await revokeClaudeConnection(connection.id);
-      toast(`${connection.clientName} disconnected`);
+      toast(t('{name} disconnected', { name: connection.clientName }));
       await load();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Something went wrong', 'error');
+      toast(err instanceof Error ? err.message : t('Something went wrong'), 'error');
     }
   }
 
@@ -253,17 +263,15 @@ export default function ConnectAiPage() {
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Connect to AI' }]} />
+      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Connect to AI') }]} />
       <div>
         <h1 className="flex items-center gap-2.5 text-2xl font-bold text-foreground">
           <PlugIcon className="h-6 w-6 text-brand-blue" />
-          Connect to AI
-          {connected && <Badge tone="validated">Connected</Badge>}
+          {t('Connect to AI')}
+          {connected && <Badge tone="validated">{t('Connected')}</Badge>}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Ask Claude, ChatGPT or Codex to create, assign and move your tasks forward, right from a
-          conversation. One connection covers all your organisations, and the assistant acts with your
-          role, never more.
+          {t('Ask Claude, ChatGPT or Codex to create, assign and move your tasks forward, right from a conversation. One connection covers all your organisations, and the assistant acts with your role, never more.')}
         </p>
       </div>
 
@@ -282,7 +290,7 @@ export default function ConnectAiPage() {
               <div className="flex items-start gap-3">
                 <CheckCircleIcon className="mt-0.5 h-6 w-6 shrink-0 text-status-validated" />
                 <div className="min-w-0 flex-1">
-                  <CardTitle>Connected assistants</CardTitle>
+                  <CardTitle>{t('Connected assistants')}</CardTitle>
                   <ul className="mt-3 flex flex-col gap-2">
                     {connections.map((c) => (
                       <li
@@ -292,24 +300,24 @@ export default function ConnectAiPage() {
                         <div className="min-w-0 text-sm">
                           <p className="font-medium text-foreground">{c.clientName}</p>
                           <p className="text-xs text-muted-foreground">
-                            Since {formatDate(c.createdAt)}
-                            {c.lastUsedAt ? `, last used ${formatDate(c.lastUsedAt)}` : ''}
+                            {t('Since {date}', { date: formatDate(c.createdAt) })}
+                            {c.lastUsedAt ? t(', last used {date}', { date: formatDate(c.lastUsedAt) }) : ''}
                           </p>
                         </div>
                         <Button variant="danger" size="sm" onClick={() => disconnect(c)}>
-                          Disconnect
+                          {t('Disconnect')}
                         </Button>
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-4 text-sm font-medium text-foreground">Try asking:</p>
+                  <p className="mt-4 text-sm font-medium text-foreground">{t('Try asking:')}</p>
                   <ul className="mt-2 flex flex-col gap-2">
                     {EXAMPLES.map((example) => (
                       <li
                         key={example}
                         className="rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm text-foreground"
                       >
-                        {example}
+                        {t(example)}
                       </li>
                     ))}
                   </ul>
@@ -319,9 +327,9 @@ export default function ConnectAiPage() {
           )}
 
           <Card>
-            <CardTitle>{connected ? 'Connect another assistant' : 'Connect in 3 steps'}</CardTitle>
+            <CardTitle>{connected ? t('Connect another assistant') : t('Connect in 3 steps')}</CardTitle>
             <CardDescription className="mt-1">
-              Takes one minute. Pick the assistant you use.
+              {t('Takes one minute. Pick the assistant you use.')}
             </CardDescription>
             <div role="tablist" className="mt-4 inline-flex rounded-lg border border-border bg-surface-muted p-1">
               {TABS.map((t) => (
@@ -342,10 +350,10 @@ export default function ConnectAiPage() {
               ))}
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              {tab === 'claude' && 'Needs a paid Claude plan (Pro, Max, Team or Enterprise).'}
+              {tab === 'claude' && t('Needs a paid Claude plan (Pro, Max, Team or Enterprise).')}
               {tab === 'chatgpt' &&
-                'Needs a paid ChatGPT plan with Developer mode. Menu names can change slightly in ChatGPT.'}
-              {tab === 'codex' && 'Needs the Codex CLI installed and signed in.'}
+                t('Needs a paid ChatGPT plan with Developer mode. Menu names can change slightly in ChatGPT.')}
+              {tab === 'codex' && t('Needs the Codex CLI installed and signed in.')}
             </p>
             <div className="mt-5">
               {tab === 'claude' && <ClaudeSteps />}
@@ -356,13 +364,13 @@ export default function ConnectAiPage() {
 
           {actions.length > 0 && (
             <Card>
-              <CardTitle>Recent actions by your assistants</CardTitle>
+              <CardTitle>{t('Recent actions by your assistants')}</CardTitle>
               <ul className="mt-3 flex flex-col gap-2">
                 {actions.map((a) => (
                   <li key={a.id} className="flex items-baseline justify-between gap-3 text-sm">
                     <span className={a.success ? 'text-foreground' : 'text-status-review'}>
                       {a.summary ?? a.tool.replace(/_/g, ' ')}
-                      {!a.success && ' (failed)'}
+                      {!a.success && t(' (failed)')}
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">{formatDate(a.createdAt)}</span>
                   </li>

@@ -8,8 +8,10 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { resetPassword } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 
 function ResetPasswordContent() {
+  const t = useT();
   const router = useRouter();
   const token = useSearchParams().get('token');
   const [password, setPassword] = useState('');
@@ -20,12 +22,12 @@ function ResetPasswordContent() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!token) {
-      setError('Missing reset token.');
+      setError(t('Missing reset token.'));
       return;
     }
     setError(null);
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('Passwords do not match'));
       return;
     }
     setLoading(true);
@@ -33,7 +35,7 @@ function ResetPasswordContent() {
       await resetPassword(token, password);
       router.push('/login');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
       setLoading(false);
     }
   }
@@ -41,32 +43,32 @@ function ResetPasswordContent() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Reset password</CardTitle>
-        <CardDescription>Choose a new password for your account.</CardDescription>
+        <CardTitle>{t('Reset password')}</CardTitle>
+        <CardDescription>{t('Choose a new password for your account.')}</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Label>
-          New password
+          {t('New password')}
           <PasswordInput
             required
             minLength={8}
             pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).+"
-            title="At least 8 characters, with an uppercase, a lowercase, a number and a special character"
+            title={t('At least 8 characters, with an uppercase, a lowercase, a number and a special character')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </Label>
         <Label>
-          Confirm password
+          {t('Confirm password')}
           <PasswordInput required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
         </Label>
         {error && <p className="text-sm text-status-review">{error}</p>}
         <Button type="submit" disabled={loading} className="mt-2 w-full">
-          {loading ? 'Saving…' : 'Reset password'}
+          {loading ? t('Saving…') : 'Reset password'}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        <Link href="/login" className="font-medium text-brand-blue hover:underline">Back to login</Link>
+        <Link href="/login" className="font-medium text-brand-blue hover:underline">{t('Back to login')}</Link>
       </p>
     </Card>
   );

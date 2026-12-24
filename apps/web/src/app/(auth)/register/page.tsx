@@ -10,8 +10,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { registerOrganisation } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 
 export default function RegisterPage() {
+  const t = useT();
   const router = useRouter();
   const [organisationNom, setOrganisationNom] = useState('');
   const [nom, setNom] = useState('');
@@ -25,7 +27,7 @@ export default function RegisterPage() {
     event.preventDefault();
     setError(null);
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('Passwords do not match'));
       return;
     }
     setLoading(true);
@@ -33,7 +35,7 @@ export default function RegisterPage() {
       await registerOrganisation({ organisationNom, nom, email, password });
       router.push(`/verify-otp?email=${encodeURIComponent(email)}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setLoading(false);
     }
@@ -42,38 +44,38 @@ export default function RegisterPage() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Create your organisation</CardTitle>
-        <CardDescription>Set up OOffix for your team in a minute.</CardDescription>
+        <CardTitle>{t('Create your organisation')}</CardTitle>
+        <CardDescription>{t('Set up OOffix for your team in a minute.')}</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Label>
-          Organisation name
+          {t('Organisation name')}
           <Input required value={organisationNom} onChange={(e) => setOrganisationNom(e.target.value)} />
         </Label>
         <Label>
-          Your name
+          {t('Your name')}
           <Input required value={nom} onChange={(e) => setNom(e.target.value)} />
         </Label>
         <Label>
-          Email
+          {t('Email')}
           <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Label>
         <Label>
-          Password
+          {t('Password')}
           <PasswordInput
             required
             minLength={8}
             pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).+"
-            title="At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character"
+            title={t('At least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
           <span className="mt-1 block text-xs font-normal text-muted-foreground">
-            At least 8 characters, with an uppercase, a lowercase, a number and a special character.
+            {t('At least 8 characters, with an uppercase, a lowercase, a number and a special character.')}
           </span>
         </Label>
         <Label>
-          Confirm password
+          {t('Confirm password')}
           <PasswordInput
             required
             minLength={8}
@@ -83,21 +85,21 @@ export default function RegisterPage() {
         </Label>
         {error && <p className="text-sm text-status-review">{error}</p>}
         <Button type="submit" disabled={loading} className="mt-2 w-full">
-          {loading ? 'Creating…' : 'Create organisation'}
+          {loading ? t('Creating…') : t('Create organisation')}
         </Button>
       </form>
       <div className="mt-4 flex items-center gap-3 text-xs text-muted-foreground">
         <div className="h-px flex-1 bg-border" />
-        or
+        {t('or')}
         <div className="h-px flex-1 bg-border" />
       </div>
       <div className="mt-4">
         <GoogleButton />
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        Already have an account?{' '}
+        {t('Already have an account?')}{' '}
         <Link href="/login" className="font-medium text-brand-blue hover:underline">
-          Log in
+          {t('Log in')}
         </Link>
       </p>
     </Card>

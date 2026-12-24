@@ -1,6 +1,11 @@
+'use client';
+
+import { useT } from '@/lib/i18n';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
 export function GoogleButton() {
+  const t = useT();
   return (
     <a
       href={`${API_URL}/auth/google`}
@@ -12,7 +17,7 @@ export function GoogleButton() {
         <path fill="#FBBC05" d="M5.31 14.31A7.2 7.2 0 0 1 4.93 12c0-.8.14-1.58.38-2.31V6.6H1.3A11.97 11.97 0 0 0 0 12c0 1.93.46 3.76 1.3 5.4z" />
         <path fill="#EA4335" d="M12 4.75c1.76 0 3.35.61 4.6 1.8l3.44-3.44C17.94 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.3 6.6l4.01 3.09C6.25 6.85 8.89 4.75 12 4.75z" />
       </svg>
-      Continue with Google
+      {t('Continue with Google')}
     </a>
   );
 }

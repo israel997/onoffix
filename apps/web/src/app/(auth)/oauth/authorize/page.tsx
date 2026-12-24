@@ -14,6 +14,7 @@ import {
   type MyOrganisation,
 } from '@/lib/api';
 import { rememberAfterLogin } from '@/lib/after-login';
+import { useT } from '@/lib/i18n';
 
 const CAN_DO = [
   'See your spaces, their members and tasks',
@@ -28,6 +29,7 @@ const CANNOT_DO =
 
 function AuthorizeContent() {
   const params = useSearchParams();
+  const t = useT();
   const clientId = params.get('client_id') ?? '';
   const redirectUri = params.get('redirect_uri') ?? '';
 
@@ -46,7 +48,7 @@ function AuthorizeContent() {
     }
     if (!clientId || !redirectUri || params.get('response_type') !== 'code') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setError('This connection link is incomplete. Start again from your AI assistant.');
+      setError(t('This connection link is incomplete. Start again from your AI assistant.'));
       return;
     }
     Promise.all([describeOAuthClient(clientId, redirectUri), getMyOrganisations()])
@@ -54,8 +56,8 @@ function AuthorizeContent() {
         setClientName(client.clientName);
         setOrganisations(orgs);
       })
-      .catch((err) => setError(err instanceof Error ? err.message : 'Something went wrong'));
-  }, [clientId, redirectUri, params]);
+      .catch((err) => setError(err instanceof Error ? err.message : t('Something went wrong')));
+  }, [clientId, redirectUri, params, t]);
 
   async function decide(approve: boolean) {
     setSubmitting(true);
@@ -80,7 +82,7 @@ function AuthorizeContent() {
         window.location.assign(redirectUrl);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
       setSubmitting(false);
     }
   }
@@ -89,7 +91,7 @@ function AuthorizeContent() {
     return (
       <Card className="w-full max-w-md text-center">
         <CardHeader>
-          <CardTitle>Connection not possible</CardTitle>
+          <CardTitle>{t('Connection not possible')}</CardTitle>
           <CardDescription>{error}</CardDescription>
         </CardHeader>
       </Card>
@@ -101,9 +103,9 @@ function AuthorizeContent() {
       <Card className="w-full max-w-md text-center">
         <div className="flex flex-col items-center gap-3 py-2">
           <CheckCircleIcon className="h-12 w-12 text-status-validated" />
-          <CardTitle>OOffix is connected to {clientName}</CardTitle>
+          <CardTitle>{t('OOffix is connected to {name}', { name: clientName ?? '' })}</CardTitle>
           <CardDescription>
-            Taking you back to {clientName}. You can start asking right away.
+            {t('Taking you back to {name}. You can start asking right away.', { name: clientName ?? '' })}
           </CardDescription>
         </div>
       </Card>
@@ -117,41 +119,42 @@ function AuthorizeContent() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Connect OOffix to {clientName}</CardTitle>
+        <CardTitle>{t('Connect OOffix to {name}', { name: clientName })}</CardTitle>
         <CardDescription>
-          {clientName} is asking to work in OOffix on your behalf. It acts with your role, never
-          more.
+          {t('{name} is asking to work in OOffix on your behalf. It acts with your role, never more.', {
+            name: clientName,
+          })}
         </CardDescription>
       </CardHeader>
 
       {organisations.length > 0 && (
         <p className="mb-5 rounded-lg border border-border bg-surface-muted px-3 py-2 text-sm text-foreground">
-          {organisations.length > 1 ? 'Access to all your organisations: ' : 'Organisation: '}
+          {organisations.length > 1 ? t('Access to all your organisations: ') : t('Organisation: ')}
           <span className="font-medium">{organisations.map((o) => o.nom).join(', ')}</span>
         </p>
       )}
 
-      <p className="mb-2 text-sm font-medium">{clientName} will be able to:</p>
+      <p className="mb-2 text-sm font-medium">{t('{name} will be able to:', { name: clientName })}</p>
       <ul className="mb-4 flex flex-col gap-2">
         {CAN_DO.map((item) => (
           <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
             <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-status-validated" />
-            {item}
+            {t(item)}
           </li>
         ))}
       </ul>
-      <p className="mb-6 text-sm text-muted-foreground">{CANNOT_DO}</p>
+      <p className="mb-6 text-sm text-muted-foreground">{t(CANNOT_DO)}</p>
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="secondary" disabled={submitting} onClick={() => decide(false)}>
-          Cancel
+          {t('Cancel')}
         </Button>
         <Button disabled={submitting} onClick={() => decide(true)}>
-          {submitting ? 'Connecting...' : 'Allow'}
+          {submitting ? t('Connecting...') : t('Allow')}
         </Button>
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
-        You can disconnect {clientName} at any time from &quot;Connect to AI&quot; in the sidebar.
+        {t('You can disconnect {name} at any time from "Connect to AI" in the sidebar.', { name: clientName })}
       </p>
     </Card>
   );

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { getClaudeConnections } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useI18n } from '@/lib/i18n';
 import { enablePushNotifications, getPushSubscriptionState } from '@/lib/push-notifications';
 import { useToast } from '@/lib/toast-context';
 
@@ -44,6 +45,7 @@ export function OnboardingPopups() {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
+  const { t, lang } = useI18n();
   const [step, setStep] = useState<Step>(null);
   const [enabling, setEnabling] = useState(false);
 
@@ -86,17 +88,17 @@ export function OnboardingPopups() {
     setEnabling(true);
     try {
       await enablePushNotifications();
-      toast('Push notifications enabled');
+      toast(t('Push notifications enabled'));
       goToDocsOrClose();
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Could not enable push notifications', 'error');
+      toast(err instanceof Error ? err.message : t('Could not enable push notifications'), 'error');
     } finally {
       setEnabling(false);
     }
   }
 
   function openDocs() {
-    window.open('/docs/getting-started', '_blank', 'noopener,noreferrer');
+    window.open(lang === 'fr' ? '/fr/docs/getting-started' : '/docs/getting-started', '_blank', 'noopener,noreferrer');
     dismissDocs();
   }
 
@@ -120,27 +122,26 @@ export function OnboardingPopups() {
               <BellIcon className="animate-bell-ring h-10 w-10 text-brand-blue" />
             </span>
             <span className="animate-badge-breathe absolute -right-3 -top-1 rounded-full bg-status-review px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
-              New
+              {t('New')}
             </span>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-foreground">Connect OOffix to your AI</h2>
+            <h2 className="text-xl font-bold text-foreground">{t('Connect OOffix to your AI')}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Just ask Claude, ChatGPT or Codex, and it creates, assigns and moves your tasks
-              forward in OOffix. Set up in one minute.
+              {t('Just ask Claude, ChatGPT or Codex, and it creates, assigns and moves your tasks forward in OOffix. Set up in one minute.')}
             </p>
           </div>
           <div className="w-full rounded-lg border border-border bg-surface-muted px-4 py-3 text-left text-sm text-foreground">
-            <span className="text-muted-foreground">Try: </span>
-            &ldquo;Create an urgent task for Marc in the Sales space, due Friday&rdquo;
+            <span className="text-muted-foreground">{t('Try: ')} </span>
+            &ldquo;{t('Create an urgent task for Marc in the Sales space, due Friday')}&rdquo;
           </div>
           <div className="flex w-full flex-col gap-2 sm:flex-row">
             <Button className="flex-1" onClick={connectClaude}>
               <PlugIcon className="h-4 w-4" />
-              Connect now
+              {t('Connect now')}
             </Button>
             <Button variant="secondary" className="flex-1" onClick={snoozeClaude}>
-              Later
+              {t('Later')}
             </Button>
           </div>
         </div>
@@ -154,18 +155,17 @@ export function OnboardingPopups() {
         <div className="flex flex-col items-center gap-4 text-center">
           <BellIcon className="h-9 w-9 text-brand-blue" />
           <div>
-            <h2 className="text-lg font-bold text-foreground">Turn on push notifications</h2>
+            <h2 className="text-lg font-bold text-foreground">{t('Turn on push notifications')}</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              Get notified the moment a task is assigned to you, mentioned, or waiting for your
-              validation, even when OOffix is closed.
+              {t('Get notified the moment a task is assigned to you, mentioned, or waiting for your validation, even when OOffix is closed.')}
             </p>
           </div>
           <div className="flex w-full flex-col gap-2 sm:flex-row">
             <Button className="flex-1" disabled={enabling} onClick={handleEnable}>
-              {enabling ? 'Enabling…' : 'Enable notifications'}
+              {enabling ? t('Enabling…') : t('Enable notifications')}
             </Button>
             <Button variant="secondary" className="flex-1" disabled={enabling} onClick={goToDocsOrClose}>
-              Not now
+              {t('Not now')}
             </Button>
           </div>
         </div>
@@ -178,18 +178,17 @@ export function OnboardingPopups() {
       <div className="flex flex-col items-center gap-4 text-center">
         <BookIcon className="h-9 w-9 text-brand-blue" />
         <div>
-          <h2 className="text-lg font-bold text-foreground">New here?</h2>
+          <h2 className="text-lg font-bold text-foreground">{t('New here?')}</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Take two minutes to read the guide. It walks you through spaces, tasks and
-            Check-In so you find your way around fast.
+            {t('Take two minutes to read the guide. It walks you through spaces, tasks and Check-In so you find your way around fast.')}
           </p>
         </div>
         <div className="flex w-full flex-col gap-2 sm:flex-row">
           <Button className="flex-1" onClick={openDocs}>
-            Read the guide
+            {t('Read the guide')}
           </Button>
           <Button variant="secondary" className="flex-1" onClick={dismissDocs}>
-            Maybe later
+            {t('Maybe later')}
           </Button>
         </div>
       </div>

@@ -9,10 +9,12 @@ import { Label } from '@/components/ui/label';
 import { resendOtp, storeTokens, verifyOtp } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { consumeAfterLogin } from '@/lib/after-login';
+import { useT } from '@/lib/i18n';
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
 function VerifyOtpContent() {
+  const t = useT();
   const router = useRouter();
   const { refresh } = useAuth();
   const params = useSearchParams();
@@ -52,7 +54,7 @@ function VerifyOtpContent() {
       await refresh();
       router.push(consumeAfterLogin());
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
       setLoading(false);
     }
   }
@@ -66,7 +68,7 @@ function VerifyOtpContent() {
       setNotice('A new code was sent.');
       setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setResending(false);
     }
@@ -76,8 +78,8 @@ function VerifyOtpContent() {
     return (
       <Card className="w-full max-w-sm text-center">
         <CardHeader>
-          <CardTitle>Missing email</CardTitle>
-          <CardDescription>Go back and register or log in again.</CardDescription>
+          <CardTitle>{t('Missing email')}</CardTitle>
+          <CardDescription>{t('Go back and register or log in again.')}</CardDescription>
         </CardHeader>
       </Card>
     );
@@ -86,12 +88,12 @@ function VerifyOtpContent() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Confirm your email</CardTitle>
-        <CardDescription>Enter the 6-digit code we sent to {email}.</CardDescription>
+        <CardTitle>{t('Confirm your email')}</CardTitle>
+        <CardDescription>{t('Enter the 6-digit code we sent to {email}.', { email })}</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Label>
-          Verification code
+          {t('Verification code')}
           <Input
             required
             inputMode="numeric"
@@ -107,7 +109,7 @@ function VerifyOtpContent() {
         {error && <p className="text-sm text-status-review">{error}</p>}
         {notice && <p className="text-sm text-status-validated">{notice}</p>}
         <Button type="submit" disabled={loading || code.length !== 6} className="w-full">
-          {loading ? 'Verifying…' : 'Verify'}
+          {loading ? t('Verifying…') : t('Verify')}
         </Button>
       </form>
       <button
@@ -115,7 +117,7 @@ function VerifyOtpContent() {
         disabled={resending || cooldown > 0}
         className="mt-4 w-full text-center text-sm font-medium text-brand-blue hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground disabled:no-underline"
       >
-        {cooldown > 0 ? `Resend code (${cooldown}s)` : resending ? 'Sending…' : 'Resend code'}
+        {cooldown > 0 ? t('Resend code ({n}s)', { n: cooldown }) : resending ? t('Sending…') : t('Resend code')}
       </button>
     </Card>
   );

@@ -7,8 +7,10 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { forgotPassword } from '@/lib/api';
+import { useT } from '@/lib/i18n';
 
 export default function ForgotPasswordPage() {
+  const t = useT();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -28,13 +30,13 @@ export default function ForgotPasswordPage() {
     return (
       <Card className="w-full max-w-sm text-center">
         <CardHeader>
-          <CardTitle>Check your email</CardTitle>
+          <CardTitle>{t('Check your email')}</CardTitle>
           <CardDescription>
-            If an account exists for {email}, a reset link is on its way.
+            {t('If an account exists for {email}, a reset link is on its way.', { email })}
           </CardDescription>
         </CardHeader>
         <Link href="/login">
-          <Button variant="secondary" className="w-full">Back to login</Button>
+          <Button variant="secondary" className="w-full">{t('Back to login')}</Button>
         </Link>
       </Card>
     );
@@ -43,20 +45,20 @@ export default function ForgotPasswordPage() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Forgot password</CardTitle>
-        <CardDescription>We&apos;ll email you a link to reset it.</CardDescription>
+        <CardTitle>{t('Forgot password')}</CardTitle>
+        <CardDescription>{t("We'll email you a link to reset it.")}</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Label>
-          Email
+          {t('Email')}
           <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Label>
         <Button type="submit" disabled={loading} className="mt-2 w-full">
-          {loading ? 'Sending…' : 'Send reset link'}
+          {loading ? t('Sending…') : t('Send reset link')}
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        <Link href="/login" className="font-medium text-brand-blue hover:underline">Back to login</Link>
+        <Link href="/login" className="font-medium text-brand-blue hover:underline">{t('Back to login')}</Link>
       </p>
     </Card>
   );

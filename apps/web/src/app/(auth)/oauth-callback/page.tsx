@@ -6,8 +6,10 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { storeTokens } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { consumeAfterLogin } from '@/lib/after-login';
+import { useT } from '@/lib/i18n';
 
 function OauthCallbackContent() {
+  const t = useT();
   const router = useRouter();
   const { refresh } = useAuth();
   const params = useSearchParams();
@@ -26,8 +28,8 @@ function OauthCallbackContent() {
 
   return (
     <Card className="w-full max-w-sm text-center">
-      <CardTitle>Signing you in…</CardTitle>
-      <CardDescription className="mt-1">One moment.</CardDescription>
+      <CardTitle>{t('Signing you in…')}</CardTitle>
+      <CardDescription className="mt-1">{t('One moment.')}</CardDescription>
     </Card>
   );
 }

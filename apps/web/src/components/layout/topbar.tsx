@@ -2,11 +2,13 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { LanguageToggle } from '@/components/layout/language-toggle';
 import { NotificationsBell } from '@/components/layout/notifications-bell';
 import { OrgSwitcher } from '@/components/layout/org-switcher';
 import { Button } from '@/components/ui/button';
 import { resolveAssetUrl } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useT } from '@/lib/i18n';
 
 function initials(name: string) {
   return name
@@ -34,6 +36,7 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
   const { user, logout } = useAuth();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const t = useT();
 
   async function handleLogout() {
     await logout();
@@ -43,19 +46,19 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
   if (!user) return null;
 
   const roleLabel =
-    user.roleGlobal === 'ADMIN' ? 'Authority' : user.roleGlobal === 'MANAGER' ? 'Manager' : 'Collaborator';
+    user.roleGlobal === 'ADMIN' ? t('Authority') : user.roleGlobal === 'MANAGER' ? t('Manager') : t('Collaborator');
   const bureauLabel = user.bureaux[0]
     ? `${user.bureaux[0].bureau.nom} · ${roleLabel}`
     : user.roleGlobal === 'ADMIN'
-      ? 'Organisation Authority'
-      : 'No space yet';
+      ? t('Organisation Authority')
+      : t('No space yet');
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-surface px-4 sm:px-6">
       <div className="flex items-center gap-3">
         <button
           onClick={onMenuClick}
-          aria-label="Open menu"
+          aria-label={t('Open menu')}
           className="flex h-9 w-9 items-center justify-center rounded-lg text-foreground hover:bg-surface-muted md:hidden"
         >
           <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
@@ -69,6 +72,7 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
       </div>
 
       <div className="flex items-center gap-2">
+        <LanguageToggle />
         <NotificationsBell />
         <div className="relative">
           <button
@@ -86,7 +90,7 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
                 <p className="truncate text-xs text-muted-foreground">{user.email}</p>
               </div>
               <Button variant="ghost" size="sm" className="mt-1 w-full justify-start" onClick={handleLogout}>
-                Log out
+                {t('Log out')}
               </Button>
             </div>
           )}

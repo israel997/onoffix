@@ -18,8 +18,10 @@ import {
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { consumeAfterLogin, isConnectingClaude } from '@/lib/after-login';
+import { useT } from '@/lib/i18n';
 
 export default function LoginPage() {
+  const t = useT();
   const router = useRouter();
   const { refresh } = useAuth();
   const [email, setEmail] = useState('');
@@ -52,7 +54,7 @@ export default function LoginPage() {
       await refresh();
       router.push(consumeAfterLogin());
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Invalid credentials');
+      setError(err instanceof Error ? err.message : t('Invalid credentials'));
     } finally {
       setLoading(false);
     }
@@ -72,7 +74,7 @@ export default function LoginPage() {
       await refresh();
       router.push(consumeAfterLogin());
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : t('Something went wrong'));
     } finally {
       setLoading(false);
     }
@@ -82,8 +84,8 @@ export default function LoginPage() {
     return (
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Choose an organisation</CardTitle>
-          <CardDescription>Your account belongs to more than one.</CardDescription>
+          <CardTitle>{t('Choose an organisation')}</CardTitle>
+          <CardDescription>{t('Your account belongs to more than one.')}</CardDescription>
         </CardHeader>
         <div className="flex flex-col gap-2">
           {organisations.map((org) => (
@@ -107,7 +109,7 @@ export default function LoginPage() {
             setError(null);
           }}
         >
-          Back
+          {t('Back')}
         </Button>
       </Card>
     );
@@ -116,42 +118,42 @@ export default function LoginPage() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>{forClaude ? 'Log in to connect your AI' : 'Log in'}</CardTitle>
+        <CardTitle>{forClaude ? t('Log in to connect your AI') : t('Log in')}</CardTitle>
         <CardDescription>
           {forClaude
-            ? 'Sign in to OOffix, then allow your assistant. You will go straight back to it.'
-            : 'Welcome back to your office.'}
+            ? t('Sign in to OOffix, then allow your assistant. You will go straight back to it.')
+            : t('Welcome back to your office.')}
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Label>
-          Email
+          {t('Email')}
           <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Label>
         <Label>
-          Password
+          {t('Password')}
           <PasswordInput required value={password} onChange={(e) => setPassword(e.target.value)} />
         </Label>
         <Link href="/forgot-password" className="-mt-2 text-sm text-brand-blue hover:underline">
-          Forgot password?
+          {t('Forgot password?')}
         </Link>
         {error && <p className="text-sm text-status-review">{error}</p>}
         <Button type="submit" disabled={loading} className="mt-2 w-full">
-          {loading ? 'Logging in…' : 'Log in'}
+          {loading ? t('Logging in…') : t('Log in')}
         </Button>
       </form>
       <div className="mt-4 flex items-center gap-3 text-xs text-muted-foreground">
         <div className="h-px flex-1 bg-border" />
-        or
+        {t('or')}
         <div className="h-px flex-1 bg-border" />
       </div>
       <div className="mt-4">
         <GoogleButton />
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        No organisation yet?{' '}
+        {t('No organisation yet?')}{' '}
         <Link href="/register" className="font-medium text-brand-blue hover:underline">
-          Create one
+          {t('Create one')}
         </Link>
       </p>
     </Card>
